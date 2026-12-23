@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/shop/json-ld";
 import { getCollections, getSettings, listProducts } from "@/server/catalog";
 import { demoAllowed, env, siteUrl } from "@/server/env";
 import { navGroups } from "@/server/nav";
+import { runtimeEnv } from "@/lib/runtime-env";
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   const [groups, collections, { store }] = await Promise.all([navGroups(), getCollections(), getSettings()]);
@@ -21,7 +22,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <Header groups={groups} featured={pick ? { name: pick.name, slug: pick.slug, items } : null} />
       <main id="main" tabIndex={-1} className="min-h-[60vh] outline-none">{children}</main>
       <Footer groups={groups} store={store} turnstileKey={env.turnstile()?.siteKey ?? null} />
-      <Analytics gaId={process.env.NEXT_PUBLIC_GA_ID ?? null} />
+      <Analytics gaId={runtimeEnv("NEXT_PUBLIC_GA_ID") ?? null} />
     </ShopProvider>
   );
 }

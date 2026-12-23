@@ -1,4 +1,5 @@
 import "server-only";
+import { runtimeEnv } from "@/lib/runtime-env";
 
 /**
  * One place that decides which integrations are real.
@@ -84,6 +85,6 @@ export function integrationStatus() {
     probe("Product images", env.media, "Cloudflare R2"),
     probe("Email", env.email, "Resend"),
     probe("Bot protection", () => (env.turnstile() ? { mode: "live" } : null), "Cloudflare Turnstile"),
-    probe("Google Analytics", () => (process.env.NEXT_PUBLIC_GA_ID ? { mode: "live" } : null), "Only loads after a visitor accepts"),
+    probe("Google Analytics", () => (runtimeEnv("NEXT_PUBLIC_GA_ID") ? { mode: "live" } : null), "Only loads after a visitor accepts"),
   ];
 }

@@ -1,0 +1,91 @@
+# Running the shop
+
+Everything is at `/admin`. Sign in the same way customers do, then confirm with your authenticator app.
+
+## Add a printable
+
+1. **Products, New product.** Name, price, category. It starts as a draft, so nobody sees it.
+2. **Pictures.** Drop them in. The first one is the cover. Any shape works: the shop never crops or stretches your artwork, it puts a soft color behind it. For each picture you can pick that color, or choose *Fill the frame* if you want it edge to edge.
+3. **Description for people who cannot see it.** One plain sentence. Helps screen readers and Google.
+4. **Customer files.** Paste the Google Drive link of the file. The shop checks it right away and tells you if it can't open it.
+5. **Details buyers look for.** Format, size, pages, ages. These fill the filters, so keep the wording the same between products.
+6. **Status: Published.** Or Scheduled, with a date in your time zone.
+
+*See it in the shop* shows a preview before anyone else can.
+
+## Update a file
+
+Add the new version under Customer files. Everyone who already bought it gets the new one. Keep the old version in Drive until you've checked the new one opens.
+
+## Sales
+
+Set a sale price with an optional start and end. The old price shows crossed out, and it ends on its own.
+
+**Discounts** makes codes, or automatic ones (for example $3 off over $25). One discount per order: whichever saves the customer most.
+
+## Bundles
+
+Make the single printables first, then **Bundles** and tick what goes in. The shop works out what people save. Someone who bought a bundle keeps what was in it that day, even if you change it later.
+
+## Orders
+
+- **Paid**: done, nothing for you to do. Downloads unlock by themselves.
+- **Pending**: they opened the payment page and haven't finished. It closes by itself after about half an hour.
+- **Needs a look**: open it, the reason is on the page.
+
+Someone says they paid and can't download? Open the order and press **Check with Stripe**. If the payment is real, it unlocks on the spot.
+
+Email got lost? **Send confirmation again.**
+
+## Refunds
+
+Open the order, **Refund this order**. The money goes back through Stripe and the downloads close. Give back only part of the amount and they keep the files.
+
+## Customers
+
+You can see what they own, **give them a printable** for free (a swap, a thank you), or delete their account when they ask. Order records stay for bookkeeping.
+
+Only owners can export the customer list. Only write to people who said yes to emails.
+
+## Digital files
+
+Every file in one list, broken ones first. Worth a look once a month: press **Check the next 25** and go through them.
+
+## Homepage
+
+Turn sections on or off, change the order, the words, the featured printables and the colors. Changes show within a couple of minutes.
+
+## Reviews
+
+Only people who bought something can write one, and nothing shows until you approve it. Until there are real reviews, the shop shows none. Please keep it that way.
+
+## Pages and guides
+
+About, questions, policies and the printing guides. You can write and preview, nothing breaks. If you change what you promise in a policy, change how you run things too.
+
+## Analytics
+
+Visits, sales, what people searched for and didn't find. That last one is your to-do list for new printables. It counts without cookies, so numbers are close, not exact.
+
+## Letting someone help
+
+**Settings, People who can help.** They sign in to the shop once first.
+
+| | Orders, customers, reviews | Products, homepage, refunds | Settings, customer export |
+| --- | --- | --- | --- |
+| Support | yes | no | no |
+| Manager | yes | yes | no |
+| Owner | yes | yes | yes |
+
+**Who changed what** keeps a log.
+
+## When something is off
+
+| You see | Do this |
+| --- | --- |
+| "Google Drive cannot find this file" | Share the folder with the robot account again, or paste the new link |
+| "This is a Google Doc" | Export it as PDF, use that |
+| Emails waiting in Settings, Health | **Send waiting emails again**. Still stuck? Check Resend |
+| "Payments are not switched on yet" at checkout | Stripe settings are missing, or live payments aren't approved. Launch guide, step 14 |
+| A customer hit the download limit | It resets on its own. Raise it in Settings if it keeps happening |
+| Lost your authenticator phone | Remove the factor for your user in Supabase, Authentication, Users, then set it up again |

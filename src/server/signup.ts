@@ -6,6 +6,7 @@ import { one, query } from "./db";
 import { flushOutbox, queueEmail } from "./email";
 import { welcome } from "./email/templates";
 import { track } from "./analytics";
+import { runtimeEnv } from "@/lib/runtime-env";
 
 const CONSENT = "I agree to get occasional emails about new printables.";
 export async function consent(email: string, source: string, userId: string | null) {
@@ -22,7 +23,7 @@ export async function finishSignIn(o: { firstName?: string; marketing?: boolean 
   if (o.marketing) await consent(id.email.toLowerCase(), "account", id.id);
   await mergeGuestCart(id.id);
   // Read once by the browser, then removed: lets Google Analytics count a sign-in if the visitor allowed it.
-  if (process.env.NEXT_PUBLIC_GA_ID) (await cookies()).set("sps_signed", first?.fresh ? "sign_up" : "login", { path: "/", maxAge: 120, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+  if (runtimeEnv("NEXT_PUBLIC_GA_ID")) (await cookies()).set("sps_signed", first?.fresh ? "sign_up" : "login", { path: "/", maxAge: 120, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
   if (!first?.fresh) return "returning";
   await queueEmail(query, { key: `welcome:${id.id}`, to: id.email, template: "welcome", ...welcome(first.first_name) });
   await flushOutbox();

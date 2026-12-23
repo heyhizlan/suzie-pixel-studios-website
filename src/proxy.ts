@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { runtimeEnv } from "@/lib/runtime-env";
 
 const origin = (u?: string) => { try { return u ? new URL(u).origin : ""; } catch { return ""; } };
 export async function proxy(req: NextRequest) {
   const nonce = btoa(crypto.randomUUID()), dev = process.env.NODE_ENV !== "production";
-  const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, https = req.nextUrl.protocol === "https:";
+  const supabase = runtimeEnv("NEXT_PUBLIC_SUPABASE_URL"), key = runtimeEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"), https = req.nextUrl.protocol === "https:";
   const csp = [
     "default-src 'self'", `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`, "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${origin(process.env.R2_MEDIA_PUBLIC_URL)} https://*.google-analytics.com https://*.googletagmanager.com`, "font-src 'self'",

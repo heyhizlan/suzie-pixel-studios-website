@@ -12,7 +12,7 @@
     "start": "next start",
     "start:demo": "ALLOW_DEMO_ADAPTERS=true next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "demo:reset": "tsx scripts/demo-reset.ts",
     "art:stickers": "node scripts/build-stickers.mjs",
@@ -24,7 +24,7 @@
     "cf:dev": "vite dev --port 3001",
     "cf:build": "vite build",
     "cf:preview": "vite preview",
-    "cf:deploy": "vinext-cloudflare deploy"
+    "cf:deploy": "cf deploy --secrets-file .env.cloudflare"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

@@ -168,6 +168,13 @@ describe("the shop", () => {
     await expect(asUser(b.id, (q) => q("update profiles set stripe_customer_id = 'x'"))).rejects.toThrow(/permission denied/);
   });
 
+  it("counts one purchase when the same payment message arrives several times at once", async () => {
+    const u = await newUser(), o = await place(u, ["morning-routine-chart"]), id = `evt_race_${Math.random()}`;
+    await Promise.all([1, 2, 3, 4].map(() => o.send("checkout.session.completed", {}, id)));
+    expect((await query("select id from entitlements where order_id = $1", [o.id])).length).toBe(1);
+    expect((await query("select id from email_outbox where dedupe_key like $1", [`%${o.id}%`])).length).toBe(1);
+  });
+
   it("is safe when fulfilment runs twice", async () => {
     const u = await newUser(), o = await place(u, ["monthly-calendar-2027"]);
     expect([await tx((q) => fulfilOrder(q, o.id)), await tx((q) => fulfilOrder(q, o.id))]).toEqual([true, false]);

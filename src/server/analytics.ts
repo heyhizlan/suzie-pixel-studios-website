@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { env, siteUrl } from "./env";
 import { query } from "./db";
 import { clientIp, sha256 } from "./security";
+import { runtimeEnv } from "@/lib/runtime-env";
 
 export const TRACKED = ["visit", "view_item", "add_to_cart", "begin_checkout", "search", "sign_up"] as const;
 export type Tracked = (typeof TRACKED)[number];
@@ -16,7 +17,7 @@ export function sourceOf(ref: string, utm: string) {
 }
 /** Refunds happen on the server, so they reach Google Analytics from here. Sends the order number and amount, nothing about the customer. */
 export async function reportRefund(o: { number: string; currency: string; amount: number; at: string }) {
-  const id = process.env.NEXT_PUBLIC_GA_ID, secret = process.env.GA_API_SECRET;
+  const id = runtimeEnv("NEXT_PUBLIC_GA_ID"), secret = process.env.GA_API_SECRET;
   if (!id || !secret || o.amount <= 0) return;
   await fetch(`https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(id)}&api_secret=${encodeURIComponent(secret)}`, { method: "POST", signal: AbortSignal.timeout(4000),
     body: JSON.stringify({ client_id: `refund.${o.at}`, events: [{ name: "refund", params: { transaction_id: o.number, currency: o.currency, value: o.amount } }] }) }).catch(() => {});

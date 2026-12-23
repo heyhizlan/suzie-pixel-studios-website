@@ -1,0 +1,8 @@
+"use client";
+import { useActionState, useState } from "react";
+import { mfaStart, mfaVerify } from "@/app/admin-actions";
+export function MfaForm({ enrolled }: { enrolled: boolean }) {
+  const [setup, setSetup] = useState<{ factorId: string; qr: string; secret: string } | null>(null), [err, setErr] = useState(""), [state, act, pending] = useActionState(mfaVerify, null);
+  if (!enrolled && !setup) return <div className="mt-6"><p>You need an authenticator app on your phone, such as Google Authenticator or 1Password.</p><button type="button" className="btn btn-primary mt-5" onClick={async () => { const r = await mfaStart(); if ("error" in r) setErr(r.error); else setSetup(r); }}>Set it up</button>{err && <p role="alert" className="mt-3 font-semibold text-brick">{err}</p>}</div>;
+  return <form action={act} className="mt-6 max-w-sm">{setup && <><p>Scan this with the app, then type the six digits it shows.</p><img src={setup.qr} alt="Setup code to scan with your authenticator app" className="my-5 h-44 w-44" /><p className="text-sm text-muted">Cannot scan? Type this into the app: <span className="break-all font-semibold text-ink">{setup.secret}</span></p><input type="hidden" name="factorId" value={setup.factorId} /></>}<label className="label mt-5" htmlFor="code">Six-digit code</label><input id="code" name="code" className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required />{state && !state.ok && <p role="alert" className="mt-2 font-semibold text-brick">{state.error}</p>}<button className="btn btn-primary mt-5" disabled={pending}>{pending ? "Checking…" : "Continue"}</button></form>;
+}

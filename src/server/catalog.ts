@@ -174,7 +174,7 @@ export async function suggest(q: string) {
 export interface HomeSection { key: string; position: number; visible: boolean; content: Record<string, any> }
 export const getHomeSections = cached("home", async (): Promise<HomeSection[]> =>
   (await query("select * from homepage_sections order by position")).map((s) => ({ key: s.key, position: s.position, visible: s.is_visible, content: s.content })));
-export interface StoreSettings { name: string; tagline: string; currency: string; locale: string; supportEmail: string; pinterest: string; instagram: string; facebook: string }
+export interface StoreSettings { timezone?: string; name: string; tagline: string; currency: string; locale: string; supportEmail: string; pinterest: string; instagram: string; facebook: string }
 export const getSettings = cached("settings", async () => {
   const m = Object.fromEntries((await query("select key, value from site_settings")).map((r) => [r.key, r.value]));
   return { store: m.store as StoreSettings, downloads: m.downloads as { perHour: number; perFilePerDay: number }, seo: m.seo as { title: string; description: string } };

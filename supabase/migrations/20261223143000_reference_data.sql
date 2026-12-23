@@ -39,7 +39,7 @@ insert into public.homepage_sections (key, position, content) values
   ('reviews', 90, '{"heading":"Notes from teachers and parents"}');
 
 insert into public.site_settings (key, value) values
-  ('store', '{"name":"Suzie Pixel Studio","tagline":"Independent printables for classrooms, celebrations and everyday routines.","currency":"USD","locale":"en-US","supportEmail":"","pinterest":"","instagram":"","facebook":""}'),
+  ('store', '{"name":"Suzie Pixel Studio","tagline":"Independent printables for classrooms, celebrations and everyday routines.","currency":"USD","locale":"en-US","timezone":"Asia/Kuala_Lumpur","supportEmail":"","pinterest":"","instagram":"","facebook":""}'),
   ('downloads', '{"perHour":40,"perFilePerDay":15}'),
   ('seo', '{"title":"Suzie Pixel Studio: printables for teachers and parents","description":"Printable classroom resources, teacher appreciation signs, routine charts and event templates. Download instantly and print at home or school."}');
 

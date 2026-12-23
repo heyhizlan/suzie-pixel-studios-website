@@ -89,6 +89,17 @@
   .prose-studio li + li { margin-top: .375rem; }
   .prose-studio blockquote { background: var(--color-butter); color: var(--color-ink); padding: .875rem 1.125rem; border-radius: .5rem; }
 
+  /* Admin */
+  .a-title { font-size: clamp(1.75rem, 1.5rem + .8vw, 2.25rem); }
+  .a-h2 { font-size: 1.3125rem; line-height: 1.2; letter-spacing: -.015em; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: .9375rem; line-height: 1.4; }
+  .tbl th { padding: .5rem .75rem .5rem 0; text-align: left; font-weight: 600; font-size: .875rem; color: var(--color-muted); border-bottom: 1.5px solid var(--color-ink); white-space: nowrap; vertical-align: bottom; }
+  .tbl td { padding: .75rem .75rem .75rem 0; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
+  .tbl .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl tbody tr:hover { background: #f8f9ff; }
+  .tbl th:last-child, .tbl td:last-child { padding-right: .25rem; }
+  .tbl th:first-child, .tbl td:first-child { padding-left: .25rem; }
+
   /* Native dialogs: focus trapping, Escape and inert background come with the platform. */
   dialog.drawer, dialog.modal, dialog.topsheet { max-width: none; max-height: none; border: 0; padding: 0; background: #fff; overscroll-behavior: contain; transition: translate .28s var(--ease-paper), opacity .2s, overlay .28s allow-discrete, display .28s allow-discrete; }
   dialog::backdrop { background: rgb(16 25 75 / 0); transition: background-color .25s, overlay .25s allow-discrete, display .25s allow-discrete; }

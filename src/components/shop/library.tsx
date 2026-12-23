@@ -11,7 +11,7 @@ const size = (n: number | null) => (!n ? "" : n > 1048576 ? `, ${(n / 1048576).t
 export function LibraryCard({ i, compact }: { i: LibraryItem; compact?: boolean }) {
   return (
     <li className="grid gap-x-6 gap-y-4 border-t border-line py-6 sm:grid-cols-[11rem_1fr]">
-      <div className="overflow-hidden rounded-xl" style={{ background: i.background ?? "var(--color-peri)" }}>{i.image && <img src={i.image} alt="" width={240} height={192} className="aspect-[5/4] w-full object-contain" loading="lazy" />}</div>
+      <div className="self-start overflow-hidden rounded-xl" style={{ background: i.background ?? "var(--color-peri)" }}>{i.image && <img src={i.image} alt="" width={240} height={192} className="aspect-[5/4] w-full object-contain" loading="lazy" />}</div>
       <div className="min-w-0">
         <h2 className="t-h3">{i.live ? <Link className="hover:text-cobalt" href={`/${i.kind === "bundle" ? "bundles" : "products"}/${i.slug}`}>{i.name}</Link> : i.name}</h2>
         <p className="mt-1 text-sm text-muted">{i.source === "free" ? "Free printable, claimed" : i.source === "admin" ? "Added by the studio" : "Bought"} {formatDate(i.since)}{i.orderId && <>, order <Link className="underline underline-offset-2 hover:text-cobalt" href={`/account/orders/${i.orderId}`}>{i.orderNumber}</Link></>}{i.license === "extended" && ", school-wide license"}</p>
@@ -21,7 +21,7 @@ export function LibraryCard({ i, compact }: { i: LibraryItem; compact?: boolean 
             <li key={f.id} className="flex flex-wrap items-center gap-x-4 gap-y-1">
               {f.ready ? <a href={`/api/downloads/${f.id}`} download={f.type !== "Link" || undefined} target={f.type === "Link" ? "_blank" : undefined} rel="noopener" onClick={() => track("file_download", { file_name: f.label, file_extension: f.type.toLowerCase() })} className="btn btn-primary btn-sm"><Icon name={f.type === "Link" ? "external" : "download"} size={19} />{i.files.length === 1 ? (f.type === "Link" ? "Open template" : "Download") : f.label}</a>
                 : <p className="rounded-lg bg-[#ffe9e5] px-3.5 py-2 text-[.9375rem] text-ink"><strong>{f.label}</strong> is not available right now. We can see that and will fix it. <Link href="/contact" className="link">Tell us if it is urgent</Link>.</p>}
-              {f.ready && <span className="text-sm text-muted">{i.files.length === 1 ? `${f.label}, ` : ""}{f.type}{size(f.size)}</span>}
+              {f.ready && <span className="text-sm text-muted">{i.files.length === 1 ? `${f.label.replace(f.type, "").trim() || f.label}, ` : ""}{f.type}{size(f.size)}</span>}
             </li>
           ))}
           {!i.files.length && <li className="text-muted">The files for this one are being prepared.</li>}

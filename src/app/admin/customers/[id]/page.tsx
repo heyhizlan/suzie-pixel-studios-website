@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { dates } from "@/server/admin/core";
+import { notFound } from "next/navigation";
+import { accessOp, customerOp } from "@/app/admin-actions";
+import { ActionForm, Field, Op, Picker, Select } from "@/components/admin/form";
+import { Empty, Head, Scroll, Section, StatusTag } from "@/components/admin/ui";
+import { pickList } from "@/server/admin/products";
+import { can, requireStaff } from "@/server/auth";
+import { query } from "@/server/db";
+import { formatMoney } from "@/lib/money";
+import { plural } from "@/lib/util";
+export const metadata: Metadata = { title: "Customer" };
+const ACCESS: Record<string, [string, string]> = { active: ["Can download", "bg-mint text-leaf"], suspended: ["On hold", "bg-[#fff3c9] text-ink"], revoked: ["Ended", "bg-line text-ink"] }, FROM: Record<string, string> = { purchase: "Bought", bundle: "In a bundle", free: "Free", admin: "Added by you" };
+export default async function Customer({ params }: { params: Promise<{ id: string }> }) {
+  const formatDate = await dates();
+  const u = await requireStaff("customers"), { id } = await params, [c] = /^[0-9a-f-]{36}$/.test(id) ? await query("select p.*, (select role from user_roles where user_id = p.id limit 1) as role from profiles p where id = $1", [id]) : [];
+  if (!c) notFound();
+  const orders = await query("select o.*, (select string_agg(product_name, ', ') from order_items where order_id = o.id) as items from orders o where user_id = $1 order by created_at desc", [id]), ent = await query("select e.*, p.name from entitlements e join products p on p.id = e.product_id where e.user_id = $1 order by e.granted_at desc", [id]), [cons] = await query("select * from marketing_consents where lower(email) = lower($1) order by consented_at desc limit 1", [c.email]), dl = await query("select d.created_at, d.outcome, p.name from download_logs d left join products p on p.id = d.product_id where d.user_id = $1 order by d.created_at desc limit 30", [id]);
+  const paid = orders.filter((o) => o.paid_at && o.total_minor > 0), cur = (paid[0]?.currency ?? "USD").trim(), owner = can(u, "settings");
+  return (
+    <><p className="mb-2"><Link href="/admin/customers" className="link text-[.9375rem]">All customers</Link></p>
+      <Head title={c.first_name || c.email} text={`${c.first_name ? `${c.email}. ` : ""}Joined ${formatDate(c.created_at)}. ${plural(paid.length, "paid order")}, ${formatMoney(paid.reduce((s, o) => s + o.total_minor - o.refunded_minor, 0), cur)} spent.`} />
+      {c.deletion_requested_at && <p className="mb-6 rounded-lg bg-[#fff3c9] px-4 py-3 text-ink"><strong>Asked to be deleted on {formatDate(c.deletion_requested_at)}.</strong> {owner ? "Use the button at the bottom of this page." : "An owner has to do this."}</p>}
+      <p className="text-[.9375rem]"><strong className="text-ink">Marketing emails:</strong> {cons ? (cons.status === "subscribed" ? `Yes, since ${formatDate(cons.consented_at)} (${cons.source.replace(/_/g, " ")})` : `Unsubscribed ${formatDate(cons.unsubscribed_at)}`) : "Never said yes, so do not email them offers."}</p>
+      <Section title="Orders">{orders.length ? <Scroll><table className="tbl min-w-[34rem]"><tbody>{orders.map((o) => <tr key={o.id}><td><Link href={`/admin/orders/${o.id}`} className="font-semibold text-ink hover:text-cobalt">{o.number}</Link><span className="block text-sm text-muted">{formatDate(o.created_at)}</span></td><td className="max-w-md"><span className="line-clamp-2">{o.items}</span></td><td><StatusTag status={o.status} /></td><td className="num">{formatMoney(o.total_minor, o.currency.trim())}</td></tr>)}</tbody></table></Scroll> : <Empty>No orders yet.</Empty>}</Section>
+      <Section title="Their downloads">{ent.length ? <Scroll><table className="tbl min-w-[34rem]"><tbody>{ent.map((e) => <tr key={e.id}><td className="font-semibold text-ink">{e.name}</td><td>{FROM[e.source]}<span className="block text-sm text-muted">{formatDate(e.granted_at)}</span></td><td><StatusTag status={e.status} map={ACCESS} /></td><td className="num"><Op action={accessOp} fields={{ id: e.id, op: e.status === "active" ? "revoke" : "restore" }} quiet confirm={e.status === "active" ? `End access to "${e.name}"?` : undefined}>{e.status === "active" ? "End access" : "Give back"}</Op></td></tr>)}</tbody></table></Scroll> : <Empty>Nothing in their library.</Empty>}
+        <details className="mt-5"><summary className="btn btn-outline btn-sm list-none [&::-webkit-details-marker]:hidden">Give them a printable</summary><ActionForm action={accessOp} save="Give access" keep={false} className="mt-4 grid max-w-xl gap-4 rounded-lg bg-[#f6f7fc] p-4"><input type="hidden" name="op" value="grant" /><input type="hidden" name="userId" value={id} /><Picker name="productId" label="Printable or bundle" max={1} value={[]} items={await pickList()} hint="Free of charge. Good for replacements and thank-yous." /><Field label="Reason (only you see this)" name="reason" maxLength={200} /></ActionForm></details></Section>
+      {dl.length > 0 && <Section title="Recent downloads"><ul className="grid gap-x-8 text-[.9375rem] md:grid-cols-2">{dl.map((d, i) => <li key={i} className="flex justify-between gap-4 border-b border-line py-2"><span className="truncate">{d.name ?? "Removed printable"}{d.outcome !== "started" && <span className="text-brick"> ({d.outcome.replace("_", " ")})</span>}</span><span className="whitespace-nowrap text-muted">{formatDate(d.created_at, true)}</span></li>)}</ul></Section>}
+      {owner && c.id !== u.id && <Section title="Account"><div className="grid max-w-4xl items-start gap-6 md:grid-cols-2"><ActionForm action={customerOp} save="Save role" keep={false}><input type="hidden" name="id" value={id} /><input type="hidden" name="op" value="role" /><Select label="Can help run the shop" name="role" defaultValue={c.role ?? ""} options={[["", "No, just a customer"], ["support", "Support: orders, customers, reviews"], ["manager", "Manager: everything except settings and customer export"], ["owner", "Owner: everything"]]} /></ActionForm>
+        <details><summary className="btn btn-danger btn-sm list-none [&::-webkit-details-marker]:hidden">Delete this account</summary><ActionForm action={customerOp} save="Delete for good" keep={false} className="mt-4 grid gap-3 rounded-lg bg-[#f6f7fc] p-4"><input type="hidden" name="id" value={id} /><input type="hidden" name="op" value="delete" /><p className="text-[.9375rem]">They lose their library and sign-in. Order records stay, because you need them for bookkeeping. This cannot be undone.</p><Field label={`Type ${c.email} to confirm`} name="confirm" autoComplete="off" /></ActionForm></details></div></Section>}</>
+  );
+}

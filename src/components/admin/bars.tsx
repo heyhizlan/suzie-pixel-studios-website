@@ -1,0 +1,9 @@
+/** Ranked amounts. One hue, because length already carries the number; every bar is labeled, so it doubles as the table. */
+export function Bars({ rows, format, max }: { rows: { label: string; value: number; note?: string }[]; format: (n: number) => string; max?: number }) {
+  const top = max ?? Math.max(...rows.map((r) => r.value), 1);
+  return <ul className="grid gap-3 *:min-w-0">{rows.map((r) => <li key={r.label} title={`${r.label}: ${format(r.value)}${r.note ? `, ${r.note}` : ""}`}><div className="flex justify-between gap-4 text-[.9375rem]"><span className="min-w-0 truncate">{r.label}{r.note && <span className="text-muted"> {r.note}</span>}</span><span className="font-semibold tabular-nums text-ink">{format(r.value)}</span></div><div className="mt-1 h-2.5"><div className="h-full rounded-r bg-cobalt" style={{ width: `${Math.min(100, Math.max(r.value ? 0.6 : 0, (r.value / top) * 100))}%` }} /></div></li>)}</ul>;
+}
+export function Stat({ label, value, now, before, down, hint, none }: { label: string; value: string; now?: number | null; before?: number | null; down?: boolean; hint?: string; none?: boolean }) {
+  const d = now != null && before ? (now - before) / Math.abs(before) : null, good = d === null || d === 0 ? null : down ? d < 0 : d > 0;
+  return <div className="border-t-[1.5px] border-ink pt-2.5"><p className="text-sm text-muted">{label}</p>{none ? <p className="mt-1.5 font-semibold text-muted">No data yet</p> : <p className="mt-0.5 font-display text-[1.75rem] font-extrabold leading-tight text-ink">{value}</p>}{!none && <p className="mt-0.5 text-sm text-muted">{d === null ? (hint ?? "Nothing to compare with yet") : <><span className={good === null ? "" : good ? "font-semibold text-leaf" : "font-semibold text-brick"}>{d === 0 ? "Same" : `${d > 0 ? "Up" : "Down"} ${Math.abs(d * 100) >= 1000 ? "over 1,000" : Math.round(Math.abs(d * 100))}%`}</span>{d !== 0 && " on the period before"}</>}</p>}</div>;
+}

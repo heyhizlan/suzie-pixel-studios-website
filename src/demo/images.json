@@ -1,0 +1,2279 @@
+{
+ "coffee-teacher-appreciation-sign": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/coffee-teacher-appreciation-sign-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/coffee-teacher-appreciation-sign-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/coffee-teacher-appreciation-sign-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/coffee-teacher-appreciation-sign-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/coffee-teacher-appreciation-sign-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/coffee-teacher-appreciation-sign-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/coffee-teacher-appreciation-sign-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/coffee-teacher-appreciation-sign-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/coffee-teacher-appreciation-sign-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "donut-staff-appreciation-sign": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/donut-staff-appreciation-sign-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/donut-staff-appreciation-sign-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/donut-staff-appreciation-sign-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/donut-staff-appreciation-sign-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/donut-staff-appreciation-sign-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/donut-staff-appreciation-sign-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/donut-staff-appreciation-sign-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/donut-staff-appreciation-sign-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/donut-staff-appreciation-sign-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "morning-routine-chart": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/morning-routine-chart-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/morning-routine-chart-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/morning-routine-chart-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/morning-routine-chart-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/morning-routine-chart-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/morning-routine-chart-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/morning-routine-chart-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/morning-routine-chart-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/morning-routine-chart-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "bedtime-routine-chart": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/bedtime-routine-chart-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/bedtime-routine-chart-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/bedtime-routine-chart-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/bedtime-routine-chart-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/bedtime-routine-chart-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/bedtime-routine-chart-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/bedtime-routine-chart-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/bedtime-routine-chart-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/bedtime-routine-chart-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "feelings-check-in-poster": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/feelings-check-in-poster-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/feelings-check-in-poster-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/feelings-check-in-poster-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/feelings-check-in-poster-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/feelings-check-in-poster-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/feelings-check-in-poster-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/feelings-check-in-poster-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/feelings-check-in-poster-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/feelings-check-in-poster-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "all-about-me-worksheet": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/all-about-me-worksheet-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/all-about-me-worksheet-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/all-about-me-worksheet-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/all-about-me-worksheet-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/all-about-me-worksheet-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/all-about-me-worksheet-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/all-about-me-worksheet-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/all-about-me-worksheet-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/all-about-me-worksheet-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "my-family-tree": [
+  {
+   "width": 1280,
+   "height": 1600,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/my-family-tree-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/my-family-tree-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/my-family-tree-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/my-family-tree-1-960.webp"
+    },
+    {
+     "w": 1280,
+     "fmt": "webp",
+     "url": "/demo/my-family-tree-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/my-family-tree-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/my-family-tree-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/my-family-tree-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/my-family-tree-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "first-day-of-school-sign": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/first-day-of-school-sign-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/first-day-of-school-sign-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/first-day-of-school-sign-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/first-day-of-school-sign-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/first-day-of-school-sign-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1690,
+   "height": 1306,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/first-day-of-school-sign-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/first-day-of-school-sign-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/first-day-of-school-sign-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/first-day-of-school-sign-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "grade-level-first-day-signs": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/grade-level-first-day-signs-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/grade-level-first-day-signs-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/grade-level-first-day-signs-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/grade-level-first-day-signs-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/grade-level-first-day-signs-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1690,
+   "height": 1306,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/grade-level-first-day-signs-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/grade-level-first-day-signs-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/grade-level-first-day-signs-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/grade-level-first-day-signs-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "pta-membership-flyer": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/pta-membership-flyer-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/pta-membership-flyer-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/pta-membership-flyer-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/pta-membership-flyer-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/pta-membership-flyer-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/pta-membership-flyer-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/pta-membership-flyer-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/pta-membership-flyer-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/pta-membership-flyer-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "volunteer-sign-up-sheet": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/volunteer-sign-up-sheet-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/volunteer-sign-up-sheet-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/volunteer-sign-up-sheet-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/volunteer-sign-up-sheet-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/volunteer-sign-up-sheet-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/volunteer-sign-up-sheet-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/volunteer-sign-up-sheet-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/volunteer-sign-up-sheet-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/volunteer-sign-up-sheet-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "bake-sale-flyer": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/bake-sale-flyer-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/bake-sale-flyer-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/bake-sale-flyer-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/bake-sale-flyer-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/bake-sale-flyer-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/bake-sale-flyer-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/bake-sale-flyer-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/bake-sale-flyer-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/bake-sale-flyer-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "spring-carnival-flyer": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/spring-carnival-flyer-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/spring-carnival-flyer-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/spring-carnival-flyer-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/spring-carnival-flyer-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/spring-carnival-flyer-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/spring-carnival-flyer-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/spring-carnival-flyer-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/spring-carnival-flyer-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/spring-carnival-flyer-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "family-movie-night-flyer": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/family-movie-night-flyer-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/family-movie-night-flyer-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/family-movie-night-flyer-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/family-movie-night-flyer-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/family-movie-night-flyer-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/family-movie-night-flyer-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/family-movie-night-flyer-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/family-movie-night-flyer-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/family-movie-night-flyer-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "teacher-favorite-things-questionnaire": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/teacher-favorite-things-questionnaire-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/teacher-favorite-things-questionnaire-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/teacher-favorite-things-questionnaire-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/teacher-favorite-things-questionnaire-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/teacher-favorite-things-questionnaire-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/teacher-favorite-things-questionnaire-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/teacher-favorite-things-questionnaire-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/teacher-favorite-things-questionnaire-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/teacher-favorite-things-questionnaire-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "getting-to-know-your-child-form": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/getting-to-know-your-child-form-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/getting-to-know-your-child-form-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/getting-to-know-your-child-form-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/getting-to-know-your-child-form-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/getting-to-know-your-child-form-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/getting-to-know-your-child-form-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/getting-to-know-your-child-form-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/getting-to-know-your-child-form-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/getting-to-know-your-child-form-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "daycare-daily-report": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/daycare-daily-report-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/daycare-daily-report-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/daycare-daily-report-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/daycare-daily-report-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/daycare-daily-report-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/daycare-daily-report-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/daycare-daily-report-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/daycare-daily-report-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/daycare-daily-report-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "childcare-enrollment-packet": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/childcare-enrollment-packet-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/childcare-enrollment-packet-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/childcare-enrollment-packet-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/childcare-enrollment-packet-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/childcare-enrollment-packet-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/childcare-enrollment-packet-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/childcare-enrollment-packet-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/childcare-enrollment-packet-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/childcare-enrollment-packet-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "kindness-award-certificate": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/kindness-award-certificate-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/kindness-award-certificate-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/kindness-award-certificate-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/kindness-award-certificate-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/kindness-award-certificate-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1690,
+   "height": 1306,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/kindness-award-certificate-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/kindness-award-certificate-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/kindness-award-certificate-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/kindness-award-certificate-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "preschool-graduation-certificate": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/preschool-graduation-certificate-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/preschool-graduation-certificate-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/preschool-graduation-certificate-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/preschool-graduation-certificate-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/preschool-graduation-certificate-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1690,
+   "height": 1306,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/preschool-graduation-certificate-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/preschool-graduation-certificate-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/preschool-graduation-certificate-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/preschool-graduation-certificate-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "monthly-calendar-2027": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/monthly-calendar-2027-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/monthly-calendar-2027-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/monthly-calendar-2027-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/monthly-calendar-2027-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/monthly-calendar-2027-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1690,
+   "height": 1306,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/monthly-calendar-2027-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/monthly-calendar-2027-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/monthly-calendar-2027-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/monthly-calendar-2027-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "weekly-teacher-planner": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/weekly-teacher-planner-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/weekly-teacher-planner-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/weekly-teacher-planner-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/weekly-teacher-planner-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/weekly-teacher-planner-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/weekly-teacher-planner-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/weekly-teacher-planner-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/weekly-teacher-planner-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/weekly-teacher-planner-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "family-meal-planner": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/family-meal-planner-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/family-meal-planner-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/family-meal-planner-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/family-meal-planner-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/family-meal-planner-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/family-meal-planner-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/family-meal-planner-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/family-meal-planner-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/family-meal-planner-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "thank-you-gift-tags": [
+  {
+   "width": 1600,
+   "height": 1600,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/thank-you-gift-tags-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/thank-you-gift-tags-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/thank-you-gift-tags-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/thank-you-gift-tags-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/thank-you-gift-tags-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1440,
+   "height": 1440,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/thank-you-gift-tags-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/thank-you-gift-tags-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/thank-you-gift-tags-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/thank-you-gift-tags-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "birthday-crown-craft": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/birthday-crown-craft-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/birthday-crown-craft-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/birthday-crown-craft-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/birthday-crown-craft-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/birthday-crown-craft-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1690,
+   "height": 1306,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/birthday-crown-craft-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/birthday-crown-craft-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/birthday-crown-craft-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/birthday-crown-craft-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "alphabet-tracing-worksheets": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/alphabet-tracing-worksheets-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/alphabet-tracing-worksheets-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/alphabet-tracing-worksheets-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/alphabet-tracing-worksheets-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/alphabet-tracing-worksheets-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/alphabet-tracing-worksheets-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/alphabet-tracing-worksheets-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/alphabet-tracing-worksheets-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/alphabet-tracing-worksheets-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "counting-to-ten-worksheets": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/counting-to-ten-worksheets-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/counting-to-ten-worksheets-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/counting-to-ten-worksheets-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/counting-to-ten-worksheets-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/counting-to-ten-worksheets-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/counting-to-ten-worksheets-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/counting-to-ten-worksheets-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/counting-to-ten-worksheets-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/counting-to-ten-worksheets-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "school-year-memory-book": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/school-year-memory-book-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/school-year-memory-book-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/school-year-memory-book-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/school-year-memory-book-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/school-year-memory-book-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/school-year-memory-book-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/school-year-memory-book-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/school-year-memory-book-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/school-year-memory-book-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "tooth-fairy-letter": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/tooth-fairy-letter-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/tooth-fairy-letter-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/tooth-fairy-letter-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/tooth-fairy-letter-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/tooth-fairy-letter-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/tooth-fairy-letter-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/tooth-fairy-letter-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/tooth-fairy-letter-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/tooth-fairy-letter-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "classroom-rules-poster": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/classroom-rules-poster-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/classroom-rules-poster-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/classroom-rules-poster-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/classroom-rules-poster-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/classroom-rules-poster-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/classroom-rules-poster-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/classroom-rules-poster-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/classroom-rules-poster-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/classroom-rules-poster-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "weekly-reading-log": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/weekly-reading-log-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/weekly-reading-log-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/weekly-reading-log-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/weekly-reading-log-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/weekly-reading-log-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/weekly-reading-log-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/weekly-reading-log-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/weekly-reading-log-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/weekly-reading-log-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "kindness-bingo": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/kindness-bingo-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/kindness-bingo-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/kindness-bingo-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/kindness-bingo-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/kindness-bingo-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1306,
+   "height": 1690,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/kindness-bingo-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/kindness-bingo-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/kindness-bingo-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/kindness-bingo-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "thank-you-coloring-card": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/thank-you-coloring-card-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/thank-you-coloring-card-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/thank-you-coloring-card-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/thank-you-coloring-card-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/thank-you-coloring-card-1-1600.webp"
+    }
+   ]
+  },
+  {
+   "width": 1690,
+   "height": 1306,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/thank-you-coloring-card-2-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/thank-you-coloring-card-2-1200.webp"
+    }
+   ]
+  },
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/thank-you-coloring-card-3-480.webp"
+    },
+    {
+     "w": 1200,
+     "fmt": "webp",
+     "url": "/demo/thank-you-coloring-card-3-1200.webp"
+    }
+   ]
+  }
+ ],
+ "teacher-appreciation-week-bundle": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/teacher-appreciation-week-bundle-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/teacher-appreciation-week-bundle-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/teacher-appreciation-week-bundle-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/teacher-appreciation-week-bundle-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/teacher-appreciation-week-bundle-1-1600.webp"
+    }
+   ]
+  }
+ ],
+ "calm-days-routine-bundle": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/calm-days-routine-bundle-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/calm-days-routine-bundle-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/calm-days-routine-bundle-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/calm-days-routine-bundle-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/calm-days-routine-bundle-1-1600.webp"
+    }
+   ]
+  }
+ ],
+ "back-to-school-bundle": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/back-to-school-bundle-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/back-to-school-bundle-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/back-to-school-bundle-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/back-to-school-bundle-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/back-to-school-bundle-1-1600.webp"
+    }
+   ]
+  }
+ ],
+ "pta-event-bundle": [
+  {
+   "width": 1600,
+   "height": 1280,
+   "variants": [
+    {
+     "w": 480,
+     "fmt": "avif",
+     "url": "/demo/pta-event-bundle-1-480.avif"
+    },
+    {
+     "w": 480,
+     "fmt": "webp",
+     "url": "/demo/pta-event-bundle-1-480.webp"
+    },
+    {
+     "w": 960,
+     "fmt": "avif",
+     "url": "/demo/pta-event-bundle-1-960.avif"
+    },
+    {
+     "w": 960,
+     "fmt": "webp",
+     "url": "/demo/pta-event-bundle-1-960.webp"
+    },
+    {
+     "w": 1600,
+     "fmt": "webp",
+     "url": "/demo/pta-event-bundle-1-1600.webp"
+    }
+   ]
+  }
+ ]
+}

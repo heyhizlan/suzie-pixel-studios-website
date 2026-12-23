@@ -17,7 +17,7 @@ export function BuyBox({ product, variants, path }: { product: { id: string; nam
   const [pick, setPick] = useState(variants[0]?.id), v = variants.find((x) => x.id === pick) ?? variants[0];
   const [state, act] = useActionState(claim, null), main = useRef<HTMLDivElement>(null), [away, setAway] = useState(false);
   useEffect(() => {
-    const o = new IntersectionObserver(([e]) => setAway(!e.isIntersecting && e.boundingClientRect.top < 0));
+    const o = new IntersectionObserver(([e]) => setAway(!e.isIntersecting), { rootMargin: "0px 0px 99999px 0px" }); // anything below the fold counts as in view, so a fast jump still registers
     if (main.current) o.observe(main.current);
     return () => o.disconnect();
   }, []);

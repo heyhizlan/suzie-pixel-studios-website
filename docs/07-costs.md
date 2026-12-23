@@ -15,7 +15,7 @@ Estimates from the providers' public pages, checked December 2026. Prices move, 
 
 Plus the domain, usually $10 to 15 a year, and Google Drive storage if you're over your free space.
 
-**Can it be cheaper?** For testing, yes: all of it runs on free plans. For a real shop I wouldn't. Free Supabase has no automatic backups and pauses when it's quiet for a week. Free Workers allow 10 ms of computing per request, which is tight for pages like these.
+**Can it be cheaper?** For testing, yes: all of it runs on free plans, and the online preview runs on Railway's trial credit ($5 once, shared with your other project there, trial over around 21 January 2027). For a real shop I wouldn't. Free Supabase has no automatic backups and pauses when it's quiet for a week. Free Workers allow 10 ms of computing per request, which is tight for pages like these.
 
 The 100-a-day email limit covers sign-in codes *and* order emails. Expect to outgrow it around 40 to 50 orders a day, or during one good launch.
 

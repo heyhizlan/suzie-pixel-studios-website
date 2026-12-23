@@ -71,7 +71,7 @@ No credentials, so none of these has met the real thing:
 
 | Service | What was done instead |
 | --- | --- |
-| Stripe | Real signature checks on made-up messages. No real checkout page, card or refund |
+| Stripe | Every request checked against Stripe's published API description, offline, with fake keys. Real signature checks on made-up messages. No real checkout page, card or refund |
 | Supabase sign-in | The hosted database is tested, see below. No real sign-in email, code or authenticator app yet, and the shop itself has not run against the hosted database |
 | Google Drive | A stand-in that checks the sign-in signature. No real folder or file |
 | R2 | Pictures saved to disk instead |

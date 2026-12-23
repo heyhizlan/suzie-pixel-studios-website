@@ -38,7 +38,11 @@ describe("safety", () => {
     expect(demoAllowed()).toBe(false); for (const f of [env.database, env.auth, env.stripe, env.drive, env.media, env.email]) expect(f).toThrow(/not configured/);
     vi.stubEnv("SITE_URL", "http://localhost:3000"); vi.stubEnv("ALLOW_DEMO_ADAPTERS", ""); expect(demoAllowed()).toBe(false);
   });
-  it("keeps checkout closed for a live key without approval", () => { vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_x"); vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_x"); expect(() => stripeClient()).toThrow(/APPROVED/); });
+  it("refuses a Stripe key in the wrong slot", () => {
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_x"); vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_x"); expect(() => stripeClient("test")).toThrow(/not configured/); expect(() => stripeClient("live")).toThrow(/not configured/);
+    vi.stubEnv("STRIPE_LIVE_SECRET_KEY", "sk_test_x"); vi.stubEnv("STRIPE_LIVE_WEBHOOK_SECRET", "whsec_x"); expect(() => stripeClient("live")).toThrow(/not configured/);
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x"); expect(stripeClient("test")!.live).toBe(false);
+  });
   it("rejects unsigned and tampered webhooks", async () => { await expect(verifyStripeEvent("{}", "t=1,v1=abc", "whsec_test")).rejects.toThrow(); });
 });
 describe("helpers", () => {

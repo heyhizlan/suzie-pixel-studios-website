@@ -15,7 +15,7 @@ const REQUIRED = [
 const OPTIONAL: readonly string[] = [
   // "EMAIL_REPLY_TO", "R2_FILES_BUCKET", "NEXT_PUBLIC_GOOGLE_SIGN_IN", "NEXT_PUBLIC_GA_ID", "GA_API_SECRET",
   // "GOOGLE_SITE_VERIFICATION", "PINTEREST_SITE_VERIFICATION", "STRIPE_AUTOMATIC_TAX", "ADMIN_REQUIRE_MFA",
-  // "STRIPE_LIVE_PAYMENTS_APPROVED", // set to "yes" only when you are ready to take real money
+  // "STRIPE_LIVE_SECRET_KEY", "STRIPE_LIVE_WEBHOOK_SECRET", // the switch itself is in Admin, Settings
 ];
 
 export default defineConfig({

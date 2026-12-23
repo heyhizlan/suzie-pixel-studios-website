@@ -10,7 +10,7 @@ import { reportRefund } from "./analytics";
 import { queueEmail, flushOutbox } from "./email";
 import { orderConfirmation, refundConfirmation } from "./email/templates";
 import { randomToken } from "./security";
-import { stripeClient } from "./payments/stripe";
+import { modeOf, payMode, stripeClient } from "./payments/stripe";
 import type { CurrentUser } from "./auth";
 
 export class CheckoutError extends Error {}
@@ -43,7 +43,9 @@ export async function createOrder(q: Sql, cartId: string, code: string | null, u
 export async function startCheckout(user: CurrentUser): Promise<string> {
   const cart = await cartRef();
   if (!cart) throw new CheckoutError("Your bag is empty.");
-  const sc = stripeClient(); // throws when nothing usable is configured
+  const sc = stripeClient(await payMode()); // throws when nothing usable is configured
+  // Anyone can "pay" with Stripe's public test card, so on a real shop test mode is for staff only.
+  if (sc && !sc.live && !user.roles.length) throw new CheckoutError("The shop is not taking payments yet. Your bag is saved.");
   const order = await tx((q) => createOrder(q, cart.id, cart.code, user, !sc?.live));
 
   if (order.total === 0) {
@@ -62,12 +64,13 @@ export async function startCheckout(user: CurrentUser): Promise<string> {
 
   const { stripe } = sc;
   // Close this customer's earlier unpaid checkouts so two open tabs cannot both be paid.
-  for (const p of await query("select p.checkout_session_id as sid from payments p join orders o on o.id = p.order_id where o.user_id = $1 and o.status = 'pending' and o.id <> $2 and p.provider = 'stripe'", [user.id, order.id]))
+  for (const p of await query("select p.checkout_session_id as sid from payments p join orders o on o.id = p.order_id where o.user_id = $1 and o.status = 'pending' and o.id <> $2 and p.provider = 'stripe' and o.is_test = $3", [user.id, order.id, !sc.live]))
     await stripe.checkout.sessions.expire(p.sid).catch(() => {});
-  let customer = (await one("select stripe_customer_id from profiles where id = $1", [user.id]))?.stripe_customer_id as string | null;
+  const column = sc.live ? "stripe_customer_id" : "stripe_test_customer_id";
+  let customer = (await one(`select ${column} as id from profiles where id = $1`, [user.id]))?.id as string | null;
   if (!customer) {
     customer = (await stripe.customers.create({ email: user.email, name: user.firstName || undefined, metadata: { user_id: user.id } }, { idempotencyKey: `customer:${user.id}` })).id;
-    await query("update profiles set stripe_customer_id = $2 where id = $1", [user.id, customer]);
+    await query(`update profiles set ${column} = $2 where id = $1`, [user.id, customer]);
   }
   const coupon = order.discount ? await stripe.coupons.create({ amount_off: order.discount, currency: order.currency.toLowerCase(), duration: "once", max_redemptions: 1, name: "Shop discount" }, { idempotencyKey: `coupon:${order.id}` }) : null;
   const image = (u: string | null) => (u && siteUrl().startsWith("https") ? [u.startsWith("/") ? siteUrl() + u : u] : undefined);
@@ -77,7 +80,7 @@ export async function startCheckout(user: CurrentUser): Promise<string> {
     line_items: order.lines.map((l) => ({ quantity: 1, price_data: { currency: l.currency.toLowerCase(), unit_amount: l.unit, tax_behavior: "exclusive" as const, product_data: { name: l.name, description: `${l.variantName} license. Digital download, nothing is shipped.`, images: image(l.image), ...(env.stripeTax() ? { tax_code: "txcd_10501000" } : {}) } } })),
     discounts: coupon ? [{ coupon: coupon.id }] : undefined,
     automatic_tax: { enabled: env.stripeTax() }, ...(env.stripeTax() ? { customer_update: { address: "auto" as const } } : {}),
-    payment_intent_data: { metadata: { order_id: order.id, order_number: order.number } },
+    payment_intent_data: { metadata: { order_id: order.id, order_number: order.number }, statement_descriptor_suffix: "SUZIE PIXEL" }, // so buyers recognise it on their card statement
     success_url: `${siteUrl()}/checkout/success?order=${order.id}`, cancel_url: `${siteUrl()}/cart?cancelled=1`,
     expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
   }, { idempotencyKey: `session:${order.id}` });
@@ -261,7 +264,9 @@ export async function applyRefund(q: Sql, orderId: string, cumulative: number, f
 
 /** Stripe's fee is only known once the charge settles, sometimes in another currency. */
 export async function recordSettlement(intent: string | { id: string } | null) {
-  const sc = stripeClient(), id = idOf(intent);
+  const id = idOf(intent);
+  const o = id ? await one<{ is_test: boolean }>("select o.is_test from orders o join payments p on p.order_id = o.id where p.payment_intent_id = $1", [id]) : null;
+  const sc = o && stripeClient(modeOf(o));
   if (!sc || !id) return;
   const pi = await sc.stripe.paymentIntents.retrieve(id, { expand: ["latest_charge.balance_transaction"] });
   const ch = pi.latest_charge;
@@ -285,7 +290,7 @@ export async function refundOrder(orderId: string, itemIds: string[] | null, rea
   const r = (await one("insert into refunds (order_id, amount_minor, currency, reason, order_item_ids, created_by) values ($1,$2,$3,$4,$5::uuid[],$6) returning id", [orderId, amount, o.currency, reason, chosen.map((i) => i.id), actorId]))!;
   try {
     if (o.provider === "stripe") {
-      const sc = stripeClient();
+      const sc = stripeClient(modeOf(o as { is_test: boolean }));
       if (!sc) throw new Error("Stripe is not configured.");
       const res = await sc.stripe.refunds.create({ payment_intent: o.payment_intent_id, amount, metadata: { order_id: orderId, refund_id: r.id } }, { idempotencyKey: `refund:${r.id}` });
       await query("update refunds set provider_refund_id = $2 where id = $1", [r.id, res.id]);
@@ -303,12 +308,12 @@ export async function refundOrder(orderId: string, itemIds: string[] | null, rea
 
 /** Safety net for missed webhooks. Runs from /api/cron and from the order page. */
 export async function reconcile(orderId?: string) {
-  const sc = stripeClient();
-  if (!sc) return { checked: 0, fixed: 0 };
-  const rows = await query(`select p.checkout_session_id as sid, o.status from payments p join orders o on o.id = p.order_id where p.provider = 'stripe' and o.status in ('pending', 'processing') and ${orderId ? "o.id = $1" : "o.created_at < now() - interval '20 minutes' and o.created_at > now() - interval '14 days'"} order by o.created_at limit 40`, orderId ? [orderId] : []);
+  if (env.stripe().mode === "demo") return { checked: 0, fixed: 0 };
+  const rows = await query(`select p.checkout_session_id as sid, o.status, o.is_test from payments p join orders o on o.id = p.order_id where p.provider = 'stripe' and o.status in ('pending', 'processing') and ${orderId ? "o.id = $1" : "o.created_at < now() - interval '20 minutes' and o.created_at > now() - interval '14 days'"} order by o.created_at limit 40`, orderId ? [orderId] : []);
   let fixed = 0;
   for (const r of rows) {
-    const s = await sc.stripe.checkout.sessions.retrieve(r.sid);
+    if (env.stripeReady(modeOf(r as never)) !== true) continue; // keys for that mode were taken away
+    const s = await stripeClient(modeOf(r as never))!.stripe.checkout.sessions.retrieve(r.sid);
     const type = s.status === "expired" ? "checkout.session.expired" : s.payment_status !== "unpaid" ? "checkout.session.completed" : null;
     if (type) { await tx((q) => applySession(q, s, type)); fixed++; }
   }

@@ -19,10 +19,10 @@ export function timingSafeEqual(a: string, b: string) {
   return d === 0;
 }
 
-/** CF-Connecting-IP is set by Cloudflare and cannot be spoofed by the client there. */
+/** Each host fills in its own header. The Cloudflare one is only believed on Cloudflare, anywhere else a visitor could make it up. */
 export async function clientIp() {
-  const h = await headers();
-  return h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
+  const h = await headers(), cloudflare = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+  return (cloudflare ? h.get("cf-connecting-ip") : h.get("x-real-ip")) ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
 }
 export const ipHash = async () => (await sha256(`${env.hashSalt()}:${await clientIp()}`)).slice(0, 24);
 

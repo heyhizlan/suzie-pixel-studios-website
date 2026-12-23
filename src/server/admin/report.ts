@@ -1,6 +1,6 @@
 import "server-only";
-import { env } from "../env";
 import { query, type Row } from "../db";
+import { payMode } from "../payments/stripe";
 import { zone } from "./core";
 
 export const RANGES: Record<string, string> = { "7": "Last 7 days", "30": "Last 30 days", "90": "Last 90 days", month: "This month", year: "This year", custom: "Custom" };
@@ -17,9 +17,7 @@ export async function period(s: { range?: string; from?: string; to?: string }) 
 export type Period = Awaited<ReturnType<typeof period>>;
 /** Real orders by default. Test orders are only ever shown on request, or while the shop has no live payments. */
 export async function testMode(ask?: string) {
-  let live = false;
-  try { const s = env.stripe(); live = s.mode === "live" && s.secretKey.startsWith("sk_live"); } catch {}
-  return ask === "test" ? true : ask === "live" ? false : !live;
+  return ask === "test" ? true : ask === "live" ? false : (await payMode()) !== "live";
 }
 const IN = (c: string) => `(${c} at time zone $1)::date between $2::date and $3::date`;
 

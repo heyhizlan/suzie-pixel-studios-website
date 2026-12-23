@@ -4,7 +4,8 @@ import type { FormState as S } from "./actions";
 import { auth, audit, getUser, requireStaff, type Role } from "@/server/auth";
 import { checkFile } from "@/server/downloads";
 import { one, query, tx } from "@/server/db";
-import { env } from "@/server/env";
+import { env, siteUrl } from "@/server/env";
+import { liveProblem } from "@/server/payments/stripe";
 import { flushOutbox, queueEmail } from "@/server/email";
 import { accountNotice } from "@/server/email/templates";
 import { queueOrderEmail, reconcile, refundOrder } from "@/server/orders";
@@ -371,7 +372,9 @@ export async function savePage(_: S, f: FormData): Promise<S> {
 }
 export async function saveSettings(_: S, f: FormData): Promise<S> {
   return run("settings", async (u) => {
-    const k = str(f, "key", 20), [s] = await query("select value from site_settings where key = $1", [k]);
+    const k = str(f, "key", 20);
+    if (!["store", "downloads", "seo"].includes(k)) throw new Problem("Unknown setting.");
+    const [s] = await query("select value from site_settings where key = $1", [k]);
     if (!s) throw new Problem("Unknown setting.");
     const v = { ...s.value };
     if (k === "store") {
@@ -389,6 +392,21 @@ export async function saveSettings(_: S, f: FormData): Promise<S> {
     else if (k === "seo") Object.assign(v, { title: str(f, "title", 120) || v.title, description: str(f, "description", 320) || v.description });
     await query("update site_settings set value = $2::jsonb where key = $1", [k, J(v)]);
     await audit(u, "update", "settings", k);
+  });
+}
+/** The Test / Live switch. Only owners have "settings", and going live is checked with Stripe first. */
+export async function setPayments(_: S, f: FormData): Promise<S> {
+  return run("settings", async (u) => {
+    const mode = str(f, "mode", 4) === "live" ? "live" : "test";
+    if (mode === "live") {
+      if (env.stripe().mode === "demo") throw new Problem("This is the sample shop, so there is nothing to switch on.");
+      if (!on(f, "sure")) throw new Problem("Tick the box first. After this, customers pay real money.");
+      const wrong = await liveProblem(`${siteUrl()}/api/webhooks/stripe`);
+      if (wrong) throw new Problem(`Still on test. ${wrong}`);
+    }
+    await query("insert into site_settings (key, value) values ('payments', $1::jsonb) on conflict (key) do update set value = excluded.value", [J({ mode })]);
+    await audit(u, mode === "live" ? "turned on live" : "switched to test", "payments", null, mode === "live" ? "Customers are charged for real" : "Customers cannot pay");
+    return mode === "live" ? "Live payments are on." : "Test mode is on. Nobody can be charged.";
   });
 }
 export async function addStaff(_: S, f: FormData): Promise<S> {

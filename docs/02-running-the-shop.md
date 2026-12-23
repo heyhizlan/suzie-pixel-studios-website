@@ -86,6 +86,7 @@ Visits, sales, what people searched for and didn't find. That last one is your t
 | "Google Drive cannot find this file" | Share the folder with the robot account again, or paste the new link |
 | "This is a Google Doc" | Export it as PDF, use that |
 | Emails waiting in Settings, Health | **Send waiting emails again**. Still stuck? Check Resend |
-| "Payments are not switched on yet" at checkout | Stripe settings are missing, or live payments aren't approved. Launch guide, step 14 |
+| "Payments are not switched on yet" at checkout | Stripe keys are missing. Launch guide, step 8 |
+| "The shop is not taking payments yet" at checkout | The shop is on test. Admin, Settings, Payments |
 | A customer hit the download limit | It resets on its own. Raise it in Settings if it keeps happening |
 | Lost your authenticator phone | Remove the factor for your user in Supabase, Authentication, Users, then set it up again |

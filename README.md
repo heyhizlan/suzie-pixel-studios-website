@@ -2,7 +2,7 @@
 
 The shop. Printables for classrooms and celebrations, sold direct: storefront, customer library, admin, payments and private file delivery in one project.
 
-**Status:** built and tested on sample data. Nothing is deployed. The Supabase database is set up, the other services are not connected yet. [What still needs you](docs/01-launch-guide.md#checklist).
+**Status:** built and tested on sample data. The sample shop is online behind a password ([about that](#the-online-preview)). The real shop is not: the Supabase database is set up, the other services are not connected yet. [What still needs you](docs/01-launch-guide.md#checklist).
 
 ## Look at it now
 
@@ -27,6 +27,15 @@ Open http://localhost:3000. The first start takes a little longer while it build
 | Start over | Stop the server, then `npm run demo:reset` |
 
 The sample products, prices and pictures are made up for this build. They are not your Etsy listings.
+
+## The online preview
+
+https://shop-production-4b03b0a0.up.railway.app shows the same sample shop, for you and whoever you give the password to. It runs on Railway's free credit.
+
+- The password is the `PREVIEW_PASSWORD` variable of the `shop` service in Railway's `suzie-preview` project. Change it there and everyone needs the new one.
+- It sleeps when nobody visits, so the first page can take a few seconds. Orders and edits vanish when it wakes up or updates. That's fine, it's all made up.
+- `preview/server.mjs` is the password page. It never passes real keys to the shop, search engines are told to stay out, and payment is pretend.
+- Every push to the branch it follows updates it.
 
 ## The guides
 

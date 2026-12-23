@@ -21,7 +21,7 @@ Keep one private file while you go: copy `.env.example` to `.env.cloudflare` and
 | ☐ | 11. Products, pictures, files | | |
 | ☐ | 12. Test everything with real services | | |
 | ☐ | 13. Legal pages read by someone qualified | | |
-| ☐ | 14. Live payments | | Stripe's fees |
+| ☐ | 14. Live payments | `STRIPE_LIVE_SECRET_KEY`, `STRIPE_LIVE_WEBHOOK_SECRET` | Stripe's fees |
 
 ## 1. Domain
 
@@ -115,7 +115,8 @@ This bucket is public by design. Only pictures go in it, never customer files.
    - `charge.dispute.created`
    - `charge.dispute.closed`
 3. Copy its signing secret (`whsec_`).
-4. **Settings, Payment methods**: choose what to offer. The shop shows whatever is switched on here.
+4. In test mode only staff can check out. Otherwise anyone who knows Stripe's test card number would get your files for free.
+5. **Settings, Payment methods**: choose what to offer. The shop shows whatever is switched on here.
 
 Worth knowing for a Malaysian account: the shop charges in USD and Stripe pays out in MYR, with a conversion fee. FPX only works for MYR prices, so it won't show up at a USD checkout.
 
@@ -188,10 +189,14 @@ Terms, privacy, refund and license pages are **drafts** written to match how the
 
 Only when step 12 is done.
 
-1. In Stripe live mode, create a **new** webhook (same address, same events) and copy the live key.
-2. Swap `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`.
-3. Set `STRIPE_LIVE_PAYMENTS_APPROVED` to `yes` and take the `//` off its name in `cloudflare.config.ts`. Until both are done, checkout stays closed even with a live key.
-4. Deploy, buy something cheap with your own card, refund it.
+1. In Stripe, **Settings, Business**: set the public business name, support email and the name on card statements. Buyers who don't recognise a charge dispute it.
+2. In live mode, create a **new** webhook: same address, same events as step 8.
+3. Save the live key as `STRIPE_LIVE_SECRET_KEY` and the new signing secret as `STRIPE_LIVE_WEBHOOK_SECRET`. Leave the test pair where it is. On Cloudflare, also take the `//` off those two names in `cloudflare.config.ts`.
+4. Deploy. Nothing changes for customers yet.
+5. **Admin, Settings, Payments**: tick the box and press **Turn on live payments**. The shop first checks with Stripe that the key works and the webhook is there. If something is off, it stays on test and tells you what.
+6. Buy something cheap with your own card, refund it.
+
+Want to pause sales? The same place has **Switch to test mode**. Customers then see "not taking payments yet" and keep their bags. Refunds of real orders still work. Only owners can use the switch, and every change is logged.
 
 ## After launch
 

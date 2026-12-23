@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { dates } from "@/server/admin/core";
-import { addStaff, retryEmails, saveSettings, sendTestEmail } from "@/app/admin-actions";
+import { addStaff, retryEmails, saveSettings, sendTestEmail, setPayments } from "@/app/admin-actions";
 import { ActionForm, Check, Field, Op, Select } from "@/components/admin/form";
 import { Empty, Head, Scroll, Section } from "@/components/admin/ui";
 import { requireStaff } from "@/server/auth";
 import { getSettings } from "@/server/catalog";
 import { query } from "@/server/db";
 import { env, integrationStatus } from "@/server/env";
+import { payMode } from "@/server/payments/stripe";
 import { cx } from "@/lib/util";
 export const metadata: Metadata = { title: "Settings" };
 const STATE = { live: ["Connected", "text-leaf"], demo: ["Demo stand-in", "text-ink"], off: ["Off", "text-muted"], missing: ["Needs setup", "text-brick"] } as const;
@@ -16,10 +17,21 @@ export default async function Settings() {
   await requireStaff("settings");
   const { store: s, downloads: d, seo } = await getSettings(), staff = await query("select p.id, p.email, p.first_name, r.role from user_roles r join profiles p on p.id = r.user_id order by r.created_at"), log = await query("select * from admin_audit_logs order by id desc limit 40"), mails = await query("select * from email_outbox where status <> 'sent' order by created_at desc limit 20"), events = await query("select * from payment_events where status = 'failed' order by received_at desc limit 20"), reds = await query("select * from slug_redirects order by created_at desc limit 50");
   const zones = [...new Set(["UTC", s.timezone || "UTC", ...Intl.supportedValuesOf("timeZone")])];
-  let stripe = "Not connected"; try { const x = env.stripe(); stripe = x.mode === "demo" ? "Local demo. No money moves." : x.secretKey.startsWith("sk_live") ? "Live. Customers are charged for real." : "Test mode. No money moves."; } catch {}
+  const mode = await payMode(), keys = { test: env.stripeReady("test"), live: env.stripeReady("live") }, drafts = (await query("select title from content_pages where needs_review order by title")).map((x) => x.title as string);
+  let sample = false; try { sample = env.stripe().mode === "demo"; } catch {}
   return (
     <><Head title="Settings" />
-      <Section title="Connections" className="mt-0" text="Keys live in the hosting environment, never on this page. The setup guide in the project docs explains each one."><p className="mb-2 font-semibold text-ink">Payments: {stripe}</p><ul className="max-w-3xl border-t border-line">{integrationStatus().map((i) => <li key={i.label} className="grid gap-x-4 border-b border-line py-2.5 sm:grid-cols-[11rem_9rem_1fr]"><span className="font-semibold text-ink">{i.label}</span><span className={cx("font-semibold", STATE[i.state][1])}>{STATE[i.state][0]}</span><span className="text-[.9375rem] text-muted">{i.note}</span></li>)}</ul></Section>
+      <Section title="Connections" className="mt-0" text="Keys live in the hosting environment, never on this page. The setup guide in the project docs explains each one."><ul className="max-w-3xl border-t border-line">{integrationStatus().map((i) => <li key={i.label} className="grid gap-x-4 border-b border-line py-2.5 sm:grid-cols-[11rem_9rem_1fr]"><span className="font-semibold text-ink">{i.label}</span><span className={cx("font-semibold", STATE[i.state][1])}>{STATE[i.state][0]}</span><span className="text-[.9375rem] text-muted">{i.note}</span></li>)}</ul></Section>
+      <Section title="Payments" id="payments">
+        <div className="max-w-3xl rounded-2xl bg-peri p-6">
+          <p className="t-h3">{mode === "live" ? "Live payments are on" : "Test mode is on"}</p>
+          <p className="mt-1.5">{sample ? "This is the sample shop with a pretend checkout. No money moves." : mode === "live" ? "Customers are charged for real." : "Nobody can be charged. Only staff can check out, with Stripe's test cards."}</p>
+          <dl className="mt-4 grid gap-1.5 text-[.9375rem]">{(["test", "live"] as const).map((m) => <div key={m} className="grid gap-x-4 sm:grid-cols-[6rem_1fr]"><dt className="font-semibold text-ink">{m === "test" ? "Test keys" : "Live keys"}</dt><dd>{keys[m] === true ? "Ready" : keys[m]}</dd></div>)}</dl>
+          {mode === "live" ? <div className="mt-5"><Op action={setPayments} fields={{ mode: "test" }} confirm="Switch to test mode? Customers will not be able to pay until you switch back.">Switch to test mode</Op></div>
+            : keys.live === true && !sample ? <ActionForm action={setPayments} save="Turn on live payments" keep={false} className="mt-5"><input type="hidden" name="mode" value="live" />{drafts.length > 0 && <p className="mb-2">Still marked as drafts: {drafts.join(", ")}. Have them checked before you sell.</p>}<Check name="sure" label="Yes, charge customers real money from now on" /></ActionForm>
+              : <div className="mt-5"><button type="button" className="btn btn-primary btn-sm" disabled aria-describedby="live-locked">Turn on live payments</button><p id="live-locked" className="mt-2 text-[.9375rem]">Unlocks once the live Stripe keys are in the hosting settings.</p></div>}
+        </div>
+      </Section>
       <Section title="Store"><ActionForm action={saveSettings} className="grid max-w-3xl gap-5"><input type="hidden" name="key" value="store" /><div className="grid gap-5 sm:grid-cols-2"><Field label="Shop name" name="name" required defaultValue={s.name} /><Field label="Contact email" name="supportEmail" type="email" defaultValue={s.supportEmail} hint="Shown to customers. Contact form messages go here." /></div><Field label="Tagline" name="tagline" defaultValue={s.tagline} /><div className="grid gap-5 sm:grid-cols-3"><Field label="Currency" name="currency" required defaultValue={s.currency} maxLength={3} /><Field label="Language and region" name="locale" required defaultValue={s.locale} hint="en-US, en-GB, en-AU" /><Select label="Time zone" name="timezone" defaultValue={s.timezone || "UTC"} options={zones.map((z) => [z, z.replace(/_/g, " ")])} /></div><Check name="currencySure" label="I am changing the currency on purpose" hint="Only needed when the currency changes. Prices keep their number." /><div className="grid gap-5 sm:grid-cols-3"><Field label="Pinterest" name="pinterest" defaultValue={s.pinterest} placeholder="https://" /><Field label="Instagram" name="instagram" defaultValue={s.instagram} placeholder="https://" /><Field label="Facebook" name="facebook" defaultValue={s.facebook} placeholder="https://" /></div></ActionForm></Section>
       <div className="grid gap-x-14 *:min-w-0 lg:grid-cols-2"><Section title="Download limits" text="High enough for a normal customer, low enough to stop link sharing."><ActionForm action={saveSettings} className="grid gap-4"><input type="hidden" name="key" value="downloads" /><div className="grid gap-4 sm:grid-cols-2"><Field label="Downloads per hour, per customer" name="perHour" inputMode="numeric" defaultValue={d.perHour} /><Field label="Per file, per day" name="perFilePerDay" inputMode="numeric" defaultValue={d.perFilePerDay} /></div></ActionForm></Section>
         <Section title="Search engines"><ActionForm action={saveSettings} className="grid gap-4"><input type="hidden" name="key" value="seo" /><Field label="Homepage title" name="title" defaultValue={seo.title} maxLength={120} /><Field label="Homepage description" name="description" area rows={3} defaultValue={seo.description} maxLength={320} /></ActionForm></Section></div>

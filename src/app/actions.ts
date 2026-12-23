@@ -78,7 +78,7 @@ export async function checkout(): Promise<FormState> {
   catch (e) {
     if (e instanceof CheckoutError) return { ok: false, error: e.message };
     console.error("Checkout failed:", (e as Error).message);
-    return { ok: false, error: e instanceof MissingConfigError || /APPROVED/.test((e as Error).message) ? "Payments are not switched on yet. Your bag is saved." : "The payment page did not open. Nothing was charged. Try again in a moment." };
+    return { ok: false, error: e instanceof MissingConfigError ? "Payments are not switched on yet. Your bag is saved." : "The payment page did not open. Nothing was charged. Try again in a moment." };
   }
   redirect(url);
 }

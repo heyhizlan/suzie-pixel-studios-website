@@ -1,7 +1,7 @@
 import { env } from "@/server/env";
 import { handlePaymentEvent } from "@/server/orders";
 import { demoWebhookSecret } from "@/server/payments/demo";
-import { stripeClient, verifyStripeEvent } from "@/server/payments/stripe";
+import { verifyFromEitherMode, verifyStripeEvent } from "@/server/payments/stripe";
 
 /** The only route that can mark an order as paid. Stripe retries anything that is not a 2xx. */
 export async function POST(req: Request) {
@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   let event, demo = false;
   try {
     demo = env.stripe().mode === "demo";
-    event = await verifyStripeEvent(body, signature, demo ? demoWebhookSecret() : stripeClient()!.webhookSecret);
+    event = demo ? await verifyStripeEvent(body, signature, demoWebhookSecret()) : await verifyFromEitherMode(body, signature);
   } catch (e) {
     console.warn("Webhook refused:", (e as Error).name);
     return new Response("Invalid signature", { status: 400 });

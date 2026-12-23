@@ -1,0 +1,95 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
+import { Icon } from "@/components/ui/icons";
+import { Markdown } from "@/components/ui/markdown";
+import { Sticker } from "@/components/ui/sticker";
+import { findRedirect, getBoughtTogether, getBundleItems, getBundlesContaining, getProduct, getRelated, getReviews, getSettings, previewProduct, type ProductDTO } from "@/server/catalog";
+import { siteUrl } from "@/server/env";
+import { formatMoney, minorFactor } from "@/lib/money";
+import { formatDate, productPath } from "@/lib/util";
+import { BuyBox } from "./buy-box";
+import { TrackEvent } from "./consent";
+import { Crumbs } from "./crumbs";
+import { Gallery } from "./gallery";
+import { Stars } from "./home";
+import { JsonLd } from "./json-ld";
+import { ProductGrid } from "./product-card";
+import { ProductThumb } from "./product-image";
+import { ReviewForm } from "./review-form";
+import { RecentlyViewed } from "./suggestions";
+
+const abs = (u: string) => (u.startsWith("/") ? siteUrl() + u : u);
+export async function productMetadata(slug: string, kind: "single" | "bundle"): Promise<Metadata> {
+  const p = await getProduct(slug);
+  if (!p || p.kind !== kind) return { title: "Page not found", robots: { index: false } };
+  const title = p.seoTitle ?? p.name, description = (p.seoDescription ?? (p.shortDescription || p.description)).slice(0, 200), im = p.images[0], price = (p.price / minorFactor(p.currency)).toFixed(2);
+  return {
+    title, description, alternates: { canonical: productPath(p) },
+    openGraph: { title, description, url: productPath(p), type: "website", images: im ? [{ url: abs(im.url), width: im.width, height: im.height, alt: im.alt }] : undefined },
+    other: { "product:price:amount": price, "product:price:currency": p.currency, "product:availability": "instock", "pinterest-rich-pin": "true" }, // read by Pinterest and Facebook
+  };
+}
+function jsonLd(p: ProductDTO, reviews: { rating: number; name: string; body: string; date: string }[], brand: string) {
+  const f = minorFactor(p.currency);
+  return {
+    "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.shortDescription || p.description, sku: p.id, category: p.category ?? undefined, brand: { "@type": "Brand", name: brand }, image: p.images.map((i) => abs(i.url)), url: siteUrl() + productPath(p),
+    offers: p.variants.map((v) => ({ "@type": "Offer", name: `${v.name} license`, price: (v.price / f).toFixed(2), priceCurrency: v.currency, availability: "https://schema.org/InStock", url: siteUrl() + productPath(p), itemCondition: "https://schema.org/NewCondition" })),
+    ...(p.ratingCount > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.ratingAvg, reviewCount: p.ratingCount }, review: reviews.slice(0, 5).map((r) => ({ "@type": "Review", author: { "@type": "Person", name: r.name }, datePublished: r.date.slice(0, 10), reviewBody: r.body, reviewRating: { "@type": "Rating", ratingValue: r.rating } })) } : {}),
+  };
+}
+const Fold = ({ title, children, open }: { title: string; children: React.ReactNode; open?: boolean }) => <details open={open} className="group border-b border-line"><summary className="flex min-h-15 list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden"><h3 className="t-h3">{title}</h3><Icon name="chevron" className="shrink-0 transition-transform group-open:rotate-180" /></summary><div className="max-w-prose pb-6">{children}</div></details>;
+
+export async function ProductView({ slug, kind, preview }: { slug: string; kind: "single" | "bundle"; preview?: boolean }) {
+  const p = await (preview ? previewProduct(slug) : getProduct(slug));
+  if (!p || p.kind !== kind) {
+    const here = `/${kind === "bundle" ? "bundles" : "products"}/${slug}`, to = p ? productPath(p) : await findRedirect(here);
+    if (to && to !== here) permanentRedirect(to);
+    notFound();
+  }
+  const bundle = p.kind === "bundle", [inside, related, together, bundles, reviews, { store }] = await Promise.all([bundle ? getBundleItems(p.id) : [], getRelated(p.id, 4), getBoughtTogether(p.id, 4), bundle ? [] : getBundlesContaining(p.id), getReviews(p.id, 12), getSettings()]);
+  const each = inside.reduce((s, i) => s + i.price, 0), save = each - p.price, m = (n: number) => formatMoney(n, p.currency);
+  const facts = ([["Format", p.format], ["Size", p.dimensions], ["Pages", p.pageCount ? String(p.pageCount) : null], ["Editing", bundle ? null : p.isEditable ? `Editable${p.software ? `, needs ${p.software.toLowerCase().replace("canva", "Canva")}` : ""}` : "Print-ready, not editable"], ["Ages", p.ages.length ? `${p.ages.join(", ")} years` : null], ["Grades", p.grades.length ? (p.grades.length > 3 ? `${p.grades[0]} to ${p.grades.at(-1)}` : p.grades.join(", ")) : null]] as [string, string | null][]).filter(([, v]) => v);
+  const trail: [string, string][] = bundle ? [["Bundles", "/bundles"], [p.name, productPath(p)]] : [["Shop", "/shop"], ...(p.categorySlug && p.category ? [[p.category, `/categories/${p.categorySlug}`] as [string, string]] : []), [p.name, productPath(p)]];
+  return (
+    <>
+      <JsonLd data={jsonLd(p, reviews, store.name)} />
+      <TrackEvent key={p.id} name="view_item" productId={p.id} params={{ currency: p.currency, value: p.price / 100, items: [{ item_id: p.id, item_name: p.name, price: p.price / 100, item_category: p.category }] }} />
+      <div className="wrap pt-4 lg:pt-8">
+        <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[57fr_43fr] xl:gap-x-16">
+          <div className="min-w-0"><Gallery images={p.images} name={p.name} fallback={p.background ?? "#E3E8FF"} /></div>
+          <div className="min-w-0"><div className="lg:sticky lg:top-28">
+            <Crumbs trail={trail} />
+            <h1 className="mt-3 text-[clamp(2rem,1.5rem+1.7vw,3.125rem)]">{p.name}</h1>
+            {p.ratingCount > 0 && <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold hover:underline"><Stars n={p.ratingAvg!} />{p.ratingAvg} from {p.ratingCount} {p.ratingCount === 1 ? "review" : "reviews"}</a>}
+            <p className="mt-3 max-w-prose text-[1.0625rem]">{p.shortDescription}</p>
+            {bundle && save > 0 && <p className="mt-4 inline-block rounded-md bg-butter px-3 py-1.5 font-semibold text-ink">{inside.length} printables, worth {m(each)} separately. You save {m(save)}.</p>}
+            <BuyBox product={{ id: p.id, name: p.name, category: p.category }} variants={p.variants} path={productPath(p)} />
+            <p className="mt-4 rounded-lg bg-peri px-4 py-3 text-[.9375rem] text-ink"><strong>This is a digital product.</strong> No physical item will be shipped. Files are ready in your account as soon as payment is confirmed.</p>
+            <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[.9688rem]">{facts.map(([k, v]) => <div key={k} className="contents"><dt className="text-muted">{k}</dt><dd className="font-semibold text-ink">{v}</dd></div>)}</dl>
+            <p className="mt-5 text-sm text-muted">Pay by card or digital wallet through Stripe. We never see your card details. <Link href="/refunds" className="link">Refund policy</Link></p>
+          </div></div>
+        </div>
+        {bundle && <section className="mt-16"><h2 className="t-h2">In the bundle</h2><ul className="mt-6 grid gap-x-8 gap-y-5 md:grid-cols-2">{inside.map((i) => <li key={i.id}><Link href={productPath(i)} className="group/card grid grid-cols-[8.5rem_1fr] items-center gap-4 sm:grid-cols-[11rem_1fr]"><ProductThumb images={i.images} fit={i.fit} focus={i.focus} background={i.background} name="" sizes="176px" hover={false} /><span><span className="block font-semibold leading-snug text-ink group-hover/card:text-cobalt sm:text-lg">{i.name}</span><span className="text-muted">{m(i.price)} on its own</span></span></Link></li>)}</ul></section>}
+        <div className="mt-14 grid gap-x-16 gap-y-10 lg:mt-20 lg:grid-cols-[1fr_1.25fr]">
+          <div>
+            {!bundle && p.included.length > 0 && <section><h2 className="t-h2">What you get</h2><ul className="pixel-list mt-5 grid gap-2 text-[1.0625rem]">{p.included.map((x) => <li key={x}>{x}</li>)}</ul></section>}
+            {p.description && <section className={bundle ? "" : "mt-10"}><h2 className="t-h3">About this printable</h2><Markdown text={p.description} className="prose-studio mt-3 max-w-prose text-[1.0625rem]" /></section>}
+          </div>
+          <div className="border-t border-line">
+            {p.howToUse && <Fold title="How to use it" open><Markdown text={p.howToUse} /></Fold>}
+            {p.printing && <Fold title="Printing"><Markdown text={p.printing} /></Fold>}
+            {p.software && <Fold title="What you need"><p>{p.software}.</p></Fold>}
+            <Fold title="License"><Markdown text={p.licenseNote || "The personal and classroom license covers your own home, or the students you teach. Print as many copies as you need. Please do not share, resell or upload the files."} /><p className="mt-3"><Link className="link" href="/licensing">Read the full license</Link></p></Fold>
+            {p.faqs.map((f) => <Fold key={f.q} title={f.q}><p>{f.a}</p></Fold>)}
+          </div>
+        </div>
+        {bundles.length > 0 && <section className="mt-16 flex flex-col gap-6 rounded-2xl bg-butter p-6 sm:flex-row sm:items-center sm:p-8"><Sticker name="books" size={96} tilt={-6} /><div className="flex-1"><h2 className="t-h3">Cheaper in a set</h2><p className="mt-1.5 text-ink">This printable is part of the {bundles[0].name}, {bundles[0].itemCount} printables for {formatMoney(bundles[0].price, bundles[0].currency)}.</p></div><Link href={productPath(bundles[0])} className="btn btn-ink">See the bundle</Link></section>}
+        {together.length > 0 && <section className="mt-20"><h2 className="t-h2 mb-6">Often bought together</h2><ProductGrid items={together} className="lg:grid-cols-4" /></section>}
+        <section id="reviews" className="mt-16 empty:hidden">{reviews.length > 0 && <><h2 className="t-h2">Reviews</h2><ul className="mt-6 grid gap-x-10 gap-y-7 md:grid-cols-2">{reviews.map((r) => <li key={r.id}><Stars n={r.rating} />{r.body && <p className="mt-1.5">{r.body}</p>}<p className="mt-1 text-sm text-muted">{r.name}, {formatDate(r.date)}</p></li>)}</ul></>}<ReviewForm productId={p.id} /></section>
+        {related.length > 0 && <section className="mt-20"><h2 className="t-h2 mb-6">You might also print</h2><ProductGrid items={related} className="lg:grid-cols-4" /></section>}
+      </div>
+      <RecentlyViewed current={{ id: p.id }} />
+    </>
+  );
+}

@@ -1,0 +1,33 @@
+import Link from "next/link";
+import type { CardDTO } from "@/server/catalog";
+import { formatMoney } from "@/lib/money";
+import { cx, productPath } from "@/lib/util";
+import { ProductThumb } from "./product-image";
+import { QuickAdd, WishButton } from "./card-actions";
+
+export const GRID_SIZES = "(min-width: 1024px) 24vw, (min-width: 768px) 32vw, 48vw";
+export function Price({ price, was, currency, className }: { price: number; was: number | null; currency: string; className?: string }) {
+  return <span className={cx("inline-flex flex-wrap items-baseline gap-x-2", className)}><span className="font-bold text-ink">{price === 0 ? "Free" : formatMoney(price, currency)}</span>{was != null && <s className="text-[.9em] font-normal text-muted"><span className="sr-only">Was </span>{formatMoney(was, currency)}</s>}</span>;
+}
+export function ProductCard({ p, sizes = GRID_SIZES, priority, feature, heading: H = "h3" }: { p: CardDTO; sizes?: string; priority?: boolean; feature?: boolean; heading?: "h2" | "h3" }) {
+  const href = productPath(p), info = { id: p.id, name: p.name, price: p.price, category: p.category };
+  return (
+    <article className={cx("group/card relative flex min-w-0 flex-col", feature && "h-full")} data-product={p.slug}>
+      <ProductThumb images={p.images} fit={p.fit} focus={p.focus} background={p.background} name={p.name} sizes={sizes} priority={priority} />
+      <WishButton info={info} className="absolute right-2 top-2 z-10 bg-white/95 hover:bg-white" />
+      <div className="mt-3 flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <H className={cx("font-sans font-semibold tracking-normal text-ink [font-stretch:100%]", feature ? "text-lg leading-snug sm:text-xl" : "line-clamp-2 text-[.9375rem] leading-snug sm:text-base")} title={p.name}>
+            <Link href={href} className="after:absolute after:inset-0 after:content-[''] group-hover/card:text-cobalt">{p.name}</Link>
+          </H>
+          <p className="mt-1 text-[.9375rem] sm:text-base"><Price price={p.price} was={p.was} currency={p.currency} /></p>
+          <p className="mt-0.5 truncate text-[.8125rem] text-muted">{p.kind === "bundle" ? `${p.itemCount} printables` : p.isEditable ? `Editable, ${p.format}` : p.format}{p.ratingCount > 0 && <>, {p.ratingAvg} of 5 ({p.ratingCount})</>}</p>
+        </div>
+        <span className="relative z-10"><QuickAdd variantId={p.variantId} info={info} href={href} /></span>
+      </div>
+    </article>
+  );
+}
+export function ProductGrid({ items, className, priorityCount = 0, heading }: { items: CardDTO[]; className?: string; priorityCount?: number; heading?: "h2" | "h3" }) {
+  return <ul className={cx("grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:gap-x-6 lg:gap-y-10", className ?? "lg:grid-cols-4")}>{items.map((p, i) => <li key={p.id} className="min-w-0"><ProductCard p={p} priority={i < priorityCount} heading={heading} /></li>)}</ul>;
+}

@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Crumbs, PageHead } from "@/components/shop/crumbs";
+import { Price } from "@/components/shop/product-card";
+import { ProductThumb } from "@/components/shop/product-image";
+import { WishButton } from "@/components/shop/card-actions";
+import { Sticker } from "@/components/ui/sticker";
+import { formatMoney } from "@/lib/money";
+import { getBundleItems, listProducts } from "@/server/catalog";
+export const metadata: Metadata = { title: "Printable bundles", description: "Sets of matching printables for one occasion, for less than buying each one.", alternates: { canonical: "/bundles" } };
+export default async function Bundles() {
+  const { items } = await listProducts({ kind: "bundle", perPage: 48 }), list = await Promise.all(items.map(async (b) => ({ b, inside: await getBundleItems(b.id) })));
+  return (
+    <>
+      <PageHead title="Bundles" text="Everything for one occasion, already matched up. Each set costs less than its parts." tint="#FFD84D" sticker={<Sticker name="books" size={150} tilt={-6} eager />}><Crumbs trail={[["Bundles", "/bundles"]]} /></PageHead>
+      <ul className="wrap grid gap-x-8 gap-y-14 pt-10 md:grid-cols-2">
+        {list.map(({ b, inside }, i) => { const save = inside.reduce((s, x) => s + x.price, 0) - b.price; return (
+          <li key={b.id}><article className="group/card relative">
+            <ProductThumb images={b.images} fit={b.fit} focus={b.focus} background={b.background} name={b.name} sizes="(min-width: 768px) 46vw, 92vw" priority={i < 2} hover={false} />
+            <WishButton info={b} className="absolute right-3 top-3 z-10 bg-white" />
+            <div className="mt-4 flex items-start justify-between gap-4"><h2 className="t-h3"><Link href={`/bundles/${b.slug}`} className="after:absolute after:inset-0 group-hover/card:text-cobalt">{b.name}</Link></h2><p className="shrink-0 text-right text-lg"><Price price={b.price} was={null} currency={b.currency} />{save > 0 && <span className="block text-sm font-semibold text-leaf">Save {formatMoney(save, b.currency)}</span>}</p></div>
+            <ul className="pixel-list mt-2 text-muted">{inside.map((x) => <li key={x.id}>{x.name}</li>)}</ul>
+          </article></li>); })}
+      </ul>
+    </>
+  );
+}

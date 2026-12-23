@@ -5,7 +5,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
-f = instantiateVariableFont(TTFont("public/fonts/bricolage-grotesque.woff2"), {"wght": 800, "wdth": 92, "opsz": 24})
+f = instantiateVariableFont(TTFont("node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2"), {"wght": 800, "wdth": 92, "opsz": 24})
 gs, cmap, upm = f.getGlyphSet(), f.getBestCmap(), f["head"].unitsPerEm
 def text(t, x, y, size, track=0):
     k = size / upm; out = []

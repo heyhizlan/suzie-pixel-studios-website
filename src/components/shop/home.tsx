@@ -9,7 +9,7 @@ import { ProductCard, ProductGrid } from "./product-card";
 
 type C = HomeSection["content"];
 const ViewAll = ({ href, children = "View all" }: { href: string; children?: React.ReactNode }) => <Link href={href} className="view-all shrink-0">{children} <Icon name="arrow" size={18} /></Link>;
-const Sparks = () => <svg aria-hidden="true" viewBox="0 0 44 44" className="h-8 w-8 shrink-0 text-coral sm:h-10 sm:w-10" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round"><path d="M8 38 4 24M18 30 20 7M28 36 40 22" /></svg>;
+const Sparks = () => <svg aria-hidden="true" viewBox="0 0 44 44" className="ml-1.5 inline-block h-7 w-7 -translate-y-1 align-top text-coral sm:h-10 sm:w-10" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round"><path d="M8 38 4 24M18 30 20 7M28 36 40 22" /></svg>;
 
 /** Turns the chosen word into the one with the hand-drawn line. */
 function Headline({ text, underline }: { text: string; underline?: string }) {
@@ -58,7 +58,7 @@ export function CategoryStickers({ cats }: { cats: CategoryDTO[] }) {
   );
 }
 export function Fresh({ c, items }: { c: C; items: CardDTO[] }) {
-  return <section className="wrap pt-20 lg:pt-24"><div className="mb-7 flex items-end justify-between gap-4"><h2 className="t-h2 flex items-start gap-1.5">{c.heading}<Sparks /></h2><ViewAll href="/shop?sort=newest" /></div><ProductGrid items={items} className="lg:grid-cols-4" /></section>;
+  return <section className="wrap pt-20 lg:pt-24"><div className="mb-7 flex items-end justify-between gap-4"><h2 className="t-h2">{c.heading}<Sparks /></h2><ViewAll href="/shop?sort=newest" /></div><ProductGrid items={items} className="lg:grid-cols-4 md:max-lg:[&>li:nth-child(n+7)]:hidden" /></section>;
 }
 /** Four occasions as an uneven spread; the sheets run off the edges on purpose. */
 export function Collections({ c, list }: { c: C; list: { c: CollectionDTO; items: CardDTO[] }[] }) {
@@ -108,7 +108,7 @@ export function BundlePromo({ c, bundle, items }: { c: C; bundle: ProductDTO; it
         <div>
           <h2 className="t-h1 max-w-[10em]">{c.heading}</h2>
           <p className="mt-4 max-w-md text-[1.0625rem] text-ink">{c.body}</p>
-          {im && <Link href={productPath(bundle)} aria-label={bundle.name} className="mt-8 block max-w-2xl"><Picture image={im} alt={im.alt} sizes="(min-width: 1024px) 48vw, 92vw" className="h-auto w-full rounded-xl" /></Link>}
+          {im && <Link href={productPath(bundle)} aria-label={bundle.name} className="mt-9 block max-w-2xl bg-white p-2 shadow-[0_10px_26px_rgb(16_25_75/.16)] sm:p-3 lg:-rotate-[1.2deg]"><Picture image={im} alt={im.alt} sizes="(min-width: 1024px) 48vw, 92vw" className="h-auto w-full" /></Link>}
         </div>
         <div className="mx-auto w-full max-w-md lg:rotate-[1.6deg]">
           <div className="receipt px-6 pb-9 pt-7 sm:px-8">

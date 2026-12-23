@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/bricolage-grotesque-2.woff2") format("woff2"); font-weight: 700 800; font-display: swap; }
 @font-face { font-family: "Plus Jakarta Sans"; src: url("/fonts/plus-jakarta-sans.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: "Caveat"; src: url("/fonts/caveat.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 /* Metric-matched stand-in, so text does not jump when the web font lands. */
@@ -22,7 +22,7 @@
   fieldset { min-width: 0; }
   html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; font-synthesis: none; }
   body { @apply bg-white font-sans text-text antialiased; font-size: 1rem; line-height: 1.6; }
-  h1, h2, h3, h4 { @apply font-display text-ink; font-weight: 800; font-stretch: 92%; letter-spacing: -.028em; line-height: 1.02; text-wrap: balance; }
+  h1, h2, h3, h4 { @apply font-display text-ink; font-weight: 800; letter-spacing: -.028em; line-height: 1.02; text-wrap: balance; }
   a, button, summary, label, input, select { -webkit-tap-highlight-color: transparent; }
   button, summary, [role="button"], select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }

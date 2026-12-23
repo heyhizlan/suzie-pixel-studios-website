@@ -14,7 +14,7 @@ export function ProductCard({ p, sizes = GRID_SIZES, priority, feature, heading:
   return (
     <article className={cx("group/card relative flex min-w-0 flex-col", feature && "h-full")} data-product={p.slug} data-id={p.id} data-name={p.name}>
       <ProductThumb images={p.images} fit={p.fit} focus={p.focus} background={p.background} name={p.name} sizes={sizes} priority={priority} />
-      <WishButton info={info} className="absolute right-2 top-2 z-10 bg-white/95 hover:bg-white" />
+      <WishButton info={info} className="absolute right-1.5 top-1.5 z-10 h-9 w-9 bg-white/95 after:absolute after:-inset-1 after:content-[''] hover:bg-white sm:right-2 sm:top-2 lg:h-11 lg:w-11" />
       <div className="mt-3 flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <H className={cx("font-sans font-semibold tracking-normal text-ink [font-stretch:100%]", feature ? "text-lg leading-snug sm:text-xl" : "line-clamp-2 text-[.9375rem] leading-snug sm:text-base")} title={p.name}>

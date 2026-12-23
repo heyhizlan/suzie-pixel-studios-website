@@ -2,7 +2,7 @@
 
 The shop. Printables for classrooms and celebrations, sold direct: storefront, customer library, admin, payments and private file delivery in one project.
 
-**Status:** built and tested on sample data. Nothing is deployed and no real service is connected yet. [What still needs you](docs/01-launch-guide.md#checklist).
+**Status:** built and tested on sample data. Nothing is deployed. The Supabase database is set up, the other services are not connected yet. [What still needs you](docs/01-launch-guide.md#checklist).
 
 ## Look at it now
 

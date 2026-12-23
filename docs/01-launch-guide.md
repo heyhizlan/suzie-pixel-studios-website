@@ -39,6 +39,10 @@ Don't change `HASH_SALT` later.
 
 ## 3. Supabase (database and sign-in)
 
+**Where this stands (23 December 2026):** the project `suzie-pixel-studio` exists in US East, on the free plan. The tables, access rules and starting content are in, and checked against this repository. Step 1 is done, and step 4 only needs repeating when a new migration file shows up. Still to do: the password in step 2, and steps 5 to 9.
+
+The free plan allows two running projects per person and has no automatic backups. Move to Pro before launch.
+
 1. Create a project. Pick the region closest to most of your customers (US East suits a mostly American audience).
 2. **Connect**, then **Transaction pooler**, port 6543. That is `DATABASE_URL`. Put your password in, and add this to the end: `?uselibpqcompat=true&sslmode=require`
    The connection is encrypted. If the password has symbols like `@`, `#`, `/` or `$`, URL-encode them, or make a password from letters and numbers only.
@@ -65,7 +69,7 @@ npm run email:templates -- https://your-shop.com
 8. **Authentication, Multi-factor**: turn on authenticator apps (TOTP). Admin needs it.
 9. Google sign-in, if you want it: set it up under Providers, then set `NEXT_PUBLIC_GOOGLE_SIGN_IN` to `true`.
 
-Then open **Advisors, Security** in Supabase and read what it says. This project was tested on plain Postgres 16, not on a hosted Supabase project, so give that page a proper look.
+**Advisors, Security** in Supabase lists 20 tables as "RLS enabled, no policy". That is on purpose: only the server may read those, nobody else. Anything beyond that deserves a look.
 
 ## 4. Resend (emails)
 

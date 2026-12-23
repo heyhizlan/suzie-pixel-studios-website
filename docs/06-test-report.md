@@ -1,6 +1,6 @@
 # Test report
 
-23 December 2026. Everything here ran on a production build with sample data, on one computer. **No real service was connected**, so read the second half too.
+23 December 2026. Everything here ran on a production build with sample data, on one computer. Apart from the Supabase database, **no real service was connected**, so read the second half too.
 
 ## What passed
 
@@ -50,6 +50,21 @@ Nothing jumps while loading (CLS 0). INP can only be measured with real visitors
 
 Refused as they should be: writes from another site, unsigned payment messages, the scheduled job without its secret, downloads and exports while signed out, path tricks, redirects to other sites. No secrets in the browser files, the Cloudflare build or the git history.
 
+### On the real Supabase project
+
+Added 23 December 2026, Postgres 17, with two throwaway customers and everything undone afterwards.
+
+| Check | Result |
+| --- | --- |
+| Tables, rules, permissions and content match the repository | identical |
+| A new sign-up gets a profile | yes |
+| A buyer sees their own order, payment, files list and wishlist | yes |
+| Another customer sees any of it | no |
+| A customer gives themselves a printable, a staff role, or edits an order | refused |
+| A visitor with the public key reads orders, customers, file locations, discounts or settings | refused |
+| Draft products | hidden |
+| Supabase's own security check | no warnings. 20 notes about server-only tables, which is intended |
+
 ## What has not been tested
 
 No credentials, so none of these has met the real thing:
@@ -57,7 +72,7 @@ No credentials, so none of these has met the real thing:
 | Service | What was done instead |
 | --- | --- |
 | Stripe | Real signature checks on made-up messages. No real checkout page, card or refund |
-| Supabase | Same database files on plain Postgres. No hosted project, no real sign-in email or authenticator app |
+| Supabase sign-in | The hosted database is tested, see below. No real sign-in email, code or authenticator app yet, and the shop itself has not run against the hosted database |
 | Google Drive | A stand-in that checks the sign-in signature. No real folder or file |
 | R2 | Pictures saved to disk instead |
 | Resend | Emails written to a local mailbox |

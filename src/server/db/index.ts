@@ -1,6 +1,6 @@
 import "server-only";
-import { cache } from "react";
 import { env } from "../env";
+import { requestScope } from "./request-scope";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Row = Record<string, any>;
@@ -43,7 +43,15 @@ async function workerDriver(url: string): Promise<Driver> {
     await c.connect();
     return c;
   };
-  const shared = cache(open); // one connection per server render
+  // One connection per request, shared by everything that request asks for. The runtime closes it with the request.
+  const live = new WeakMap<object, ReturnType<typeof open>>();
+  const shared = () => {
+    const scope = requestScope();
+    if (!scope) return open();
+    let c = live.get(scope);
+    if (!c) { c = open(); live.set(scope, c); c.catch(() => live.delete(scope)); }
+    return c;
+  };
   return {
     query: async (t, p) => {
       const c = await shared();

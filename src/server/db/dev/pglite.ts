@@ -9,9 +9,9 @@ export async function openDemoDatabase(dir: string | null = (process.env.DEMO_DA
   if (!demoAllowed()) throw new Error("The demo database is disabled here.");
   const { PGlite } = await import("@electric-sql/pglite");
   const { pg_trgm } = await import("@electric-sql/pglite/contrib/pg_trgm");
-  const path = dir ? join(process.cwd(), dir) : null;
+  const path = dir ? join(/*turbopackIgnore: true*/ process.cwd(), dir) : null;
   const marker = path && `${path}.ready`;
-  const fresh = !marker || !existsSync(marker);
+  const fresh = !marker || !existsSync(/*turbopackIgnore: true*/ marker);
   if (path && fresh) rmSync(path, { recursive: true, force: true }); // an earlier first run was interrupted
   if (path) mkdirSync(path, { recursive: true });
   const db = new PGlite({ dataDir: path ?? undefined, extensions: { pg_trgm } });

@@ -14,6 +14,13 @@ export function sourceOf(ref: string, utm: string) {
   if (!host || host === own) return "Direct";
   return SOURCES.find(([r]) => r.test(host.toLowerCase()))?.[1] ?? "Other sites";
 }
+/** Refunds happen on the server, so they reach Google Analytics from here. Sends the order number and amount, nothing about the customer. */
+export async function reportRefund(o: { number: string; currency: string; amount: number; at: string }) {
+  const id = process.env.NEXT_PUBLIC_GA_ID, secret = process.env.GA_API_SECRET;
+  if (!id || !secret || o.amount <= 0) return;
+  await fetch(`https://www.google-analytics.com/mp/collect?measurement_id=${encodeURIComponent(id)}&api_secret=${encodeURIComponent(secret)}`, { method: "POST", signal: AbortSignal.timeout(4000),
+    body: JSON.stringify({ client_id: `refund.${o.at}`, events: [{ name: "refund", params: { transaction_id: o.number, currency: o.currency, value: o.amount } }] }) }).catch(() => {});
+}
 /** Cookieless: the visitor key is a salted hash that changes every day and cannot be reversed or linked across days. */
 export async function track(name: Tracked, productId: string | null = null, source: string | null = null) {
   try {

@@ -1,4 +1,5 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { auth } from "./auth";
 import { mergeGuestCart } from "./cart";
 import { one, query } from "./db";
@@ -20,6 +21,8 @@ export async function finishSignIn(o: { firstName?: string; marketing?: boolean 
   await query("update marketing_consents set user_id = $1 where lower(email) = $2 and user_id is null", [id.id, id.email.toLowerCase()]);
   if (o.marketing) await consent(id.email.toLowerCase(), "account", id.id);
   await mergeGuestCart(id.id);
+  // Read once by the browser, then removed: lets Google Analytics count a sign-in if the visitor allowed it.
+  if (process.env.NEXT_PUBLIC_GA_ID) (await cookies()).set("sps_signed", first?.fresh ? "sign_up" : "login", { path: "/", maxAge: 120, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
   if (!first?.fresh) return "returning";
   await queueEmail(query, { key: `welcome:${id.id}`, to: id.email, template: "welcome", ...welcome(first.first_name) });
   await flushOutbox();

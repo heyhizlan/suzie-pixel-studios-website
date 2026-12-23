@@ -31,11 +31,8 @@ const face = (x, y, { s = 1, gap = 15, smile = "open", cheeks = true, look = 0 }
   return `<g>${ch}${e(x - gap * s + look)}${e(x + gap * s + look)}${mouth}</g>`;
 };
 const gloss = (d, w = 7, o = 0.55) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>`;
-const spark = (x, y, r, c = C.butter) =>
-  `<path d="M${x} ${y - r}q${r * 0.18} ${r * 0.82} ${r} ${r}q${-r * 0.82} ${r * 0.18} ${-r} ${r}q${-r * 0.18} ${-r * 0.82} ${-r} ${-r}q${r * 0.82} ${-r * 0.18} ${r} ${-r}z" fill="${c}"/>`;
 const heart = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 8C-14-2-10-13-4.5-13-1.5-13 0-10.500 0-9 0-10.500 1.500-13 4.500-13 10-13 14-2 0 8z" fill="${c}"/>`;
 const rr = (x, y, w, h, r, f, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${extra}/>`;
-const shade = (d, o = 0.14) => `<path d="${d}" fill="${C.ink}" opacity="${o}"/>`;
 
 const S = {};
 

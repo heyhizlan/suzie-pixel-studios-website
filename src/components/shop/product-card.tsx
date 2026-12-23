@@ -12,7 +12,7 @@ export function Price({ price, was, currency, className }: { price: number; was:
 export function ProductCard({ p, sizes = GRID_SIZES, priority, feature, heading: H = "h3" }: { p: CardDTO; sizes?: string; priority?: boolean; feature?: boolean; heading?: "h2" | "h3" }) {
   const href = productPath(p), info = { id: p.id, name: p.name, price: p.price, category: p.category };
   return (
-    <article className={cx("group/card relative flex min-w-0 flex-col", feature && "h-full")} data-product={p.slug}>
+    <article className={cx("group/card relative flex min-w-0 flex-col", feature && "h-full")} data-product={p.slug} data-id={p.id} data-name={p.name}>
       <ProductThumb images={p.images} fit={p.fit} focus={p.focus} background={p.background} name={p.name} sizes={sizes} priority={priority} />
       <WishButton info={info} className="absolute right-2 top-2 z-10 bg-white/95 hover:bg-white" />
       <div className="mt-3 flex items-start gap-2">

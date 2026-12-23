@@ -20,6 +20,19 @@ export function Analytics({ gaId }: { gaId: string | null }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- stored choice only exists in the browser
     else if (!c) setAsk(true);
   }, [gaId]);
+  useEffect(() => {
+    const done = /(?:^|; )sps_signed=(login|sign_up)/.exec(document.cookie)?.[1];
+    if (done) { document.cookie = "sps_signed=; path=/; max-age=0"; gtag("event", done, { method: "email" }); }
+  }, [path]);
+  useEffect(() => {
+    if (!gaId) return;
+    const click = (e: MouseEvent) => {
+      const card = (e.target as Element).closest?.("a")?.closest<HTMLElement>("[data-product]");
+      if (card) gtag("event", "select_item", { items: [{ item_id: card.dataset.id, item_name: card.dataset.name }] });
+    };
+    document.addEventListener("click", click);
+    return () => document.removeEventListener("click", click);
+  }, [gaId]);
   if (!ask || !gaId || path.startsWith("/checkout")) return null;
   const pick = (yes: boolean) => { localStorage.setItem(KEY, yes ? "yes" : "no"); setAsk(false); if (yes) load(gaId); };
   return (

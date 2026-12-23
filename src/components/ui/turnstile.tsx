@@ -7,14 +7,19 @@ export function Turnstile({ siteKey }: { siteKey: string | null }) {
   useEffect(() => {
     if (!siteKey || !el.current) return;
     let id: string | undefined, stop = false;
+    const box = el.current, form = box.closest("form") ?? box;
     const draw = () => { if (!stop && el.current && window.turnstile) id = window.turnstile.render(el.current, { sitekey: siteKey, appearance: "interaction-only" }); };
-    if (window.turnstile) draw();
-    else {
+    // Fetched the first time someone uses the form, so pages that only carry a form in the footer stay light.
+    const start = () => {
+      form.removeEventListener("focusin", start); form.removeEventListener("pointerover", start);
+      if (window.turnstile) return draw();
       let s = document.querySelector<HTMLScriptElement>("script[data-turnstile]");
       if (!s) { s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.dataset.turnstile = ""; document.head.append(s); }
       s.addEventListener("load", draw);
-    }
-    return () => { stop = true; if (id) window.turnstile?.remove(id); };
+    };
+    if (form.contains(document.activeElement)) start();
+    else { form.addEventListener("focusin", start); form.addEventListener("pointerover", start); }
+    return () => { stop = true; form.removeEventListener("focusin", start); form.removeEventListener("pointerover", start); if (id) window.turnstile?.remove(id); };
   }, [siteKey]);
   return siteKey ? <div ref={el} /> : null;
 }

@@ -34,7 +34,7 @@ describe("prices", () => {
 describe("safety", () => {
   it("refuses open redirects", () => { for (const bad of ["//evil.com", "https://evil.com", "/\\evil.com", "javascript:alert(1)", "/a\nb"]) expect(safePath(bad, "/ok"), bad).toBe("/ok"); expect(safePath("/account/orders?x=1")).toBe("/account/orders?x=1"); });
   it("never allows demo adapters in production", () => {
-    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("SITE_URL", "https://suziepixel.example"); vi.stubEnv("ALLOW_DEMO_ADAPTERS", "true");
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("DATABASE_URL", ""); vi.stubEnv("SITE_URL", "https://suziepixel.example"); vi.stubEnv("ALLOW_DEMO_ADAPTERS", "true");
     expect(demoAllowed()).toBe(false); for (const f of [env.database, env.auth, env.stripe, env.drive, env.media, env.email]) expect(f).toThrow(/not configured/);
     vi.stubEnv("SITE_URL", "http://localhost:3000"); vi.stubEnv("ALLOW_DEMO_ADAPTERS", ""); expect(demoAllowed()).toBe(false);
   });

@@ -5,7 +5,7 @@ export function Crumbs({ trail, className }: { trail: [string, string][]; classN
   const all: [string, string][] = [["Home", "/"], ...trail];
   return (
     <nav aria-label="Breadcrumb" className={className}>
-      <ol className="flex flex-wrap items-center gap-x-2 text-sm text-muted">{all.map(([n, h], i) => <li key={h} className="flex items-center gap-x-2">{i > 0 && <span aria-hidden="true">/</span>}{i === all.length - 1 ? <span aria-current="page" className="text-ink">{n}</span> : <Link href={h} className="inline-flex min-h-8 items-center hover:text-cobalt hover:underline">{n}</Link>}</li>)}</ol>
+      <ol className="flex flex-wrap items-center gap-x-2 text-sm text-ink/80">{all.map(([n, h], i) => <li key={h} className="flex items-center gap-x-2">{i > 0 && <span aria-hidden="true">/</span>}{i === all.length - 1 ? <span aria-current="page" className="text-ink">{n}</span> : <Link href={h} className="inline-flex min-h-8 items-center hover:text-cobalt hover:underline">{n}</Link>}</li>)}</ol>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: all.map(([name, h], i) => ({ "@type": "ListItem", position: i + 1, name, item: siteUrl() + h })) }} />
     </nav>
   );

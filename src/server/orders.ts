@@ -5,6 +5,8 @@ import { one, query, tx, type Sql } from "./db";
 import { loadLines, summarise, usableDiscounts, cartRef } from "./cart";
 import { price } from "./pricing";
 import { productPath } from "@/lib/util";
+import { minorFactor } from "@/lib/money";
+import { reportRefund } from "./analytics";
 import { queueEmail, flushOutbox } from "./email";
 import { orderConfirmation, refundConfirmation } from "./email/templates";
 import { randomToken } from "./security";
@@ -128,6 +130,7 @@ export async function handlePaymentEvent(event: Stripe.Event, provider: "stripe"
       return orderId ? ("processed" as const) : ("ignored" as const);
     });
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") await recordSettlement((event.data.object as Stripe.Checkout.Session).payment_intent).catch(() => {});
+    if (event.type === "charge.refunded" && result === "processed") await tellAnalytics(event);
     await flushOutbox();
     return result;
   } catch (e) {
@@ -136,6 +139,11 @@ export async function handlePaymentEvent(event: Stripe.Event, provider: "stripe"
   }
 }
 
+async function tellAnalytics(e: Stripe.ChargeRefundedEvent) {
+  const ch = e.data.object, before = e.data.previous_attributes?.amount_refunded ?? 0; // Stripe sends the running total
+  const o = await one("select o.number, o.currency, o.is_test from orders o join payments p on p.order_id = o.id where p.payment_intent_id = $1", [idOf(ch.payment_intent)]);
+  if (o && !o.is_test) await reportRefund({ number: o.number, currency: o.currency.trim(), amount: (ch.amount_refunded - before) / minorFactor(o.currency.trim()), at: String(e.created) });
+}
 const idOf = (x: string | { id: string } | null | undefined) => (typeof x === "string" ? x : x?.id ?? null);
 
 async function applyEvent(q: Sql, event: Stripe.Event): Promise<string | null> {

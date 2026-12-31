@@ -26,9 +26,13 @@ Press import. **Everything arrives as a draft.** Nothing goes public.
 
 If the connection drops, press the button again. It carries on where it stopped.
 
+No admin sign-in yet? `npm run import:etsy -- listings.csv` does the same from a computer that has the shop's code. It only shows what would happen until you add `--save`. Add `--publish` as well and everything goes straight into the shop, including listings that still miss a picture or a file.
+
 ## 3. Pictures
 
 The import page then offers to copy the pictures from the links in your CSV. It's a separate button because it's a lot of downloading, and it only touches pictures from your own file.
+
+Already have the main pictures in a folder with an `index.csv`? `npm run import:pictures -- --save` puts each one on its product, and the button then carries on with the rest.
 
 Better: use your original artwork where you have it. Etsy thumbnails often have big text on them that looks busy next to each other. The Pictures screen lets you mark ones to replace later.
 

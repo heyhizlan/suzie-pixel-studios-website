@@ -19,6 +19,8 @@
     "art:printables": "node scripts/build-printables.mjs",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed-demo": "tsx --conditions=react-server scripts/seed-demo.ts",
+    "import:etsy": "tsx --conditions=react-server scripts/import-etsy.ts",
+    "import:pictures": "tsx --conditions=react-server scripts/import-pictures.ts",
     "admin:grant": "tsx scripts/grant-admin.ts",
     "email:templates": "tsx --conditions=react-server scripts/build-email-templates.ts",
     "cf:dev": "vite dev --port 3001",

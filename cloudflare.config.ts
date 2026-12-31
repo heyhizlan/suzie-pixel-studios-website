@@ -13,7 +13,8 @@ const REQUIRED = [
 
 /** Move a name into this list once you use it, then set its value. A name listed here without a value stops the deploy. */
 const OPTIONAL: readonly string[] = [
-  // "EMAIL_REPLY_TO", "R2_FILES_BUCKET", "NEXT_PUBLIC_GOOGLE_SIGN_IN", "NEXT_PUBLIC_GA_ID", "GA_API_SECRET",
+  "NEXT_PUBLIC_GA_ID",
+  // "EMAIL_REPLY_TO", "R2_FILES_BUCKET", "NEXT_PUBLIC_GOOGLE_SIGN_IN", "GA_API_SECRET",
   // "GOOGLE_SITE_VERIFICATION", "PINTEREST_SITE_VERIFICATION", "STRIPE_AUTOMATIC_TAX", "ADMIN_REQUIRE_MFA",
   // "STRIPE_LIVE_SECRET_KEY", "STRIPE_LIVE_WEBHOOK_SECRET", // the switch itself is in Admin, Settings
 ];

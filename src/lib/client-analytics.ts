@@ -5,6 +5,18 @@ declare global { interface Window { dataLayer?: unknown[]; __ga?: string } }
 const OWN: Record<string, string> = { view_item: "view_item", add_to_cart: "add_to_cart", begin_checkout: "begin_checkout", search: "search", sign_up: "sign_up" };
 export const items = (list: Item[]) => list.map((i, index) => ({ item_id: i.id, item_name: i.name, price: i.price / 100, item_category: i.category ?? undefined, index, quantity: 1 }));
 
+const SAFE = /^(utm_\w+|gclid|gbraid|wbraid|srsltid)$/;
+/** The address Google Analytics may see: campaign tags stay, everything else (sign-in, unsubscribe and order codes) goes. */
+export function pageUrl(href: string) {
+  try {
+    const u = new URL(href);
+    for (const k of [...u.searchParams.keys()]) if (!SAFE.test(k)) u.searchParams.delete(k);
+    u.hash = "";
+    u.pathname = u.pathname.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, "id");
+    return u.href;
+  } catch { return ""; }
+}
+
 export function gtag(...args: unknown[]) {
   if (typeof window === "undefined" || !window.__ga) return;
   // gtag.js needs the real Arguments object, not an array.

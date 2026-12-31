@@ -6,6 +6,7 @@ import { demoAllowed, env } from "@/server/env";
 import { driveIdFrom } from "@/server/storage/google-drive";
 import { stripeClient, verifyStripeEvent } from "@/server/payments/stripe";
 import { sourceOf } from "@/server/analytics";
+import { pageUrl } from "@/lib/client-analytics";
 import { sniffImage } from "@/server/media";
 
 const line = (unit: number, i = 0, cat = "a"): PriceLine => ({ variantId: `v${i}`, productId: `p${i}`, categoryIds: [cat], unit, list: unit });
@@ -50,4 +51,13 @@ describe("helpers", () => {
   it("reads Drive links", () => { expect(driveIdFrom("https://drive.google.com/file/d/1AbCdEfGhIjKlMn/view?usp=sharing")).toBe("1AbCdEfGhIjKlMn"); expect(driveIdFrom("https://drive.google.com/open?id=1AbCdEfGhIjKlMn")).toBe("1AbCdEfGhIjKlMn"); expect(driveIdFrom("nope")).toBeNull(); });
   it("names traffic sources", () => { expect([sourceOf("https://www.pinterest.com/x", ""), sourceOf("", ""), sourceOf("https://www.google.co.uk/", ""), sourceOf("http://localhost:3000/shop", ""), sourceOf("", "instagram")]).toEqual(["Pinterest", "Direct", "Google", "Direct", "Instagram"]); });
   it("recognises images by content", () => { expect(sniffImage(new Uint8Array([0xff, 0xd8, 1]))).toBe("image/jpeg"); expect(sniffImage(new TextEncoder().encode("<svg onload=x>"))).toBeNull(); });
+});
+
+describe("addresses sent to Google Analytics", () => {
+  it("keeps campaign tags and drops private codes", () => {
+    expect(pageUrl("https://s.com/shop?utm_source=pinterest&gclid=1&q=cat#x")).toBe("https://s.com/shop?utm_source=pinterest&gclid=1");
+    expect(pageUrl("https://s.com/unsubscribe?token=secret")).toBe("https://s.com/unsubscribe");
+    expect(pageUrl("https://s.com/account/orders/0b0f7f6e-1111-4222-8333-abcdefabcdef")).toBe("https://s.com/account/orders/id");
+    expect(pageUrl("")).toBe("");
+  });
 });

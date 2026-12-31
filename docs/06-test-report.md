@@ -76,7 +76,8 @@ No credentials, so none of these has met the real thing:
 | Google Drive | A stand-in that checks the sign-in signature. No real folder or file |
 | R2 | Pictures saved to disk instead |
 | Resend | Emails written to a local mailbox |
-| Turnstile, Google sign-in, Google Analytics | Not run |
+| Google Analytics | Google's script ran in a local copy, 31 December 2026: nothing loads before Allow, page views and product views go out once, private codes don't. Not yet run on a live shop, and no real purchase or refund has been reported |
+| Turnstile, Google sign-in | Not run |
 | A real Cloudflare deploy | Dry run only |
 
 Also not done: a screen reader session with a real person, real phones, Safari and Firefox (checks used Chromium), heavy traffic, and a real Etsy export (the importer was tested with a file in the same layout).

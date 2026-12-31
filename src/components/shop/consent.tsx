@@ -1,15 +1,17 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { beacon, gtag } from "@/lib/client-analytics";
+import { useEffect, useRef, useState } from "react";
+import { beacon, gtag, pageUrl } from "@/lib/client-analytics";
 const KEY = "sps_analytics_consent";
+// Page views are sent by hand so addresses go out without private parts. Keep "Page changes based on browser history" off in Google Analytics, or they count twice.
+const view = () => { gtag("set", { page_location: pageUrl(location.href), page_referrer: pageUrl(document.referrer) }); gtag("event", "page_view"); };
 /** Counts visits first-party without cookies. Google Analytics loads only after "Allow". */
 export function Analytics({ gaId }: { gaId: string | null }) {
-  const path = usePathname(), [ask, setAsk] = useState(false);
+  const path = usePathname(), [ask, setAsk] = useState(false), first = useRef(true);
   const load = (id: string) => {
     if (window.__ga) return;
     window.__ga = id; window.dataLayer ??= [];
-    gtag("js", new Date()); gtag("consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" }); gtag("config", id);
+    gtag("js", new Date()); gtag("consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" }); gtag("config", id, { send_page_view: false }); view();
     const s = document.createElement("script"); s.async = true; s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`; document.head.append(s);
   };
   useEffect(() => {
@@ -20,6 +22,10 @@ export function Analytics({ gaId }: { gaId: string | null }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- stored choice only exists in the browser
     else if (!c) setAsk(true);
   }, [gaId]);
+  useEffect(() => {
+    if (first.current) first.current = false; // load() sends the first one
+    else view();
+  }, [path]);
   useEffect(() => {
     const done = /(?:^|; )sps_signed=(login|sign_up)/.exec(document.cookie)?.[1];
     if (done) { document.cookie = "sps_signed=; path=/; max-age=0"; gtag("event", done, { method: "email" }); }

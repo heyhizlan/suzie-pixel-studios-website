@@ -13,7 +13,8 @@ import { driveIdFrom } from "@/server/storage/google-drive";
 import { allow } from "@/server/security";
 import { all, currency, int, lines, localTime, money, on, opt, position, Problem, redirectFrom, run, SavedBut, slugOk, str, uuid, words, zone } from "@/server/admin/core";
 import { freeSlug, missing } from "@/server/admin/products";
-import { key, type ImportRow } from "@/lib/etsy-csv";
+import { key, samePictures, type ImportRow } from "@/lib/etsy-csv";
+import { formatMoney } from "@/lib/money";
 import { productPath, slugify } from "@/lib/util";
 
 const J = JSON.stringify;
@@ -454,22 +455,24 @@ export async function importRows(batchId: string, rows: ImportRow[]): Promise<Im
     try {
       if (!name || !source) throw new Problem("No title");
       if (!Number.isInteger(r.price) || r.price! < 0 || (r.price! > 0 && r.price! < 50) || r.price! > 1e7) throw new Problem("The price is missing or not valid");
-      const dup = (await query("select id from products where source->>'key' = $1 or (sku is not null and lower(sku) = lower($2))", [key(source), sku])).length > 0;
+      const from = t(r.currency, 3) || cur, original = Number.isInteger(r.sourcePrice) ? r.sourcePrice : r.price;
+      // Etsy lets several listings share a title, so a matching title alone is not a match: the pictures decide.
+      const dup = (await query("select sku, source->>'key' as key, source->'images' as images from products where source->>'key' = $1 or (sku is not null and lower(sku) = lower($2))", [key(source), sku])).some((p) => (!!sku && p.sku?.toLowerCase() === sku.toLowerCase()) || (p.key === key(source) && samePictures(p.images ?? [], images)));
       if (dup) res = { row: r.row, status: "skipped", message: "Already in the shop" };
       else {
         pid = await tx(async (q) => {
-          const c = cats[t(r.category, 90)], tags = (Array.isArray(r.tags) ? r.tags : []).map((x) => t(x, 40).toLowerCase()).filter(Boolean).slice(0, 30), text = t(r.description, 12000), editable = /editable|canva|templett|corjl/i.test(source + tags.join(" "));
-          const id = (await q("insert into products (slug, name, sku, description, short_description, tags, primary_category_id, status, is_editable, format, source) values ($1,$2,$3,$4,$5,$6::text[],$7::uuid,'draft',$8,'PDF',$9::jsonb) returning id",
-            [await freeSlug(q, name), name, sku, text, "", tags, c?.id ?? null, editable, J({ from: "etsy", key: key(source), title: source, tags: r.tags, materials: t(r.materials, 1000), currency: t(r.currency, 3), price: r.price, images })]))[0].id as string;
+          const c = cats[t(r.category, 90)], tags = (Array.isArray(r.tags) ? r.tags : []).map((x) => t(x, 40).toLowerCase()).filter(Boolean).slice(0, 30), text = t(r.description, 12000);
+          const id = (await q("insert into products (slug, name, sku, description, short_description, tags, primary_category_id, status, is_editable, format, source) values ($1,$2,$3,$4,$5,$6::text[],$7::uuid,'draft',$8,$9,$10::jsonb) returning id",
+            [await freeSlug(q, name), name, sku, text, "", tags, c?.id ?? null, r.editable === true, t(r.format, 60) || "PDF", J({ from: "etsy", key: key(source), title: source, tags: r.tags, materials: t(r.materials, 1000), currency: from, price: original, images })]))[0].id as string;
           await q("insert into product_variants (product_id, price_minor, currency) values ($1,$2,$3)", [id, r.price, cur]);
           if (c) await q("insert into product_categories (product_id, category_id) values ($1,$2)", [id, c.id]);
           return id;
         });
-        res = { row: r.row, status: "imported", message: t(r.currency, 3) && t(r.currency, 3) !== cur ? `Draft added. Check the price, it was in ${t(r.currency, 3)}` : "Draft added" };
+        res = { row: r.row, status: "imported", message: from !== cur ? `Draft added. Price converted from ${formatMoney(original!, from)}` : "Draft added" };
       }
     } catch (e) { res = { row: r.row, status: "failed", message: e instanceof Problem ? e.message : "This row could not be saved" }; if (!(e instanceof Problem)) console.error("Import row failed:", (e as Error).message); }
     await query(`insert into import_rows (batch_id, row_number, title, status, message, product_id, raw, image_urls) values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8::text[]) on conflict (batch_id, row_number) do update set status = excluded.status, message = excluded.message, product_id = coalesce(excluded.product_id, import_rows.product_id), raw = excluded.raw`,
-      [batch, Math.trunc(Number(r.row)) || 0, source, res.status, res.message, pid, J({ ...r, description: t(r.description, 12000) }), images]);
+      [batch, Math.trunc(Number(r.row)) || 0, source, res.status, res.message, pid, J({ ...r, description: t(r.description, 12000), sourceDescription: t(r.sourceDescription, 12000) }), images]);
     out.push(res);
   }
   return out;

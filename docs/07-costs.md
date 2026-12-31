@@ -21,7 +21,7 @@ The 100-a-day email limit covers sign-in codes *and* order emails. Expect to out
 
 ## Each sale
 
-Stripe Malaysia lists 3% + RM1.00 per card payment, 1% more for international cards and 2% more if currency is converted. Most of your buyers are abroad and pay in USD, so count on all three:
+Stripe Malaysia lists 3% + RM1.00 per card payment, 1% more for international cards and 2% more if currency is converted. Most of your buyers are abroad and pay in USD, SGD or EUR, so count on all three. Ringgit payments skip the conversion fee:
 
 | Sale | Fee, roughly | You keep |
 | --- | --- | --- |

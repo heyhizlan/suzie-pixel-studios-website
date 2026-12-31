@@ -14,6 +14,7 @@ import { allow } from "@/server/security";
 import { all, currency, int, lines, localTime, money, on, opt, position, Problem, redirectFrom, run, SavedBut, slugOk, str, uuid, words, zone } from "@/server/admin/core";
 import { freeSlug, missing } from "@/server/admin/products";
 import { key, samePictures, type ImportRow } from "@/lib/etsy-csv";
+import { CODES, isCode, minimum } from "@/lib/currencies";
 import { formatMoney } from "@/lib/money";
 import { productPath, slugify } from "@/lib/util";
 
@@ -34,6 +35,8 @@ export async function saveProduct(_: S, f: FormData): Promise<S> {
     if (sale !== null && sale >= price) throw new Problem("The sale price has to be lower than the normal price.");
     if (on(f, "extended") && !ext) throw new Problem("Set a price for the school-wide license.");
     if (kind === "bundle" && price === 0) throw new Problem("A bundle needs a price. Free printables work one at a time.");
+    const local: Record<string, number> = {};
+    for (const c of CODES) if (c !== cur) { const m = money(f, `local${c}`, `Price in ${c}`, c); if (m === null) continue; if (price === 0) throw new Problem("A free printable is free in every currency. Leave the other prices empty."); if (m < minimum(c)) throw new Problem(`The price in ${c} has to be at least ${formatMoney(minimum(c), c)}.`); local[c] = m; }
     const from = localTime(f, "saleFrom"), to = localTime(f, "saleTo");
     if (from && to && to <= from) throw new Problem("The sale has to end after it starts.");
     const background = opt(f, "background", 9);
@@ -51,8 +54,8 @@ export async function saveProduct(_: S, f: FormData): Promise<S> {
       const cast = (i: number) => `$${i + 1}${({ primary_category_id: "::uuid", faqs: "::jsonb", whats_included: "::text[]", age_groups: "::text[]", grade_levels: "::text[]", occasions: "::text[]", tags: "::text[]" } as Record<string, string>)[cols[i]] ?? ""}`;
       const pid = old ? (await q(`update products set ${cols.map((c, i) => `${c} = ${cast(i)}`).join(", ")} where id = $${v.length + 1} returning id`, [...v, old.id]))[0].id : (await q(`insert into products (${cols.join(", ")}) values (${cols.map((_c, i) => cast(i)).join(", ")}) returning id`, v))[0].id;
       if (!old) created = pid;
-      await q(`insert into product_variants (product_id, license_type, name, price_minor, sale_price_minor, sale_starts_at, sale_ends_at, currency) values ($1,'personal','Personal and classroom',$2,$3,$4::timestamp at time zone $6,$5::timestamp at time zone $6,$7)
-        on conflict (product_id, license_type) do update set price_minor = excluded.price_minor, sale_price_minor = excluded.sale_price_minor, sale_starts_at = excluded.sale_starts_at, sale_ends_at = excluded.sale_ends_at, currency = excluded.currency, is_active = true`, [pid, price, sale, sale === null ? null : from, sale === null ? null : to, tz, cur]);
+      await q(`insert into product_variants (product_id, license_type, name, price_minor, sale_price_minor, sale_starts_at, sale_ends_at, currency, local_prices) values ($1,'personal','Personal and classroom',$2,$3,$4::timestamp at time zone $6,$5::timestamp at time zone $6,$7,$8::jsonb)
+        on conflict (product_id, license_type) do update set price_minor = excluded.price_minor, sale_price_minor = excluded.sale_price_minor, sale_starts_at = excluded.sale_starts_at, sale_ends_at = excluded.sale_ends_at, currency = excluded.currency, local_prices = excluded.local_prices, is_active = true`, [pid, price, sale, sale === null ? null : from, sale === null ? null : to, tz, cur, J(local)]);
       if (ext) await q(`insert into product_variants (product_id, license_type, name, price_minor, currency, position) values ($1,'extended','School-wide',$2,$3,1) on conflict (product_id, license_type) do update set price_minor = excluded.price_minor, currency = excluded.currency, is_active = true`, [pid, ext, cur]);
       else await q("update product_variants set is_active = false where product_id = $1 and license_type = 'extended'", [pid]);
       await q("delete from product_categories where product_id = $1", [pid]);
@@ -106,7 +109,7 @@ export async function duplicateProduct(_: S, f: FormData): Promise<S> {
       if (!p) throw new Problem("This product no longer exists.");
       const cols = "kind, short_description, description, primary_category_id, format, dimensions, page_count, is_editable, software, whats_included, how_to_use, printing_instructions, license_note, faqs, age_groups, grade_levels, occasions, tags, image_fit, image_focus, image_background";
       const n = (await q(`insert into products (slug, name, status, ${cols}) select $2, $3, 'draft', ${cols} from products where id = $1 returning id`, [id, await freeSlug(q, `${p.name} copy`), `${p.name} (copy)`]))[0].id;
-      await q("insert into product_variants (product_id, name, license_type, price_minor, currency, is_active, position) select $2, name, license_type, price_minor, currency, is_active, position from product_variants where product_id = $1", [id, n]);
+      await q("insert into product_variants (product_id, name, license_type, price_minor, currency, local_prices, is_active, position) select $2, name, license_type, price_minor, currency, local_prices, is_active, position from product_variants where product_id = $1", [id, n]);
       await q("insert into product_categories select $2, category_id from product_categories where product_id = $1", [id, n]);
       await q("insert into product_images (product_id, position, url, alt, width, height, variants, fit, focus, background, needs_replacement) select $2, position, url, alt, width, height, variants, fit, focus, background, needs_replacement from product_images where product_id = $1", [id, n]);
       await q("insert into bundle_items select $2, product_id, position from bundle_items where bundle_id = $1", [id, n]);
@@ -374,7 +377,7 @@ export async function savePage(_: S, f: FormData): Promise<S> {
 export async function saveSettings(_: S, f: FormData): Promise<S> {
   return run("settings", async (u) => {
     const k = str(f, "key", 20);
-    if (!["store", "downloads", "seo"].includes(k)) throw new Problem("Unknown setting.");
+    if (!["store", "downloads", "seo", "currencies"].includes(k)) throw new Problem("Unknown setting.");
     const [s] = await query("select value from site_settings where key = $1", [k]);
     if (!s) throw new Problem("Unknown setting.");
     const v = { ...s.value };
@@ -387,9 +390,13 @@ export async function saveSettings(_: S, f: FormData): Promise<S> {
       if (v.supportEmail && !/^\S+@\S+\.\S+$/.test(v.supportEmail)) throw new Problem("Check the contact email address.");
       for (const x of ["pinterest", "instagram", "facebook"]) if (v[x] && !/^https:\/\//.test(v[x])) throw new Problem("Social links start with https://");
       if (cur !== v.currency && (await query("select 1 from products limit 1")).length && !on(f, "currencySure")) throw new Problem("Changing the currency keeps every number as it is: 4.50 in the old currency becomes 4.50 in the new one. Tick the box to confirm.");
-      if (cur !== v.currency) await query("update product_variants set currency = $1", [cur]);
+      if (cur !== v.currency) { await query("update product_variants set currency = $1", [cur]); await query("update site_settings set value = '{}'::jsonb where key = 'currencies'"); } // the rates were counted from the old currency
       Object.assign(v, { currency: cur, timezone: tz, locale: loc });
     } else if (k === "downloads") Object.assign(v, { perHour: int(f, "perHour", "Downloads per hour", 1, 1000) ?? v.perHour, perFilePerDay: int(f, "perFilePerDay", "Downloads per file", 1, 1000) ?? v.perFilePerDay });
+    else if (k === "currencies") {
+      const home = await currency();
+      for (const c of CODES) { delete v[c]; const s = str(f, `rate${c}`, 12).replace(",", "."), n = Number(s); if (c === home || !s) continue; if (!/^\d+(\.\d+)?$/.test(s) || n < 0.0001 || n > 100000) throw new Problem(`Check the rate for ${c}, for example 1.30.`); v[c] = n; }
+    }
     else if (k === "seo") Object.assign(v, { title: str(f, "title", 120) || v.title, description: str(f, "description", 320) || v.description });
     await query("update site_settings set value = $2::jsonb where key = $1", [k, J(v)]);
     await audit(u, "update", "settings", k);
@@ -464,11 +471,13 @@ export async function importRows(batchId: string, rows: ImportRow[]): Promise<Im
           const c = cats[t(r.category, 90)], tags = (Array.isArray(r.tags) ? r.tags : []).map((x) => t(x, 40).toLowerCase()).filter(Boolean).slice(0, 30), text = t(r.description, 12000);
           const id = (await q("insert into products (slug, name, sku, description, short_description, tags, primary_category_id, status, is_editable, format, source) values ($1,$2,$3,$4,$5,$6::text[],$7::uuid,'draft',$8,$9,$10::jsonb) returning id",
             [await freeSlug(q, name), name, sku, text, "", tags, c?.id ?? null, r.editable === true, t(r.format, 60) || "PDF", J({ from: "etsy", key: key(source), title: source, tags: r.tags, materials: t(r.materials, 1000), currency: from, price: original, images })]))[0].id as string;
-          await q("insert into product_variants (product_id, price_minor, currency) values ($1,$2,$3)", [id, r.price, cur]);
+          // The price on Etsy stays exact in its own currency. The others are worked out from the shop's price.
+          const local = from !== cur && isCode(from) && r.price && original! >= minimum(from) && original! <= 1e8 ? { [from]: original } : {};
+          await q("insert into product_variants (product_id, price_minor, currency, local_prices) values ($1,$2,$3,$4::jsonb)", [id, r.price, cur, J(local)]);
           if (c) await q("insert into product_categories (product_id, category_id) values ($1,$2)", [id, c.id]);
           return id;
         });
-        res = { row: r.row, status: "imported", message: from !== cur ? `Draft added. Price converted from ${formatMoney(original!, from)}` : "Draft added" };
+        res = { row: r.row, status: "imported", message: from !== cur ? `Draft added. ${formatMoney(original!, from)} on Etsy, ${formatMoney(r.price!, cur)} here` : "Draft added" };
       }
     } catch (e) { res = { row: r.row, status: "failed", message: e instanceof Problem ? e.message : "This row could not be saved" }; if (!(e instanceof Problem)) console.error("Import row failed:", (e as Error).message); }
     await query(`insert into import_rows (batch_id, row_number, title, status, message, product_id, raw, image_urls) values ($1,$2,$3,$4,$5,$6,$7::jsonb,$8::text[]) on conflict (batch_id, row_number) do update set status = excluded.status, message = excluded.message, product_id = coalesce(excluded.product_id, import_rows.product_id), raw = excluded.raw`,

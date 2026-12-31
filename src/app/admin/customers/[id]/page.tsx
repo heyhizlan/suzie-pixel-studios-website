@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { dates } from "@/server/admin/core";
+import { currency, dates } from "@/server/admin/core";
 import { notFound } from "next/navigation";
 import { accessOp, customerOp } from "@/app/admin-actions";
 import { ActionForm, Field, Op, Picker, Select } from "@/components/admin/form";
@@ -17,10 +17,10 @@ export default async function Customer({ params }: { params: Promise<{ id: strin
   const u = await requireStaff("customers"), { id } = await params, [c] = /^[0-9a-f-]{36}$/.test(id) ? await query("select p.*, (select role from user_roles where user_id = p.id limit 1) as role from profiles p where id = $1", [id]) : [];
   if (!c) notFound();
   const orders = await query("select o.*, (select string_agg(product_name, ', ') from order_items where order_id = o.id) as items from orders o where user_id = $1 order by created_at desc", [id]), ent = await query("select e.*, p.name from entitlements e join products p on p.id = e.product_id where e.user_id = $1 order by e.granted_at desc", [id]), [cons] = await query("select * from marketing_consents where lower(email) = lower($1) order by consented_at desc limit 1", [c.email]), dl = await query("select d.created_at, d.outcome, p.name from download_logs d left join products p on p.id = d.product_id where d.user_id = $1 order by d.created_at desc limit 30", [id]);
-  const paid = orders.filter((o) => o.paid_at && o.total_minor > 0), cur = (paid[0]?.currency ?? "USD").trim(), owner = can(u, "settings");
+  const paid = orders.filter((o) => o.paid_at && o.total_minor > 0), cur = await currency(), owner = can(u, "settings");
   return (
     <><p className="mb-2"><Link href="/admin/customers" className="link text-[.9375rem]">All customers</Link></p>
-      <Head title={c.first_name || c.email} text={`${c.first_name ? `${c.email}. ` : ""}Joined ${formatDate(c.created_at)}. ${plural(paid.length, "paid order")}, ${formatMoney(paid.reduce((s, o) => s + o.total_minor - o.refunded_minor, 0), cur)} spent.`} />
+      <Head title={c.first_name || c.email} text={`${c.first_name ? `${c.email}. ` : ""}Joined ${formatDate(c.created_at)}. ${plural(paid.length, "paid order")}, ${formatMoney(paid.reduce((s, o) => s + (o.total_minor - o.refunded_minor) / Number(o.fx_rate), 0), cur)} spent.`} />
       {c.deletion_requested_at && <p className="mb-6 rounded-lg bg-[#fff3c9] px-4 py-3 text-ink"><strong>Asked to be deleted on {formatDate(c.deletion_requested_at)}.</strong> {owner ? "Use the button at the bottom of this page." : "An owner has to do this."}</p>}
       <p className="text-[.9375rem]"><strong className="text-ink">Marketing emails:</strong> {cons ? (cons.status === "subscribed" ? `Yes, since ${formatDate(cons.consented_at)} (${cons.source.replace(/_/g, " ")})` : `Unsubscribed ${formatDate(cons.unsubscribed_at)}`) : "Never said yes, so do not email them offers."}</p>
       <Section title="Orders">{orders.length ? <Scroll><table className="tbl min-w-[34rem]"><tbody>{orders.map((o) => <tr key={o.id}><td><Link href={`/admin/orders/${o.id}`} className="font-semibold text-ink hover:text-cobalt">{o.number}</Link><span className="block text-sm text-muted">{formatDate(o.created_at)}</span></td><td className="max-w-md"><span className="line-clamp-2">{o.items}</span></td><td><StatusTag status={o.status} /></td><td className="num">{formatMoney(o.total_minor, o.currency.trim())}</td></tr>)}</tbody></table></Scroll> : <Empty>No orders yet.</Empty>}</Section>

@@ -118,7 +118,7 @@ This bucket is public by design. Only pictures go in it, never customer files.
 4. In test mode only staff can check out. Otherwise anyone who knows Stripe's test card number would get your files for free.
 5. **Settings, Payment methods**: choose what to offer. The shop shows whatever is switched on here.
 
-Worth knowing for a Malaysian account: the shop charges in USD and Stripe pays out in MYR, with a conversion fee. FPX only works for MYR prices, so it won't show up at a USD checkout.
+Worth knowing for a Malaysian account: shoppers pay in USD, SGD, MYR or EUR, and Stripe pays out in MYR, with a conversion fee on everything that isn't MYR. FPX only works for MYR, so it shows up for people paying in ringgit and nobody else. Set the rates in **Admin, Settings, Other currencies** before you launch.
 
 ## 9. First deploy
 

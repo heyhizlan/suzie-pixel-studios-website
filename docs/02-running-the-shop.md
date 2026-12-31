@@ -17,6 +17,16 @@ Everything is at `/admin`. Sign in the same way customers do, then confirm with 
 
 Add the new version under Customer files. Everyone who already bought it gets the new one. Keep the old version in Drive until you've checked the new one opens.
 
+## Prices in other currencies
+
+Shoppers see and pay in USD, SGD, MYR or EUR. The shop goes by the country they visit from, and they can switch at the bottom of any page or in the phone menu. Everyone else gets USD.
+
+- **Settings, Other currencies** holds the rates. They don't update by themselves. Empty a rate and that currency is gone from the shop.
+- Converted prices are rounded to the nearest half: $4.50 becomes RM18.50.
+- Want an exact price? Open the product, **Prices in other currencies**, type it. It stays put when a rate changes.
+- Sales, discount codes and minimum spends follow along by themselves.
+- Orders and refunds stay in the currency that was paid. Reports turn everything into USD with the rate of that day.
+
 ## Sales
 
 Set a sale price with an optional start and end. The old price shows crossed out, and it ends on its own.

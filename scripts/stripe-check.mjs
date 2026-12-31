@@ -6,6 +6,8 @@
  *   node scripts/stripe-check.mjs run       the whole run
  *   node scripts/stripe-check.mjs dry       stops at Stripe's door, no key needed
  *
+ * CHECK_CURRENCY=MYR (or USD, SGD, EUR) shops in that currency. Run once per currency.
+ *
  * localhost cannot receive Stripe's messages, so this fetches the real events and hands them to the webhook route.
  * They are signed here with STRIPE_WEBHOOK_SECRET, so Stripe's own signature and delivery are NOT covered by this.
  */
@@ -14,7 +16,7 @@ import { createRequire } from "node:module";
 import Stripe from "stripe";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
-const SITE = process.env.CHECK_SITE ?? "http://localhost:3000", mode = process.argv[2] ?? "guard", OWNER = "owner@example.com";
+const SITE = process.env.CHECK_SITE ?? "http://localhost:3000", mode = process.argv[2] ?? "guard", OWNER = "owner@example.com", CURRENCY = process.env.CHECK_CURRENCY ?? "USD";
 const secret = process.env.STRIPE_WEBHOOK_SECRET, stripe = new Stripe(process.env.STRIPE_SECRET_KEY ?? "sk_test_missing", { httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 1 });
 const die = (m) => { console.error(`STOP: ${m}`); process.exit(1); };
 const results = [], check = (name, ok, extra = "") => { results.push(ok); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${extra ? `  (${extra})` : ""}`); };
@@ -38,6 +40,7 @@ async function relay(since, twice = false) {
     const r = await fetch(`${SITE}/api/webhooks/stripe`, { method: "POST", body: payload, headers: { "content-type": "application/json", "stripe-signature": signature } });
     const answer = r.ok ? (await r.json()).result : `HTTP ${r.status}`;
     if (r.ok) seen.set(e.id, e.type);
+    if (/^(checkout\.session\.completed|charge\.refunded)$/.test(e.type) && !twice) check(`${e.type} is in ${CURRENCY}`, e.data.object.currency === CURRENCY.toLowerCase(), `${e.data.object.amount_total ?? e.data.object.amount_refunded} ${e.data.object.currency}`);
     types.push([e.type, answer]);
   }
   return types;
@@ -56,7 +59,7 @@ async function signIn(page) {
 }
 async function toStripe(page, slug) {
   await page.goto(`${SITE}/products/${slug}`); await page.locator("button:has-text('Buy it now')").first().click(); await page.waitForURL("**/checkout");
-  await page.locator("button:has-text('Pay ')").click();
+  const button = page.locator("button:has-text('Pay ')"); console.log("Button says:", await button.innerText()); await button.click();
 }
 async function pay(page, card) {
   await page.waitForURL(/checkout\.stripe\.com/, { timeout: 45000 });
@@ -74,7 +77,8 @@ const order = async (page) => { const id = new URL(page.url()).searchParams.get(
 if (mode !== "dry") await guard();
 if (mode === "guard") process.exit(0);
 if (mode !== "dry" && !secret?.startsWith("whsec_")) die(`set STRIPE_WEBHOOK_SECRET for the shop and for this script, for example whsec_${randomBytes(12).toString("hex")}`);
-const browser = await chromium.launch(), page = await (await browser.newContext()).newPage();
+const browser = await chromium.launch(), context = await browser.newContext(), page = await context.newPage();
+await context.addCookies([{ name: "sps_currency", value: CURRENCY, url: SITE }]);
 try {
   await signIn(page); check("sign in", true);
   const [good, bad] = (process.env.CHECK_SLUGS ?? "bake-sale-flyer,morning-routine-chart").split(",");

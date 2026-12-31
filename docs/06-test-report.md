@@ -65,6 +65,17 @@ Added 23 December 2026, Postgres 17, with two throwaway customers and everything
 | Draft products | hidden |
 | Supabase's own security check | no warnings. 20 notes about server-only tables, which is intended |
 
+Checked again 31 December 2026, after the project had paused and was woken up:
+
+| Check | Result |
+| --- | --- |
+| All four migrations are in. Columns, constraints, indexes, access rules and triggers match the repository | yes |
+| Security check | same as before |
+| A visitor with the public key reads products, orders, customers, file locations or settings | refused |
+| The shop's sign-in page, running locally, talks to the real Supabase sign-in | yes |
+| An address that cannot exist | refused. The shop blamed "the code" for it, which made no sense. Fixed |
+| A wrong code | refused |
+
 ## What has not been tested
 
 No credentials, so none of these has met the real thing:
@@ -72,7 +83,7 @@ No credentials, so none of these has met the real thing:
 | Service | What was done instead |
 | --- | --- |
 | Stripe | Every request checked against Stripe's published API description, offline, with fake keys. Real signature checks on made-up messages. No real checkout page, card or refund |
-| Supabase sign-in | The hosted database is tested, see below. No real sign-in email, code or authenticator app yet, and the shop itself has not run against the hosted database |
+| Supabase sign-in | The shop reaches the real sign-in service, see above. No real email, correct code or authenticator app yet, and the shop itself has not run on the hosted database: that needs the database password |
 | Google Drive | A stand-in that checks the sign-in signature. No real folder or file |
 | R2 | Pictures saved to disk instead |
 | Resend | Emails written to a local mailbox |

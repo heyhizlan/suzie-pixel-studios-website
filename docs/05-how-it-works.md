@@ -50,7 +50,7 @@ Also there: a content security policy with a fresh nonce per page, same-origin c
 
 ## Database
 
-37 tables in three migration files. Add a change as a new file with a later timestamp in `supabase/migrations`, then `npm run db:migrate`. Never edit one that already ran. It shares its history table with the Supabase CLI, so either works.
+37 tables in four migration files. Add a change as a new file with a later timestamp in `supabase/migrations`, then `npm run db:migrate`. Never edit one that already ran. It shares its history table with the Supabase CLI, so either works.
 
 New tables need Row Level Security. A test fails if you forget.
 

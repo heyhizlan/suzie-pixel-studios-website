@@ -39,9 +39,11 @@ Don't change `HASH_SALT` later.
 
 ## 3. Supabase (database and sign-in)
 
-**Where this stands (23 December 2026):** the project `suzie-pixel-studio` exists in US East, on the free plan. The tables, access rules and starting content are in, and checked against this repository. Step 1 is done, and step 4 only needs repeating when a new migration file shows up. Still to do: the password in step 2, and steps 5 to 9.
+**Where this stands (31 December 2026):** the project `suzie-pixel-studio` exists in US East, on the free plan. It had paused itself and was woken up. All four migration files are in and match this repository. Step 1 is done, and step 4 only needs repeating when a new migration file shows up. Still to do: the password in step 2, and steps 5 to 9.
 
-The free plan allows two running projects per person and has no automatic backups. Move to Pro before launch.
+The free plan allows two running projects per person and has no automatic backups.
+
+**It also falls asleep.** After about a week with little database activity Supabase pauses the project. It emails you about a week before, and again when it happens. While paused, the whole shop is down: no pages, no sign-in, no orders. Nothing is lost, and **Resume project** in the dashboard brings it back within minutes, but you have to press it, and only within a year. Fine while building. Move to Pro before launch: paid projects never pause.
 
 1. Create a project. Pick the region closest to most of your customers (US East suits a mostly American audience).
 2. **Connect**, then **Transaction pooler**, port 6543. That is `DATABASE_URL`. Put your password in, and add this to the end: `?uselibpqcompat=true&sslmode=require`

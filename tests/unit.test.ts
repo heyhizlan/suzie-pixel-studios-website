@@ -7,6 +7,7 @@ import { driveIdFrom } from "@/server/storage/google-drive";
 import { stripeClient, verifyStripeEvent } from "@/server/payments/stripe";
 import { sourceOf } from "@/server/analytics";
 import { sniffImage } from "@/server/media";
+import { friendly } from "@/server/auth/supabase";
 
 const line = (unit: number, i = 0, cat = "a"): PriceLine => ({ variantId: `v${i}`, productId: `p${i}`, categoryIds: [cat], unit, list: unit });
 const d = (o: Partial<Discount>): Discount => ({ id: "d", code: "X", description: "", kind: "percent", value: 10, isAutomatic: false, minSubtotal: 0, scope: "all", categoryIds: [], productIds: [], ...o });
@@ -50,4 +51,12 @@ describe("helpers", () => {
   it("reads Drive links", () => { expect(driveIdFrom("https://drive.google.com/file/d/1AbCdEfGhIjKlMn/view?usp=sharing")).toBe("1AbCdEfGhIjKlMn"); expect(driveIdFrom("https://drive.google.com/open?id=1AbCdEfGhIjKlMn")).toBe("1AbCdEfGhIjKlMn"); expect(driveIdFrom("nope")).toBeNull(); });
   it("names traffic sources", () => { expect([sourceOf("https://www.pinterest.com/x", ""), sourceOf("", ""), sourceOf("https://www.google.co.uk/", ""), sourceOf("http://localhost:3000/shop", ""), sourceOf("", "instagram")]).toEqual(["Pinterest", "Direct", "Google", "Direct", "Instagram"]); });
   it("recognises images by content", () => { expect(sniffImage(new Uint8Array([0xff, 0xd8, 1]))).toBe("image/jpeg"); expect(sniffImage(new TextEncoder().encode("<svg onload=x>"))).toBeNull(); });
+});
+
+describe("sign-in messages", () => {
+  // Codes and wording as the hosted project returned them on 31 December 2026.
+  it("blames the address for a bad address and the code for a bad code", () => {
+    expect(friendly({ code: "email_address_invalid", message: 'Email address "shopper@example.test" is invalid' })).toMatch(/email address/);
+    expect(friendly({ code: "otp_expired", message: "Token has expired or is invalid" })).toMatch(/code is not right/);
+  });
 });

@@ -75,6 +75,8 @@ Checked again 31 December 2026, after the project had paused and was woken up:
 | The shop's sign-in page, running locally, talks to the real Supabase sign-in | yes |
 | An address that cannot exist | refused. The shop blamed "the code" for it, which made no sense. Fixed |
 | A wrong code | refused |
+| A made-up order, using the shop's database steps by hand: bag, order, paid, download unlocked, refund, download closed. Undone afterwards | works |
+| That order: seen by its buyer, hidden from another customer, editing it | yes, yes, refused |
 
 ## What has not been tested
 

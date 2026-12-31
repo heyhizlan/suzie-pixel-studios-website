@@ -18,7 +18,7 @@
   --font-display: "Paytone One", "Paytone Fallback", system-ui, sans-serif;
   --font-sans: "Outfit", "Outfit Fallback", system-ui, sans-serif;
   --font-hand: "Yellowtail", "Segoe Script", cursive;
-  --shadow-small: 3px 3px 0 var(--color-ink); --shadow-medium: 5px 5px 0 var(--color-ink); --shadow-large: 8px 8px 0 var(--color-ink);
+  --shadow-small: 0 3px 0 var(--color-ink); --shadow-medium: 0 5px 0 var(--color-ink); --shadow-large: 0 8px 0 var(--color-ink);
   --radius-card: 1.25rem; --radius-panel: 1.75rem;
   --breakpoint-xs: 26rem; --breakpoint-3xl: 100rem;
   --ease-paper: cubic-bezier(.2, .8, .25, 1); --ease-spring: cubic-bezier(.3, 1.7, .5, 1);
@@ -112,11 +112,11 @@
   :root { --nav-h: 4rem; --nav-gap: calc(.75rem + env(safe-area-inset-top)); --nav: calc(var(--nav-h) + var(--nav-gap)); }
   @media (min-width: 64rem) { :root { --nav-h: 4.5rem; --nav-gap: calc(1rem + env(safe-area-inset-top)); } }
   .nav-float { position: sticky; top: var(--nav-gap); z-index: 40; height: var(--nav-h); margin-top: var(--nav-gap); margin-bottom: calc(-1 * var(--nav)); pointer-events: none; }
-  .nav-pill { position: relative; height: var(--nav-h); border: var(--border-heavy); border-radius: 999px; background: var(--color-cream); box-shadow: var(--shadow-small); pointer-events: auto; }
+  .nav-pill { position: relative; height: var(--nav-h); border: var(--border-heavy); border-radius: 999px; background: var(--color-cream); box-shadow: var(--shadow-medium); pointer-events: auto; }
   .under-nav { margin-top: calc(-1 * var(--nav)); padding-top: var(--nav); }
   .panel { border: var(--border-heavy); border-radius: var(--radius-panel); }
   .thumb { border: var(--border); border-radius: var(--radius-card); transition: translate .24s var(--ease-spring), box-shadow .24s var(--ease-spring); }
-  @media (hover: hover) { .group\/card:hover .thumb, .lift:hover { translate: -2px -3px; box-shadow: var(--shadow-medium); } }
+  @media (hover: hover) { .group\/card:hover .thumb, .lift:hover { translate: 0 -3px; box-shadow: var(--shadow-medium); } }
   .sheet { border: 2px solid var(--color-ink); border-radius: 6px; background: #fff; overflow: hidden; }
   .sticker-link .sticker { transition: translate .28s var(--ease-spring), rotate .28s var(--ease-spring); }
   .sticker-link:hover .sticker, .sticker-link:focus-visible .sticker { translate: 0 -7px; rotate: 6deg !important; }
@@ -125,7 +125,7 @@
   .receipt { background: #fff; --z: 13px;
     mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--z)) 100% repeat-x; clip-path: inset(0 0 1.5px); }
   /* Outlines the torn edge too, which a border cannot do. */
-  .receipt-cut { filter: drop-shadow(2px 0 0 var(--color-ink)) drop-shadow(-2px 0 0 var(--color-ink)) drop-shadow(0 2px 0 var(--color-ink)) drop-shadow(0 -2px 0 var(--color-ink)) drop-shadow(4px 4px 0 var(--color-ink)); }
+  .receipt-cut { filter: drop-shadow(2px 0 0 var(--color-ink)) drop-shadow(-2px 0 0 var(--color-ink)) drop-shadow(0 2px 0 var(--color-ink)) drop-shadow(0 -2px 0 var(--color-ink)) drop-shadow(0 5px 0 var(--color-ink)); }
 
   .prose-studio { color: var(--color-text); }
   .prose-studio > * + * { margin-top: 1rem; }

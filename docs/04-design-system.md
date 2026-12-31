@@ -31,7 +31,7 @@ Fonts are served from the shop itself. Sizes grow with the screen: `t-hero`, `t-
 
 ## Shape
 
-- Outlines are 2 to 3 px ink. Shadows are solid ink with no blur: `shadow-small`, `shadow-medium`, `shadow-large`.
+- Outlines are 2 to 3 px ink. Shadows are solid ink with no blur and always fall straight down, never to the side: `shadow-small`, `shadow-medium`, `shadow-large`.
 - Buttons are pills standing on a solid shadow, and get pushed into it. `btn-primary` once per view, `btn-ink` (orange) on colored sections, `btn-outline` for the second choice.
 - `panel` is an outlined box, `thumb` a product picture. Not everything needs a box: product names, reviews and long text sit straight on the paper.
 - `grid-paper` is the orange grid, `wave-t` and `wave-b` the wavy edges. Leave cream between two patterned sections.

@@ -21,13 +21,14 @@ export async function testMode(ask?: string) {
 }
 const IN = (c: string) => `(${c} at time zone $1)::date between $2::date and $3::date`;
 
+// Orders can be in several currencies. Each one is brought back to the store's currency with the rate of its own day.
 async function sums(tz: string, a: string, b: string, test: boolean) {
-  const [o] = await query(`select coalesce(sum(subtotal_minor), 0)::float8 as gross, coalesce(sum(discount_minor), 0)::float8 as discounts, coalesce(sum(tax_minor), 0)::float8 as tax, coalesce(sum(total_minor), 0)::float8 as total, count(*)::int as orders,
+  const [o] = await query(`select round(coalesce(sum(subtotal_minor / fx_rate), 0))::float8 as gross, round(coalesce(sum(discount_minor / fx_rate), 0))::float8 as discounts, round(coalesce(sum(tax_minor / fx_rate), 0))::float8 as tax, round(coalesce(sum(total_minor / fx_rate), 0))::float8 as total, count(*)::int as orders,
       count(*) filter (where refunded_minor > 0)::int as refunded_orders, count(distinct coalesce(user_id::text, email))::int as customers,
       count(distinct coalesce(user_id::text, email)) filter (where not exists (select 1 from orders x where x.paid_at < o.paid_at and x.is_test = o.is_test and lower(x.email) = lower(o.email)))::int as new_customers
     from orders o where o.paid_at is not null and o.total_minor > 0 and o.is_test = $4 and ${IN("o.paid_at")}`, [tz, a, b, test]);
   // Refunds count on the day they happen, not on the day of the original sale.
-  const [r] = await query(`select coalesce(sum(r.amount_minor), 0)::float8 as refunds from refunds r join orders o on o.id = r.order_id where r.status = 'succeeded' and o.is_test = $4 and ${IN("r.created_at")}`, [tz, a, b, test]);
+  const [r] = await query(`select round(coalesce(sum(r.amount_minor / o.fx_rate), 0))::float8 as refunds from refunds r join orders o on o.id = r.order_id where r.status = 'succeeded' and o.is_test = $4 and ${IN("r.created_at")}`, [tz, a, b, test]);
   const [c] = await query(`select count(*)::int as started, count(*) filter (where paid_at is null and created_at < now() - interval '1 hour')::int as abandoned from orders where total_minor > 0 and is_test = $4 and ${IN("created_at")}`, [tz, a, b, test]);
   const [d] = await query(`select count(*)::int as downloads from download_logs where outcome = 'started' and ${IN("created_at")}`, [tz, a, b]);
   const ev = Object.fromEntries((await query(`select name, count(distinct visitor_day)::int as n from analytics_events where ${IN("created_at")} group by 1`, [tz, a, b])).map((x) => [x.name, x.n])) as Record<string, number>;
@@ -39,21 +40,21 @@ export async function report(p: Period, test: boolean) {
   const [now, before] = [await sums(p.tz, p.from, p.to, test), await sums(p.tz, p.prevFrom, p.prevTo, test)], args = [p.tz, p.from, p.to, test];
   const step = p.days > 92 ? 7 : 1, n = Math.ceil(p.days / step);
   const series = async (a: string, b: string) => {
-    const rows = await query(`select ((paid_at at time zone $1)::date - $2::date) / ${step} as i, sum(subtotal_minor - discount_minor)::float8 as v, count(*)::int as c from orders where paid_at is not null and is_test = $4 and ${IN("paid_at")} group by 1`, [p.tz, a, b, test]);
+    const rows = await query(`select ((paid_at at time zone $1)::date - $2::date) / ${step} as i, round(sum((subtotal_minor - discount_minor) / fx_rate))::float8 as v, count(*)::int as c from orders where paid_at is not null and is_test = $4 and ${IN("paid_at")} group by 1`, [p.tz, a, b, test]);
     const out = Array.from({ length: n }, () => ({ v: 0, c: 0 }));
     rows.forEach((r) => { if (out[r.i]) out[r.i] = { v: r.v, c: r.c }; });
     return out;
   };
   const [cur, prev] = [await series(p.from, p.to), await series(p.prevFrom, p.prevTo)];
   const chart = cur.map((x, i) => ({ date: iso(at(p.from) + i * step * DAY), prevDate: iso(at(p.prevFrom) + i * step * DAY), v: x.v, c: x.c, prev: prev[i].v }));
-  const products = await query(`with s as (select oi.product_id, max(oi.product_name) as name, count(*)::int as sold, sum(oi.total_minor)::float8 as revenue from order_items oi join orders o on o.id = oi.order_id where o.paid_at is not null and o.is_test = $4 and oi.unit_price_minor > 0 and ${IN("o.paid_at")} group by 1),
+  const products = await query(`with s as (select oi.product_id, max(oi.product_name) as name, count(*)::int as sold, round(sum(oi.total_minor / o.fx_rate))::float8 as revenue from order_items oi join orders o on o.id = oi.order_id where o.paid_at is not null and o.is_test = $4 and oi.unit_price_minor > 0 and ${IN("o.paid_at")} group by 1),
       e as (select product_id, count(distinct visitor_day) filter (where name = 'view_item')::int as views, count(distinct visitor_day) filter (where name = 'add_to_cart')::int as adds from analytics_events where product_id is not null and ${IN("created_at")} group by 1),
       d as (select product_id, count(*)::int as downloads from download_logs where outcome = 'started' and ${IN("created_at")} group by 1)
     select p.id, coalesce(p.name, s.name) as name, coalesce(s.sold, 0) as sold, coalesce(s.revenue, 0) as revenue, e.views, e.adds, coalesce(d.downloads, 0) as downloads from products p left join s on s.product_id = p.id left join e on e.product_id = p.id left join d on d.product_id = p.id
     where s.sold > 0 or e.views > 0 or d.downloads > 0 order by revenue desc, sold desc, e.views desc nulls last limit 50`, args);
-  const cats = await query(`select coalesce(k.name, c.name, 'No category') as label, sum(oi.total_minor)::float8 as value from order_items oi join orders o on o.id = oi.order_id left join products p on p.id = oi.product_id left join categories c on c.id = p.primary_category_id left join categories k on k.id = c.parent_id
+  const cats = await query(`select coalesce(k.name, c.name, 'No category') as label, round(sum(oi.total_minor / o.fx_rate))::float8 as value from order_items oi join orders o on o.id = oi.order_id left join products p on p.id = oi.product_id left join categories c on c.id = p.primary_category_id left join categories k on k.id = c.parent_id
     where o.paid_at is not null and o.is_test = $4 and ${IN("o.paid_at")} group by 1 having sum(oi.total_minor) > 0 order by 2 desc`, args);
-  const discounts = await query(`select coalesce(d.code, d.description, 'Automatic') as label, count(*)::int as uses, sum(r.amount_minor)::float8 as value from discount_redemptions r join discount_codes d on d.id = r.discount_id join orders o on o.id = r.order_id where o.is_test = $4 and ${IN("r.created_at")} group by 1 order by 2 desc`, args);
+  const discounts = await query(`select coalesce(d.code, d.description, 'Automatic') as label, count(*)::int as uses, round(sum(r.amount_minor / o.fx_rate))::float8 as value from discount_redemptions r join discount_codes d on d.id = r.discount_id join orders o on o.id = r.order_id where o.is_test = $4 and ${IN("r.created_at")} group by 1 order by 2 desc`, args);
   const sources = await query(`select coalesce(source, 'Direct') as label, count(distinct visitor_day)::int as value from analytics_events where name = 'visit' and ${IN("created_at")} group by 1 order by 2 desc`, args.slice(0, 3));
   const settled = await query(`select settled_currency as currency, sum(settled_gross_minor)::float8 as gross, sum(settled_fee_minor)::float8 as fees, sum(settled_net_minor)::float8 as net, count(*)::int as n from payments p join orders o on o.id = p.order_id where p.settled_net_minor is not null and o.is_test = $4 and ${IN("o.paid_at")} group by 1`, args);
   const tracking = (await query("select min(created_at) as since from analytics_events"))[0].since as string | null;

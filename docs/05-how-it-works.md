@@ -40,6 +40,7 @@ If a webhook goes missing, the 15-minute job asks Stripe directly and catches up
 ## Rules worth keeping
 
 - **Money is whole cents.** No decimals anywhere in the math.
+- **Prices are worked out in the database**, in the shopper's currency (`src/server/currency.ts`). Cookie `sps_currency` first, then the country header, then the browser's region, then the shop's own currency. Bags hold products, not prices, so switching reprices them. Each order stores its currency and `fx_rate`, and reports divide by it.
 - **Orders keep a copy** of names, prices and bundle contents from that day.
 - **Two locks on customer data.** The code checks, and Postgres Row Level Security checks again. Prices, file locations, logs and settings cannot be read through Supabase's public API at all.
 - **Every admin action checks the role** on the server. A test goes through all of them.

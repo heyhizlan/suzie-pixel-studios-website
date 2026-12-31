@@ -8,6 +8,7 @@ import { Logo } from "@/components/ui/logo";
 import { Sticker } from "@/components/ui/sticker";
 import { Dialog } from "@/components/ui/dialog";
 import { cx, plural } from "@/lib/util";
+import { CurrencyPicker, type CurrencyChoice } from "./currency-picker";
 import { useShop } from "./shop-provider";
 import { SearchOverlay } from "./search-overlay";
 import { CartDrawer } from "./cart-drawer";
@@ -18,7 +19,7 @@ import { productPath } from "@/lib/util";
 export interface NavGroup { slug: string; name: string; sticker: string | null; children: { slug: string; name: string }[] }
 const LINKS = [["Classroom", "/categories/classroom-resources"], ["Celebrations", "/categories/celebrations"], ["Bundles", "/bundles"], ["Freebies", "/free-printables"]] as const;
 
-export function Header({ groups, featured }: { groups: NavGroup[]; featured: { name: string; slug: string; items: CardDTO[] } | null }) {
+export function Header({ groups, featured, currency }: { groups: NavGroup[]; currency: CurrencyChoice; featured: { name: string; slug: string; items: CardDTO[] } | null }) {
   const path = usePathname(), { cart, user, setBagOpen, pulse, ready } = useShop();
   const [mega, setMega] = useState(false), [menu, setMenu] = useState(false), [search, setSearch] = useState(false);
   const root = useRef<HTMLElement>(null), t = useRef<ReturnType<typeof setTimeout>>(undefined), trigger = useRef<HTMLButtonElement>(null);
@@ -95,6 +96,7 @@ export function Header({ groups, featured }: { groups: NavGroup[]; featured: { n
               </details>
             ))}
             <ul className="border-t border-line pt-2">{([["Bundles", "/bundles"], ["Freebies", "/free-printables"]] as const).map(([l, h]) => <li key={h}><Link href={h} className="flex min-h-12 items-center font-semibold text-ink">{l}</Link></li>)}</ul>
+            <CurrencyPicker {...currency} className="mt-2 w-full border-t border-line pt-4 text-ink" />
           </nav>
           <div className="grid grid-cols-2 gap-2 border-t border-line p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"><Link href={user ? "/account" : "/login"} className="btn btn-primary">{user ? "Your account" : "Sign in"}</Link><Link href="/wishlist" className="btn btn-outline">Wishlist</Link></div>
         </div>

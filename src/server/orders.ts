@@ -3,9 +3,11 @@ import type Stripe from "stripe";
 import { env, siteUrl } from "./env";
 import { one, query, tx, type Sql } from "./db";
 import { loadLines, summarise, usableDiscounts, cartRef } from "./cart";
+import { getFx } from "./currency";
 import { price } from "./pricing";
 import { productPath } from "@/lib/util";
-import { minorFactor } from "@/lib/money";
+import { minimum, type Fx } from "@/lib/currencies";
+import { formatMoney, minorFactor } from "@/lib/money";
 import { reportRefund } from "./analytics";
 import { queueEmail, flushOutbox } from "./email";
 import { orderConfirmation, refundConfirmation } from "./email/templates";
@@ -18,17 +20,18 @@ const note = (q: Sql, orderId: string, type: string, message: string, actor: str
 
 // ── placing an order ────────────────────────────────────────────────────────
 /** Builds the order from the database only. The browser never sends a price. */
-export async function createOrder(q: Sql, cartId: string, code: string | null, user: { id: string; email: string; firstName: string }, isTest: boolean) {
+export async function createOrder(q: Sql, cartId: string, code: string | null, user: { id: string; email: string; firstName: string }, isTest: boolean, fx: Fx = null) {
   await q("select id from carts where id = $1 for update", [cartId]);
-  const lines = await loadLines(q, cartId, user.id);
+  const lines = await loadLines(q, cartId, user.id, fx);
   if (!lines.length) throw new CheckoutError("Your bag is empty.");
-  const cart = await summarise(q, cartId, user.id, code);
+  const cart = await summarise(q, cartId, user.id, code, fx);
   if (cart.notices.length) throw new CheckoutError(cart.notices[0]);
   if (new Set(lines.map((l) => l.currency)).size > 1) throw new CheckoutError("Your bag mixes currencies. Please check out one currency at a time.");
-  const t = price(lines, await usableDiscounts(q, user.id, code)), currency = lines[0].currency;
+  const t = price(lines, await usableDiscounts(q, user.id, code, fx)), currency = lines[0].currency;
+  if (t.total > 0 && t.total < minimum(currency)) throw new CheckoutError(`Card payments start at ${formatMoney(minimum(currency), currency)}. Add one more printable to continue.`);
   const [o] = await q(
-    `insert into orders (user_id, email, customer_name, currency, subtotal_minor, discount_minor, total_minor, discount_id, discount_snapshot, is_test) values ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10) returning id, number`,
-    [user.id, user.email, user.firstName, currency, t.subtotal, t.discount, t.total, t.applied?.id ?? null, t.applied ? JSON.stringify({ code: t.applied.code, description: t.applied.description, kind: t.applied.kind, value: t.applied.value }) : null, isTest]);
+    `insert into orders (user_id, email, customer_name, currency, subtotal_minor, discount_minor, total_minor, discount_id, discount_snapshot, is_test, fx_rate) values ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11::numeric) returning id, number`,
+    [user.id, user.email, user.firstName, currency, t.subtotal, t.discount, t.total, t.applied?.id ?? null, t.applied ? JSON.stringify({ code: t.applied.code, description: t.applied.description, kind: t.applied.kind, value: t.applied.value }) : null, isTest, fx?.rate ?? 1]);
   for (const l of lines) {
     const bundle = l.kind === "bundle" ? await q("select p.id, p.name, p.slug from bundle_items b join products p on p.id = b.product_id where b.bundle_id = $1 order by b.position", [l.productId]) : null;
     if (bundle && !bundle.length) throw new CheckoutError(`${l.name} is being updated. Remove it to continue.`);
@@ -46,7 +49,7 @@ export async function startCheckout(user: CurrentUser): Promise<string> {
   const sc = stripeClient(await payMode()); // throws when nothing usable is configured
   // Anyone can "pay" with Stripe's public test card, so on a real shop test mode is for staff only.
   if (sc && !sc.live && !user.roles.length) throw new CheckoutError("The shop is not taking payments yet. Your bag is saved.");
-  const order = await tx((q) => createOrder(q, cart.id, cart.code, user, !sc?.live));
+  const fx = await getFx(), order = await tx((q) => createOrder(q, cart.id, cart.code, user, !sc?.live, fx));
 
   if (order.total === 0) {
     await tx(async (q) => {
@@ -78,6 +81,7 @@ export async function startCheckout(user: CurrentUser): Promise<string> {
     mode: "payment", customer, client_reference_id: order.id, metadata: { order_id: order.id, order_number: order.number },
     // No payment_method_types: Stripe offers whatever the account, currency and country allow (cards, wallets, FPX for MYR …).
     line_items: order.lines.map((l) => ({ quantity: 1, price_data: { currency: l.currency.toLowerCase(), unit_amount: l.unit, tax_behavior: "exclusive" as const, product_data: { name: l.name, description: `${l.variantName} license. Digital download, nothing is shipped.`, images: image(l.image), ...(env.stripeTax() ? { tax_code: "txcd_10501000" } : {}) } } })),
+    adaptive_pricing: { enabled: false }, // the shop already picked the currency, so Stripe must not convert it again
     discounts: coupon ? [{ coupon: coupon.id }] : undefined,
     automatic_tax: { enabled: env.stripeTax() }, ...(env.stripeTax() ? { customer_update: { address: "auto" as const } } : {}),
     payment_intent_data: { metadata: { order_id: order.id, order_number: order.number }, statement_descriptor_suffix: "SUZIE PIXEL" }, // so buyers recognise it on their card statement

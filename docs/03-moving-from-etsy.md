@@ -26,7 +26,7 @@ Press import. **Everything arrives as a draft.** Nothing goes public.
 
 If the connection drops, press the button again. It carries on where it stopped.
 
-No admin sign-in yet? `npm run import:etsy -- listings.csv` does the same from a computer that has the shop's code. It only shows what would happen until you add `--save`.
+No admin sign-in yet? `npm run import:etsy -- listings.csv` does the same from a computer that has the shop's code. It only shows what would happen until you add `--save`. Add `--publish` as well and everything goes straight into the shop, including listings that still miss a picture or a file.
 
 ## 3. Pictures
 

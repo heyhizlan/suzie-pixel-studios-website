@@ -8,9 +8,11 @@ import { slugify } from "../src/lib/util";
  * npm run import:etsy -- path/to/listings.csv             shows what would happen
  * npm run import:etsy -- path/to/listings.csv --save      adds the listings as drafts
  *
+ * npm run import:etsy -- path/to/listings.csv --save --publish   and puts every imported draft in the shop, even without a picture or file
+ *
  * Same rules as Admin, Import from Etsy, for when nobody can sign in to the admin yet. Safe to run again: what is already there is skipped.
  */
-const [file] = process.argv.slice(2).filter((a) => !a.startsWith("--")), save = process.argv.includes("--save");
+const [file] = process.argv.slice(2).filter((a) => !a.startsWith("--")), save = process.argv.includes("--save"), publish = process.argv.includes("--publish");
 if (!file) { console.error("Say which file: npm run import:etsy -- listings.csv"); process.exit(1); }
 const { db, host } = await connect();
 try {
@@ -35,6 +37,11 @@ try {
     }));
     console.log(`Done. Drafts added: ${count.imported ?? 0}. Skipped: ${count.skipped ?? 0}. Failed: ${count.failed ?? 0}.`);
     if (count.failed) process.exitCode = 1;
+  }
+  if (save && publish) {
+    const n = (await db.query("update products set status = 'published', publish_at = null where status = 'draft' and source ->> 'from' = 'etsy'")).rowCount;
+    const [t] = (await db.query("select count(*)::int as live, count(*) filter (where not exists (select 1 from product_images i where i.product_id = p.id))::int as nopic, count(*) filter (where not exists (select 1 from product_files f where f.product_id = p.id))::int as nofile from products p where status = 'published'")).rows;
+    console.log(`Published now: ${n}. In the shop: ${t.live}, of which ${t.nopic} without a picture and ${t.nofile} without a file to download.`);
   }
 } catch (e) { console.error((e as Error).message); process.exitCode = 1; } finally { await db.end(); }
 process.exit();

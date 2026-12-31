@@ -19,10 +19,11 @@ export async function supabaseServer() {
   });
 }
 
-const friendly = (m: string) =>
-  /rate|too many|security purposes/i.test(m) ? "Too many tries. Wait a minute, then ask for a new code."
+export const friendly = ({ code = "", message: m }: { code?: string; message: string }) =>
+  /^email_address_invalid$|^validation_failed$/.test(code) ? "That email address does not work. Check it for typos."
+  : /rate|too many|security purposes/i.test(m) ? "Too many tries. Wait a minute, then ask for a new code."
+  : /captcha/i.test(code + m) ? "The bot check did not finish. Reload the page and try again."
   : /expired|invalid/i.test(m) ? "That code is not right or has expired. Check the latest email or ask for a new code."
-  : /captcha/i.test(m) ? "The bot check did not finish. Reload the page and try again."
   : "Sign-in is not responding right now. Try again in a moment.";
 
 export const supabaseAuth: AuthAdapter = {
@@ -37,12 +38,12 @@ export const supabaseAuth: AuthAdapter = {
   async requestCode({ email, firstName, captcha }) {
     const sb = await supabaseServer();
     const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: firstName ? { first_name: firstName } : undefined, captchaToken: captcha } });
-    return error ? { ok: false, error: friendly(error.message) } : { ok: true };
+    return error ? { ok: false, error: friendly(error) } : { ok: true };
   },
   async verifyCode({ email, code }) {
     const sb = await supabaseServer();
     const { error } = await sb.auth.verifyOtp({ email, token: code, type: "email" });
-    return error ? { ok: false, error: friendly(error.message) } : { ok: true };
+    return error ? { ok: false, error: friendly(error) } : { ok: true };
   },
   async googleUrl(next) {
     if (!env.googleSignIn()) return null;

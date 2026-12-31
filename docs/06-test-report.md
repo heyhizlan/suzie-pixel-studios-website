@@ -65,6 +65,31 @@ Added 23 December 2026, Postgres 17, with two throwaway customers and everything
 | Draft products | hidden |
 | Supabase's own security check | no warnings. 20 notes about server-only tables, which is intended |
 
+Checked again 31 December 2026, after the project had paused and was woken up:
+
+| Check | Result |
+| --- | --- |
+| All four migrations are in. Columns, constraints, indexes, access rules and triggers match the repository | yes |
+| Security check | same as before |
+| A visitor with the public key reads products, orders, customers, file locations or settings | refused |
+| The shop's sign-in page, running locally, talks to the real Supabase sign-in | yes |
+| An address that cannot exist | refused. The shop blamed "the code" for it, which made no sense. Fixed |
+| A wrong code | refused |
+| A made-up order, using the shop's database steps by hand: bag, order, paid, download unlocked, refund, download closed. Undone afterwards | works |
+| That order: seen by its buyer, hidden from another customer, editing it | yes, yes, refused |
+
+Then the shop itself ran on the hosted database, in development mode on a Mac in Malaysia, through the transaction pooler. Two made-up customers and one product, all deleted afterwards. Row counts matched before and after.
+
+| Check | Result |
+| --- | --- |
+| Home, shop, category, product, search and "not found" pages | work |
+| Private pages while signed out | sent to the login page |
+| Customer session from the real Supabase sign-in, own account, sign-out | works. The one-time codes were placed in the database, not emailed |
+| Bag, checkout, paid order, file download | works, with the built-in demo payment and a sample PDF |
+| Another customer opens that order, receipt or file | refused |
+| Twelve requests at once | no database or pooler errors |
+| Speed | slow from there: bag about 3 s, confirming a payment about 8 s. Probably the distance to US East. Not confirmed, so **measure it again on the first deploy** |
+
 ## What has not been tested
 
 No credentials, so none of these has met the real thing:
@@ -72,7 +97,7 @@ No credentials, so none of these has met the real thing:
 | Service | What was done instead |
 | --- | --- |
 | Stripe | Every request checked against Stripe's published API description, offline, with fake keys. Real signature checks on made-up messages. No real checkout page, card or refund |
-| Supabase sign-in | The hosted database is tested, see below. No real sign-in email, code or authenticator app yet, and the shop itself has not run against the hosted database |
+| Supabase sign-in | Real sessions work, see above. Not run: the emailed code, the code form with a correct code, the welcome email, moving a visitor's bag into their account, and the authenticator app. They need the email sender |
 | Google Drive | A stand-in that checks the sign-in signature. No real folder or file |
 | R2 | Pictures saved to disk instead |
 | Resend | Emails written to a local mailbox |

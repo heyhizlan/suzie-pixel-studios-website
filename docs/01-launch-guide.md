@@ -39,9 +39,11 @@ Don't change `HASH_SALT` later.
 
 ## 3. Supabase (database and sign-in)
 
-**Where this stands (23 December 2026):** the project `suzie-pixel-studio` exists in US East, on the free plan. The tables, access rules and starting content are in, and checked against this repository. Step 1 is done, and step 4 only needs repeating when a new migration file shows up. Still to do: the password in step 2, and steps 5 to 9.
+**Where this stands (31 December 2026):** the project `suzie-pixel-studio` exists in US East, on the free plan. It had paused itself and was woken up. All four migration files are in and match this repository, and the shop has run on it from a Mac. Steps 1 to 3 are done, and step 4 only needs repeating when a new migration file shows up. Still to do: steps 5 to 9.
 
-The free plan allows two running projects per person and has no automatic backups. Move to Pro before launch.
+The free plan allows two running projects per person and has no automatic backups.
+
+**It also falls asleep.** After about a week with little database activity Supabase pauses the project. It emails you about a week before, and again when it happens. While paused, the whole shop is down: no pages, no sign-in, no orders. Nothing is lost, and **Resume project** in the dashboard brings it back within minutes, but you have to press it, and only within a year. Fine while building. Move to Pro before launch: paid projects never pause.
 
 1. Create a project. Pick the region closest to most of your customers (US East suits a mostly American audience).
 2. **Connect**, then **Transaction pooler**, port 6543. That is `DATABASE_URL`. Put your password in, and add this to the end: `?uselibpqcompat=true&sslmode=require`
@@ -59,7 +61,7 @@ npm run db:migrate
 
 5. **Authentication, Sign in / Providers, Email**: on. OTP length **6**, expiry **600** seconds (the sign-in page tells people their code works for 10 minutes).
 6. **Authentication, URL configuration**: Site URL is your address. Add `https://your-shop.com/auth/callback` to the redirect list.
-7. **Authentication, Emails, Templates**: customers get a 6-digit code, not a link, so the default templates won't do. Build yours:
+7. **Do step 4 first.** On the free plan Supabase locks the email templates until your own sender is connected. Then **Authentication, Emails, Templates**: customers get a 6-digit code, not a link, so the default templates won't do. Build yours:
 
 ```bash
 npm run email:templates -- https://your-shop.com
@@ -76,7 +78,7 @@ npm run email:templates -- https://your-shop.com
 1. Add your domain and create the DNS records it shows. Wait for Verified.
 2. Create a key with *sending access* only. That is `RESEND_API_KEY`.
 3. `EMAIL_FROM` is what customers see: `Suzie Pixel Studio <hello@your-shop.com>`
-4. Back in Supabase, **Authentication, Emails, SMTP settings**, add Resend there too: host `smtp.resend.com`, port `465`, user `resend`, password = a Resend key. Supabase's own sender only writes to your team members, so without this **no customer can sign in**.
+4. Back in Supabase, **Authentication, Emails, SMTP settings**, add Resend there too: host `smtp.resend.com`, port `465`, user `resend`, password = a Resend key. Supabase's own sender only writes to your team members, so without this **no customer can sign in**. It also unlocks the templates: now go back and do step 3.7.
 5. Then **Authentication, Rate limits**: a new SMTP setup starts at 30 emails an hour. Raise it before you announce anything.
 
 ## 5. Turnstile (bot check)

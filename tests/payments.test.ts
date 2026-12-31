@@ -19,6 +19,7 @@ const calls: { mode: string; method: string; path: string; body: URLSearchParams
 let hooks: object[] = [], n = 0;
 const answer = (path: string, live: boolean): object => {
   if (path === "/v1/balance") return { object: "balance", livemode: live, available: [], pending: [] };
+  if (path.startsWith("/v1/payment_intents/")) return { id: path.split("/").at(-1), object: "payment_intent", livemode: live, metadata: path.includes("elsewhere") ? {} : { order_id: "set" } };
   if (path === "/v1/webhook_endpoints") return { object: "list", data: hooks, has_more: false };
   const id = `${path.includes("sessions") ? "cs" : path.includes("customers") ? "cus" : path.includes("refunds") ? "re" : "co"}_${live ? "live" : "test"}_${++n}`;
   return { id, url: `https://checkout.stripe.com/c/pay/${id}`, status: "open", payment_status: "unpaid" };
@@ -74,6 +75,18 @@ describe("test and live payments", () => {
     expect(Number(s.get("line_items[0][price_data][unit_amount]"))).toBe(o.subtotal_minor);
     expect((await hook("checkout.session.completed", { ...paid(o), currency: "myr" }, false, KEYS.STRIPE_WEBHOOK_SECRET)).status).toBe(200);
     expect((await latest(u.id)).status).toBe("paid");
+  });
+  it("holds a dispute that arrives before its payment, and ignores disputes from outside the shop", async () => {
+    const u = await signIn("owner@example.com"); await bag("spring-carnival-flyer"); await startCheckout(u);
+    const o = await latest(u.id), send = (type: string, object: object) => hook(type, object, false, KEYS.STRIPE_WEBHOOK_SECRET);
+    const access = async () => (await one("select status from entitlements where order_id = $1", [o.id]))?.status ?? null;
+    const dispute = (payment_intent: string, status = "needs_response") => ({ id: "dp_1", object: "dispute", payment_intent, status });
+    expect((await send("charge.dispute.created", dispute(`pi_${o.sid}`))).status).toBe(500); // Stripe tries again after this
+    expect((await latest(u.id)).status).toBe("pending");
+    expect((await send("checkout.session.completed", paid(o))).status).toBe(200); expect(await access()).toBe("active");
+    expect((await send("charge.dispute.created", dispute(`pi_${o.sid}`))).status).toBe(200); expect(await access()).toBe("suspended");
+    expect((await send("charge.dispute.closed", dispute(`pi_${o.sid}`, "won"))).status).toBe(200); expect(await access()).toBe("active");
+    const other = await send("charge.dispute.created", dispute("pi_elsewhere")); expect(other.status).toBe(200); expect((await other.json()).result).toBe("ignored");
   });
   it("goes live only for an owner, with a tick and a working webhook", async () => {
     await query("insert into user_roles (user_id, role) select id, 'manager' from profiles where email = 'maya@example.com' on conflict do nothing");

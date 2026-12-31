@@ -65,11 +65,11 @@ async function pay(page, card) {
   await page.waitForURL(/checkout\.stripe\.com/, { timeout: 45000 });
   if (!/cs_test_/.test(page.url())) die("Stripe opened a checkout that is not in test mode");
   const radio = page.locator('[data-testid="card-accordion-item-button"]'), number = page.locator("#cardNumber");
-  await Promise.race([radio.waitFor(), number.waitFor()]).catch(() => {});
+  await number.or(radio).first().waitFor({ timeout: 60000 }); // Stripe's form can be slow to appear
   if (!(await number.isVisible())) await radio.click({ force: true });
   await number.fill(card); await page.fill("#cardExpiry", "12 / 34"); await page.fill("#cardCvc", "123"); await page.fill("#billingName", "Test Buyer");
   const zip = page.locator("#billingPostalCode"); if (await zip.isVisible()) await zip.fill("10001");
-  const save = page.locator("#enableStripePass"); if (await save.isVisible() && await save.isChecked()) await save.uncheck({ force: true });
+  const save = page.locator("#enableStripePass"); if (await save.count() && await save.isChecked()) await save.uncheck({ force: true });
   await page.locator('[data-testid="hosted-payment-submit-button"]').click();
 }
 const order = async (page) => { const id = new URL(page.url()).searchParams.get("order"); await page.goto(`${SITE}/admin/orders/${id}`); return { id, text: await page.locator("main").innerText() }; };

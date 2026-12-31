@@ -26,6 +26,8 @@ Press import. **Everything arrives as a draft.** Nothing goes public.
 
 If the connection drops, press the button again. It carries on where it stopped.
 
+No admin sign-in yet? `npm run import:etsy -- listings.csv` does the same from a computer that has the shop's code. It only shows what would happen until you add `--save`.
+
 ## 3. Pictures
 
 The import page then offers to copy the pictures from the links in your CSV. It's a separate button because it's a lot of downloading, and it only touches pictures from your own file.

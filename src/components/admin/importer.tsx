@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { importRows, noteImageResult, startImport, type ImportResult } from "@/app/admin-actions";
+import { importRows, noteImageResult, startImport } from "@/app/admin-actions";
+import type { ImportResult } from "@/server/admin/import";
 import { FIELDS, foreignCurrency, guessMapping, parseCsv, toRows, type ImportRow, type Known, type Mapping } from "@/lib/etsy-csv";
 import { uploadImage } from "@/lib/image-resize";
 import { isCode } from "@/lib/currencies";

@@ -20,11 +20,11 @@ function Headline({ text, underline }: { text: string; underline?: string }) {
   return <>{text.slice(0, at)}<span className="relative isolate inline-block whitespace-nowrap">{word}<svg aria-hidden="true" viewBox="0 0 300 20" preserveAspectRatio="none" className="draw-line absolute -bottom-[.1em] -z-10 left-[-1%] h-[.2em] w-[102%] overflow-visible text-cream" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round"><path pathLength={1} d="M4 13C52 5 118 4 172 8c44 3 84 4 124-2" vectorEffect="non-scaling-stroke" /></svg></span>{text.slice(at + word.length)}</>;
 }
 const SPREAD = [
-  { box: "left-[2%] top-[13%] w-[37%] sm:left-[4%] lg:top-[9%] lg:w-[36%]", tilt: -8, z: 1 }, { box: "left-[31%] top-[5%] w-[39%] lg:left-[32%] lg:top-[-3%] lg:w-[38%]", tilt: 3, z: 3 }, { box: "left-[62%] top-[15%] w-[36%] lg:left-[65%] lg:top-[12%] lg:w-[35%]", tilt: 10, z: 2 },
+  { box: "left-[2%] top-[13%] w-[37%] sm:left-[4%] lg:top-[9%] lg:w-[36%]", tilt: -8, z: 1 }, { box: "left-[31%] top-[5%] w-[39%] lg:left-[32%] lg:top-[3%] lg:w-[38%]", tilt: 3, z: 3 }, { box: "left-[62%] top-[15%] w-[36%] lg:left-[65%] lg:top-[12%] lg:w-[35%]", tilt: 10, z: 2 },
 ];
 export function Hero({ c, sheets }: { c: C; sheets: { p: CardDTO; image: number }[] }) {
   return (
-    <section className="grid-paper wave-b relative overflow-hidden">
+    <section className="under-nav grid-paper wave-b relative overflow-hidden">
       <div className="wrap grid items-center lg:min-h-[28rem] xl:max-h-[31rem] lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]">
         <div className="relative z-10 pb-2 pt-9 sm:pt-12 lg:pb-14 lg:pt-10">
           <h1 className="t-hero max-w-[11.5em]"><Headline text={c.headline} underline={c.underline} /></h1>

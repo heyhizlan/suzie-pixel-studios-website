@@ -64,3 +64,7 @@ Things move when you touch them, briefly. Visitors who ask for less motion get n
 ## Words
 
 Short. Say what the button does. No hype, no countdowns, no "only 3 left" for a PDF.
+
+## Floating nav
+
+The header is a cream pill with an ink outline that stays in view while scrolling. It floats over the page: `main` is padded by `--nav`, and a section that starts a page with colour takes `under-nav`, so its colour runs up behind the pill. The Shop all menu is a separate rounded panel just below it.

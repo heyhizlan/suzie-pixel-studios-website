@@ -55,7 +55,7 @@ export async function ProductView({ slug, kind, preview }: { slug: string; kind:
     <>
       <JsonLd data={jsonLd(p, reviews, store.name)} />
       <TrackEvent key={p.id} name="view_item" productId={p.id} params={{ currency: p.currency, value: p.price / 100, items: [{ item_id: p.id, item_name: p.name, price: p.price / 100, item_category: p.category }] }} />
-      <div className="wrap sm:pt-6 lg:pt-8">
+      <div className="wrap pt-6 lg:pt-8">
         <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[57fr_43fr] xl:gap-x-16">
           <div className="min-w-0"><Gallery images={p.images} name={p.name} fallback={p.background ?? "#F6EDDC"} /></div>
           <div className="min-w-0"><div className="lg:sticky lg:top-28">

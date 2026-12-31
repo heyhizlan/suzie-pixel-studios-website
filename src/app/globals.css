@@ -33,7 +33,7 @@
 
 @layer base {
   fieldset { min-width: 0; }
-  html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; font-synthesis: none; background: var(--color-cream); }
+  html { scroll-padding-top: 7rem; -webkit-text-size-adjust: 100%; font-synthesis: none; background: var(--color-cream); }
   body { @apply bg-cream font-sans text-text antialiased; font-size: 1.0313rem; line-height: 1.55; }
   h1, h2, h3, h4 { @apply font-display text-ink; font-weight: 800; letter-spacing: -.025em; line-height: 1.04; text-wrap: balance; }
   a, button, summary, label, input, select { -webkit-tap-highlight-color: transparent; }
@@ -108,6 +108,12 @@
   .wave-t::before, .wave-b::after { content: ""; position: absolute; inset-inline: 0; z-index: 5; height: 18px; background: var(--wave) center / 72px 18px repeat-x; pointer-events: none; }
   .wave-t::before { top: -1px; scale: 1 -1; }
   .wave-b::after { bottom: -1px; }
+  /* Floating nav. It takes no room of its own: main pads by --nav, and a coloured first section slides under it. */
+  :root { --nav-h: 4rem; --nav-gap: calc(.75rem + env(safe-area-inset-top)); --nav: calc(var(--nav-h) + var(--nav-gap)); }
+  @media (min-width: 64rem) { :root { --nav-h: 4.5rem; --nav-gap: calc(1rem + env(safe-area-inset-top)); } }
+  .nav-float { position: sticky; top: var(--nav-gap); z-index: 40; height: var(--nav-h); margin-top: var(--nav-gap); margin-bottom: calc(-1 * var(--nav)); pointer-events: none; }
+  .nav-pill { position: relative; height: var(--nav-h); border: var(--border-heavy); border-radius: 999px; background: var(--color-cream); box-shadow: var(--shadow-small); pointer-events: auto; }
+  .under-nav { margin-top: calc(-1 * var(--nav)); padding-top: var(--nav); }
   .panel { border: var(--border-heavy); border-radius: var(--radius-panel); }
   .thumb { border: var(--border); border-radius: var(--radius-card); transition: translate .24s var(--ease-spring), box-shadow .24s var(--ease-spring); }
   @media (hover: hover) { .group\/card:hover .thumb, .lift:hover { translate: -2px -3px; box-shadow: var(--shadow-medium); } }
@@ -178,4 +184,4 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, ::backdrop { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
-@media print { body, .receipt { background: #fff; } .receipt-cut { filter: none; } header, footer, nav, .no-print { display: none !important; } }
+@media print { body, .receipt { background: #fff; } .receipt-cut { filter: none; } header, footer, nav, .no-print { display: none !important; } :root { --nav: 0px; } }

@@ -39,17 +39,17 @@ export function Header({ groups, featured, currency }: { groups: NavGroup[]; cur
   const here = (h: string) => path === h && "here";
   const count = <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 rotate-6 place-items-center rounded-[5px] border-2 border-ink bg-tang px-0.5 text-xs font-extrabold leading-none text-ink"><span key={pulse} className={pulse ? "pop" : undefined}>{cart.count}</span></span>;
 
-  return (
-    <header ref={root} className="sticky top-0 z-40 border-b-[3px] border-ink bg-cream pt-[env(safe-area-inset-top)]">
-      <a href="#main" className="sr-only z-50 rounded-md bg-ink px-4 py-2 font-semibold text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-3">Skip to content</a>
-      <div className="wrap flex h-[4.25rem] items-center gap-2 lg:h-[4.875rem] lg:gap-6">
-        <button type="button" className="icon-btn -ml-2 lg:hidden" aria-label="Open menu" aria-haspopup="dialog" onClick={() => setMenu(true)}><Icon name="menu" size={25} /></button>
-        <Link href="/" className="shrink-0 rounded-md" aria-label="Suzie Pixel Studio, home"><Logo className="h-9 w-auto lg:h-[2.75rem]" /></Link>
+  return (<>
+    <header ref={root} className="nav-float">
+      <a href="#main" className="sr-only z-50 rounded-md bg-ink px-4 py-2 font-semibold text-white focus:not-sr-only focus:pointer-events-auto focus:absolute focus:left-6 focus:top-3">Skip to content</a>
+      <div className="wrap"><div className="nav-pill flex items-center gap-1 pl-2 pr-3 min-[22rem]:gap-2 min-[22rem]:pl-3 min-[22rem]:pr-4 lg:gap-6 lg:pl-7 lg:pr-5">
+        <button type="button" className="icon-btn lg:hidden" aria-label="Open menu" aria-haspopup="dialog" onClick={() => setMenu(true)}><Icon name="menu" size={25} /></button>
+        <Link href="/" className="shrink-0 rounded-md" aria-label="Suzie Pixel Studio, home"><Logo className="h-[1.875rem] w-auto min-[22rem]:h-9 lg:h-[2.75rem]" /></Link>
         <nav aria-label="Main" className="mx-auto hidden items-center gap-5 lg:flex xl:gap-8">
           <div onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
             <button ref={trigger} type="button" className={cx(nav, here("/shop"))} aria-expanded={mega} aria-controls="mega" onClick={() => { clearTimeout(t.current); setMega((m) => !m); }}><span className="scribble py-1">Shop all</span> <Icon name="chevron" size={17} weight={2.6} className={cx("transition-transform", mega && "rotate-180")} /></button>
-            <div id="mega" hidden={!mega} className="absolute inset-x-0 top-full border-y-[3px] border-ink bg-cream">
-              <div className="wrap grid grid-cols-[1fr_minmax(17rem,22rem)] gap-10 py-9 xl:gap-16">
+            <div id="mega" hidden={!mega} className="absolute -inset-x-[3px] top-full pt-3.5">
+              <div className="panel grid max-h-[calc(100dvh-7.5rem)] overflow-y-auto bg-cream px-8 shadow-medium grid-cols-[1fr_minmax(17rem,22rem)] gap-10 py-9 xl:gap-16">
                 <div className="grid grid-cols-3 gap-x-8 gap-y-7 xl:grid-cols-4">
                   {groups.map((g) => (
                     <div key={g.slug}>
@@ -77,9 +77,10 @@ export function Header({ groups, featured, currency }: { groups: NavGroup[]; cur
         <div className="ml-auto flex items-center gap-0.5 lg:ml-0 lg:gap-1">
           <button type="button" className="icon-btn" aria-label="Search" aria-haspopup="dialog" onClick={() => setSearch(true)}><Icon name="search" /></button>
           <Link href={user ? "/account" : "/login"} className="icon-btn hidden sm:inline-grid" aria-label={user ? "Your account" : "Sign in"}><Icon name="user" /></Link>
-          <button type="button" className="icon-btn relative -mr-2" aria-label={`Open bag, ${plural(cart.count, "item")}`} aria-haspopup="dialog" onClick={() => setBagOpen(true)}><Icon name="bag" />{ready && cart.count > 0 && count}</button>
+          <button type="button" className="icon-btn relative" aria-label={`Open bag, ${plural(cart.count, "item")}`} aria-haspopup="dialog" onClick={() => setBagOpen(true)}><Icon name="bag" />{ready && cart.count > 0 && count}</button>
         </div>
-      </div>
+      </div></div>
+    </header>
 
       <Dialog open={menu} onClose={() => setMenu(false)} kind="drawer left" className="sm:max-w-md" label="Menu">
         <div className="flex h-full flex-col pt-[env(safe-area-inset-top)]">
@@ -103,6 +104,5 @@ export function Header({ groups, featured, currency }: { groups: NavGroup[]; cur
       </Dialog>
       <SearchOverlay open={search} onClose={() => setSearch(false)} categories={groups.map((g) => ({ slug: g.slug, name: g.name, sticker: g.sticker }))} />
       <CartDrawer />
-    </header>
-  );
+  </>);
 }

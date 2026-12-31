@@ -21,7 +21,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: store.name, url: siteUrl(), logo: `${siteUrl()}/brand/logo.svg`, ...(same.length ? { sameAs: same } : {}) }} />
       {demo && process.env.HIDE_DEMO_BAR !== "true" && !path.startsWith("/checkout") && <p className="bg-ink px-4 py-1.5 text-center text-[.8125rem] text-white">Local demo with sample products. No real payments. <Link href="/dev/mailbox" className="font-semibold underline underline-offset-2">Demo mailbox</Link></p>}
       <Header groups={groups} currency={currency} featured={pick ? { name: pick.name, slug: pick.slug, items } : null} />
-      <main id="main" tabIndex={-1} className="min-h-[60vh] outline-none">{children}</main>
+      <main id="main" tabIndex={-1} className="min-h-[60vh] pt-(--nav) outline-none">{children}</main>
       <Footer groups={groups} currency={currency} store={store} turnstileKey={env.turnstile()?.siteKey ?? null} />
       <Analytics gaId={runtimeEnv("NEXT_PUBLIC_GA_ID") ?? null} />
     </ShopProvider>

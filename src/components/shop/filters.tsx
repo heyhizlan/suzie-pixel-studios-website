@@ -34,7 +34,7 @@ function Groups({ groups, idp }: { groups: FilterGroup[]; idp: string }) {
     );
   });
 }
-export function Sidebar({ groups }: { groups: FilterGroup[] }) { return <aside aria-label="Filters" className="hidden lg:block"><div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pb-6 pr-3"><h2 className="sr-only">Filters</h2><Groups groups={groups} idp="s" /></div></aside>; }
+export function Sidebar({ groups }: { groups: FilterGroup[] }) { return <aside aria-label="Filters" className="hidden lg:block"><div className="sticky top-28 max-h-[calc(100dvh-8rem)] overflow-y-auto pb-6 pr-3"><h2 className="sr-only">Filters</h2><Groups groups={groups} idp="s" /></div></aside>; }
 export function Toolbar({ groups, total, sorts, sort }: { groups: FilterGroup[]; total: number; sorts: [string, string][]; sort: string }) {
   const { params, push } = useContext(C), [open, setOpen] = useState(false), path = usePathname();
   const chips = groups.flatMap((g) => (params[g.key] ?? []).flatMap((v) => { const o = g.options.find((x) => x.value === v); return o ? [{ g, v, label: o.label }] : []; }));

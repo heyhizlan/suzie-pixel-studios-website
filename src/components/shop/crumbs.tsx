@@ -11,5 +11,5 @@ export function Crumbs({ trail, className }: { trail: [string, string][]; classN
   );
 }
 export function PageHead({ title, text, sticker, tint, children }: { title: string; text?: string; sticker?: React.ReactNode; tint?: string; children?: React.ReactNode }) {
-  return <div className={tint ? "wave-b overflow-hidden" : "grid-paper wave-b overflow-hidden"} style={{ backgroundColor: tint }}><div className="wrap flex items-center justify-between gap-8 pb-12 pt-8 lg:pb-16 lg:pt-11"><div className="min-w-0">{children}<h1 className="t-h1 mt-3">{title}</h1>{text && <p className="mt-3 max-w-xl text-[1.0625rem] text-ink">{text}</p>}</div>{sticker && <div className="hidden shrink-0 pr-[4%] sm:block">{sticker}</div>}</div></div>;
+  return <div className={tint ? "under-nav wave-b overflow-hidden" : "under-nav grid-paper wave-b overflow-hidden"} style={{ backgroundColor: tint }}><div className="wrap flex items-center justify-between gap-8 pb-12 pt-8 lg:pb-16 lg:pt-11"><div className="min-w-0">{children}<h1 className="t-h1 mt-3">{title}</h1>{text && <p className="mt-3 max-w-xl text-[1.0625rem] text-ink">{text}</p>}</div>{sticker && <div className="hidden shrink-0 pr-[4%] sm:block">{sticker}</div>}</div></div>;
 }

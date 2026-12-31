@@ -42,6 +42,8 @@ Product pictures sit in a 5:4 frame and are always shown whole. Never stretched,
 
 ## Stickers
 
+A white vinyl edge, no black outline, and a soft blurred shadow (`.sticker` in `globals.css`). Solid ink shadows are for buttons, cards and panels only.
+
 Twenty, drawn for this shop, in `public/stickers`. The new one is **Pip**, a walking pixel with a cursor, who lives in the footer. Edit the shapes in `scripts/build-stickers.mjs`, then `npm run art:stickers`. The starburst and the ticket are in `src/components/ui/doodles.tsx`. One or two per screen. More than that is a sticker sheet.
 
 ## Swapping the logo

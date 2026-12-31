@@ -105,9 +105,14 @@
   .grid-paper { --cell: clamp(4.5rem, 9vw, 8rem); background-color: var(--color-orange); background-image: linear-gradient(var(--color-orange-line) 3px, transparent 3px), linear-gradient(90deg, var(--color-orange-line) 3px, transparent 3px); background-size: var(--cell) var(--cell); background-position: center -1.5rem; }
   /* Wavy paper edges. The color is the page itself, so a section looks torn off rather than boxed in. */
   .wave-t, .wave-b { position: relative; }
-  .wave-t::before, .wave-b::after { content: ""; position: absolute; inset-inline: 0; z-index: 5; height: 18px; background: var(--wave) center / 72px 18px repeat-x; pointer-events: none; }
+  .wave-t::before, .wave-b::after { content: ""; position: absolute; inset-inline: 0; z-index: 5; height: 18px; background: var(--wave-color, var(--color-cream)); mask: var(--wave) center / 72px 18px repeat-x; pointer-events: none; }
   .wave-t::before { top: -1px; scale: 1 -1; }
   .wave-b::after { bottom: -1px; }
+  /* When a coloured section ends the page it runs straight into the footer: one wave in its colour, no cream strip. */
+  main > .bg-mint:last-of-type::after, main > .bg-butter:last-of-type::after { display: none; }
+  main:has(> .bg-mint:last-of-type) + footer, main:has(> .bg-butter:last-of-type) + footer { margin-top: 0 !important; }
+  main:has(> .bg-mint:last-of-type) + footer > .wave-t::before { --wave-color: var(--color-mint); }
+  main:has(> .bg-butter:last-of-type) + footer > .wave-t::before { --wave-color: var(--color-butter); }
   /* Floating nav. It takes no room of its own: main pads by --nav, and a coloured first section slides under it. */
   :root { --nav-h: 4rem; --nav-gap: calc(.75rem + env(safe-area-inset-top)); --nav: calc(var(--nav-h) + var(--nav-gap)); }
   @media (min-width: 64rem) { :root { --nav-h: 4.5rem; --nav-gap: calc(1rem + env(safe-area-inset-top)); } }
@@ -118,6 +123,8 @@
   .thumb { border: var(--border); border-radius: var(--radius-card); transition: translate .24s var(--ease-spring), box-shadow .24s var(--ease-spring); }
   @media (hover: hover) { .group\/card:hover .thumb, .lift:hover { translate: 0 -3px; box-shadow: var(--shadow-medium); } }
   .sheet { border: 2px solid var(--color-ink); border-radius: 6px; background: #fff; overflow: hidden; }
+  /* Stickers: white vinyl edge, no outline, and a soft blurred shadow. The one place shadows are not solid ink. */
+  .sticker, .badge > svg { overflow: visible; filter: drop-shadow(0 1px 1px rgb(33 29 22 / .1)) drop-shadow(0 4px 5px rgb(33 29 22 / .16)); }
   .sticker-link .sticker { transition: translate .28s var(--ease-spring), rotate .28s var(--ease-spring); }
   .sticker-link:hover .sticker, .sticker-link:focus-visible .sticker { translate: 0 -7px; rotate: 6deg !important; }
   .badge { transition: rotate .3s var(--ease-spring); }

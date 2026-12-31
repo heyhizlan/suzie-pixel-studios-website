@@ -2,8 +2,8 @@
  * Suzie Pixel Studio — die-cut sticker family.
  *
  * Every sticker is drawn on a 200×200 artboard from three parts:
- *   cut  – silhouette paths. Repeated behind the art three times: a thick ink line around the drawing,
- *          the white vinyl border, and an ink edge where the sticker was cut.
+ *   cut  – silhouette paths. Drawn once behind the art as the white vinyl border. No outlines: the soft
+ *          shadow that lifts it off the page is CSS (.sticker), and is baked into the email PNGs.
  *   art  – flat colour artwork.
  *   face – shared eyes / cheeks / smile so the whole family has one expression.
  *
@@ -14,7 +14,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 export const C = {
   cobalt: "#A9C2FF", ink: "#211D16", lav: "#E2D8FC", lavDeep: "#C6B5F5", butter: "#FFE494", butterDeep: "#FFCD6B",
   coral: "#FFAE8A", coralDeep: "#F98F66", pink: "#FFD6E0", pinkDeep: "#FFB3C6", mint: "#D2F0CB", mintDeep: "#9AD894",
-  peach: "#FFE6D6", wood: "#FFE2BF", paper: "#FFFFFF", line: "#E8DFCD", sky: "#C5D6FF", brown: "#E9B98F", brownDeep: "#CF9566",
+  peach: "#FFE6D6", wood: "#FFE2BF", page: "#F6EEDF", line: "#E8DFCD", sky: "#C5D6FF", brown: "#E9B98F", brownDeep: "#CF9566",
 };
 
 const face = (x, y, { s = 1, gap = 15, smile = "open", cheeks = true, look = 0 } = {}) => {
@@ -86,9 +86,9 @@ S.books = {
   title: "Colourful stack of school books",
   cut: ["M30 142h136a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H30z", "M42 100h122v42H42z", "M36 58h120v42H36z", "M84 58l6-30 34 6-4 24z"],
   art: `<g transform="rotate(8 104 44)">${rr(80, 26, 44, 34, 5, C.butter)}<path d="M92 26v34" stroke="${C.butterDeep}" stroke-width="5"/></g>
-  ${rr(26, 142, 146, 36, 9, C.cobalt)}<path d="M48 149h124v22H48a11 11 0 0 1 0-22z" fill="#fff"/><path d="M60 157h112M60 164h112" stroke="${C.line}" stroke-width="3"/>
+  ${rr(26, 142, 146, 36, 9, C.cobalt)}<path d="M48 149h124v22H48a11 11 0 0 1 0-22z" fill="${C.page}"/><path d="M60 157h112M60 164h112" stroke="${C.line}" stroke-width="3"/>
   ${rr(38, 100, 130, 42, 9, C.coral)}<path d="M38 128h130v5a9 9 0 0 1-9 9H47a9 9 0 0 1-9-9z" fill="${C.coralDeep}" opacity=".55"/>
-  ${rr(30, 58, 130, 42, 9, C.mint)}<path d="M52 66h108v26H52a13 13 0 0 1 0-26z" fill="#fff"/><path d="M66 75h94M66 83h94" stroke="${C.line}" stroke-width="3"/><path d="M116 60h16v32l-8-7-8 7z" fill="${C.pinkDeep}"/>
+  ${rr(30, 58, 130, 42, 9, C.mint)}<path d="M52 66h108v26H52a13 13 0 0 1 0-26z" fill="${C.page}"/><path d="M66 75h94M66 83h94" stroke="${C.line}" stroke-width="3"/><path d="M116 60h16v32l-8-7-8 7z" fill="${C.pinkDeep}"/>
   ${gloss("M50 108h20", 5, 0.5)}${face(104, 116, { s: 0.98, gap: 16 })}`,
 };
 
@@ -106,7 +106,7 @@ S.worksheet = {
   title: "Friendly worksheet with writing lines",
   rot: 5,
   cut: ["M50 28h74l30 30v102a10 10 0 0 1-10 10H50a10 10 0 0 1-10-10V38a10 10 0 0 1 10-10z"],
-  art: `<path d="M50 28h74l30 30v104a10 10 0 0 1-10 10H50a10 10 0 0 1-10-10V38a10 10 0 0 1 10-10z" fill="#FFFBF3"/><path d="M124 28l30 30h-22a8 8 0 0 1-8-8z" fill="${C.sky}"/>
+  art: `<path d="M50 28h74l30 30v104a10 10 0 0 1-10 10H50a10 10 0 0 1-10-10V38a10 10 0 0 1 10-10z" fill="${C.page}"/><path d="M124 28l30 30h-22a8 8 0 0 1-8-8z" fill="${C.sky}"/>
   <path d="M56 46h46" stroke="${C.cobalt}" stroke-width="9" stroke-linecap="round"/><path d="M56 122h82M56 138h82M56 154h52" stroke="${C.sky}" stroke-width="5" stroke-linecap="round"/>
   <path d="M56 122h30" stroke="${C.coral}" stroke-width="5" stroke-linecap="round"/><path d="M118 151l7 7 13-14" fill="none" stroke="${C.mintDeep}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>${face(97, 80, { s: 1.12 })}`,
 };
@@ -148,7 +148,7 @@ S.calendar = {
   title: "Colourful calendar page",
   rot: 4,
   cut: ["M44 44h112a12 12 0 0 1 12 12v104a12 12 0 0 1-12 12H44a12 12 0 0 1-12-12V56a12 12 0 0 1 12-12z", "M66 32v24M134 32v24"],
-  art: `${rr(32, 42, 136, 130, 14, "#fff")}<path d="M32 158h136v0a14 14 0 0 1-14 14H46a14 14 0 0 1-14-14z" fill="${C.line}"/><path d="M32 78V56a14 14 0 0 1 14-14h108a14 14 0 0 1 14 14v22z" fill="${C.coral}"/>
+  art: `${rr(32, 42, 136, 130, 14, C.page)}<path d="M32 158h136v0a14 14 0 0 1-14 14H46a14 14 0 0 1-14-14z" fill="${C.line}"/><path d="M32 78V56a14 14 0 0 1 14-14h108a14 14 0 0 1 14 14v22z" fill="${C.coral}"/>
   <path d="M66 32v24M134 32v24" stroke="${C.ink}" stroke-width="10" stroke-linecap="round"/><path d="M88 62h24" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
   ${[[46, C.butter], [68, C.mint], [118, C.lav], [140, C.sky]].map(([x, c]) => rr(x, 132, 15, 15, 4, c)).join("")}${rr(93, 132, 15, 15, 4, C.pinkDeep)}${face(100, 100, { s: 1.05 })}`,
 };
@@ -179,9 +179,9 @@ S.download = {
 S.printer = {
   title: "Smiling printer with a fresh page",
   cut: ["M58 26h84v50H58z", "M40 70h120a14 14 0 0 1 14 14v52a12 12 0 0 1-12 12H38a12 12 0 0 1-12-12V84a14 14 0 0 1 14-14z", "M56 140h88v36H56z"],
-  art: `${rr(58, 24, 84, 60, 6, "#fff")}<path d="M58 30a6 6 0 0 1 6-6h72a6 6 0 0 1 6 6v8H58z" fill="${C.pink}"/><path d="M72 50h56M72 61h36" stroke="${C.line}" stroke-width="5" stroke-linecap="round"/>
+  art: `${rr(58, 24, 84, 60, 6, C.page)}<path d="M58 30a6 6 0 0 1 6-6h72a6 6 0 0 1 6 6v8H58z" fill="${C.pink}"/><path d="M72 50h56M72 61h36" stroke="${C.line}" stroke-width="5" stroke-linecap="round"/>
   ${rr(26, 70, 148, 80, 15, C.cobalt)}<path d="M26 126h148v9a15 15 0 0 1-15 15H41a15 15 0 0 1-15-15z" fill="${C.ink}" opacity=".12"/><rect x="146" y="82" width="11" height="11" rx="2.500" fill="${C.butter}"/><rect x="128" y="82" width="11" height="11" rx="2.500" fill="${C.coral}"/>
-  <rect x="46" y="128" width="108" height="12" rx="6" fill="${C.ink}"/><path d="M56 134h88v36a7 7 0 0 1-7 7H63a7 7 0 0 1-7-7z" fill="#fff"/><path d="M70 150h60" stroke="${C.coral}" stroke-width="6" stroke-linecap="round"/><path d="M70 163h38" stroke="${C.sky}" stroke-width="5" stroke-linecap="round"/>
+  <rect x="46" y="128" width="108" height="12" rx="6" fill="${C.ink}"/><path d="M56 134h88v36a7 7 0 0 1-7 7H63a7 7 0 0 1-7-7z" fill="${C.page}"/><path d="M70 150h60" stroke="${C.coral}" stroke-width="6" stroke-linecap="round"/><path d="M70 163h38" stroke="${C.sky}" stroke-width="5" stroke-linecap="round"/>
   ${gloss("M40 82h18", 6, 0.5)}<g><ellipse cx="68" cy="112" rx="7" ry="4.600" fill="${C.pinkDeep}" opacity=".85"/><ellipse cx="124" cy="112" rx="7" ry="4.600" fill="${C.pinkDeep}" opacity=".85"/><ellipse cx="82" cy="102" rx="4.800" ry="6.200" fill="${C.ink}"/><ellipse cx="110" cy="102" rx="4.800" ry="6.200" fill="${C.ink}"/><path d="M89 110q7 7 14 0" fill="none" stroke="${C.ink}" stroke-width="3.600" stroke-linecap="round"/></g>`,
 };
 
@@ -224,24 +224,25 @@ S.pixel = {
   title: "Pip, a walking pixel holding a cursor",
   cut: ["M62 40l78-8a10 10 0 0 1 11 9l8 74a10 10 0 0 1-9 11l-78 8a10 10 0 0 1-11-9l-8-74a10 10 0 0 1 9-11z", "M58 92C40 96 30 84 30 66M22 56a11 11 0 1 0 16 0z", "M156 88c14 2 20-4 22-14M168 28l2 44 10-9 14-1z", "M88 130l-8 34M66 166h22v12H60z", "M124 128l12 32M128 162h24v12h-26z"],
   art: `<path d="M88 126l-7 40M124 124l12 38" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/>
-  <path d="M85 160c5 2 7 8 6 16H56c-1-9 9-10 14-12 4-1 5-4 7-6z" fill="${C.sky}" stroke="${C.ink}" stroke-width="4.500" stroke-linejoin="round"/><path d="M56 176h35" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>
-  <path d="M130 157c-4 3-5 9-3 16h35c0-9-10-9-15-11-4-1-6-4-8-7z" fill="${C.sky}" stroke="${C.ink}" stroke-width="4.500" stroke-linejoin="round"/><path d="M127 173h35" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>
+  <path d="M85 160c5 2 7 8 6 16H56c-1-9 9-10 14-12 4-1 5-4 7-6z" fill="${C.cobalt}"/><path d="M56 176h35" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>
+  <path d="M130 157c-4 3-5 9-3 16h35c0-9-10-9-15-11-4-1-6-4-8-7z" fill="${C.cobalt}"/><path d="M127 173h35" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>
   <path d="M60 92C42 97 31 86 30 68" fill="none" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/>
-  <path d="M23 68c-6-5-5-13 0-16l-3-12q3-4 7 0l3 10 4-12q5-2 7 2l-3 14c4 5 2 13-3 16-4 2-9 1-12-2z" fill="#fff" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M62 40l78-8a10 10 0 0 1 11 9l8 74a10 10 0 0 1-9 11l-78 8a10 10 0 0 1-11-9l-8-74a10 10 0 0 1 9-11z" fill="${C.coral}" stroke="${C.ink}" stroke-width="5"/>
+  <path d="M23 68c-6-5-5-13 0-16l-3-12q3-4 7 0l3 10 4-12q5-2 7 2l-3 14c4 5 2 13-3 16-4 2-9 1-12-2z" fill="${C.brown}"/>
+  <path d="M62 40l78-8a10 10 0 0 1 11 9l8 74a10 10 0 0 1-9 11l-78 8a10 10 0 0 1-11-9l-8-74a10 10 0 0 1 9-11z" fill="${C.coral}"/>
   <path d="M63 112l93-10 1.500 13a8 8 0 0 1-7 9l-78 8a8 8 0 0 1-9-7z" fill="${C.coralDeep}" opacity=".6"/><path d="M66 52l22-2" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/>
   <path d="M155 90c14 2 20-5 23-16" fill="none" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/>
-  <path d="M164 22l4 48 11-10 5 11 8-4-5-11 14-2z" fill="${C.butter}" stroke="${C.ink}" stroke-width="4.500" stroke-linejoin="round"/>
-  <circle cx="177" cy="76" r="8.500" fill="#fff" stroke="${C.ink}" stroke-width="4"/><g transform="rotate(-6 106 80)">${face(106, 76, { s: 1.4, gap: 14 })}</g>`,
+  <path d="M164 22l4 48 11-10 5 11 8-4-5-11 14-2z" fill="${C.butterDeep}"/>
+  <circle cx="177" cy="76" r="9.500" fill="${C.brown}"/><g transform="rotate(-6 106 80)">${face(106, 76, { s: 1.4, gap: 14 })}</g>`,
 };
 
 const { default: sharp } = await import("sharp");
+const SHADOW = `<filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="${C.ink}" flood-opacity=".22"/></filter>`;
 mkdirSync("public/stickers/png", { recursive: true });
 for (const [name, s] of Object.entries(S)) {
   const cut = s.cut.map((d) => `<path d="${d}"/>`).join(""), ring = (c, w) => `<g fill="${c}" stroke="${c}" stroke-width="${w}">${cut}</g>`;
-  const body = `<g fill="none" stroke-linejoin="round" stroke-linecap="round">${ring(C.ink, 27)}${ring("#fff", 20)}<g stroke="${C.ink}" stroke-width="9">${cut}</g></g>${s.art}`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img"><title>${s.title}</title><g transform="translate(100 100) scale(.92)${s.rot ? ` rotate(${s.rot})` : ""} translate(-100 -100)">${body}</g></svg>`.replace(/\n\s*/g, "").replace(/(\.\d)00\b/g, "$1");
-  writeFileSync(`public/stickers/${name}.svg`, svg);
-  await sharp(Buffer.from(svg), { density: 144 }).resize(176, 176).png({ palette: true }).toFile(`public/stickers/png/${name}.png`);
+  const body = `<g fill="none" stroke-linejoin="round" stroke-linecap="round">${ring("#fff", 25)}</g>${s.art}`;
+  const draw = (scale, fx = "", on = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img"><title>${s.title}</title>${fx}<g${on} transform="translate(100 100) scale(${scale})${s.rot ? ` rotate(${s.rot})` : ""} translate(-100 -100)">${body}</g></svg>`.replace(/\n\s*/g, "").replace(/(\.\d)00\b/g, "$1");
+  writeFileSync(`public/stickers/${name}.svg`, draw(.92));
+  await sharp(Buffer.from(draw(.86, SHADOW, ' filter="url(#s)"')), { density: 144 }).resize(176, 176).png({ palette: true }).toFile(`public/stickers/png/${name}.png`);
 }
 console.log(`${Object.keys(S).length} stickers written`);

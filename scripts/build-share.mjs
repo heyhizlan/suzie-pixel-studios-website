@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import sharp from "sharp";
 const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? import.meta.url)("playwright");
 const uri = (f, t) => `data:${t};base64,${readFileSync(f).toString("base64")}`, svg = (f) => uri(`public/${f}.svg`, "image/svg+xml");
-const s = (n, css) => `<img src="${svg(`stickers/${n}`)}" style="position:absolute;${css}">`;
+const s = (n, css) => `<img src="${svg(`stickers/${n}`)}" style="position:absolute;filter:drop-shadow(0 2px 2px rgb(33 29 22/.1)) drop-shadow(0 7px 9px rgb(33 29 22/.18));${css}">`;
 const html = `<style>@font-face{font-family:D;src:url(${uri("public/fonts/paytone-one.woff2", "font/woff2")})}
 *{margin:0;box-sizing:border-box}body{width:1200px;height:630px;position:relative;overflow:hidden;background:linear-gradient(#fdba96 4px,transparent 4px) 0 -40px/150px 150px,linear-gradient(90deg,#fdba96 4px,transparent 4px) 0 0/150px 150px,#ffcfb1}
 main{position:absolute;inset:78px 90px;background:#fffbf3;border:6px solid #211d16;border-radius:56px;box-shadow:0 14px 0 #211d16;display:grid;place-content:center;justify-items:center;gap:36px}

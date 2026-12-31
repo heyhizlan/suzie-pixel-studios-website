@@ -39,7 +39,7 @@ Don't change `HASH_SALT` later.
 
 ## 3. Supabase (database and sign-in)
 
-**Where this stands (31 December 2026):** the project `suzie-pixel-studio` exists in US East, on the free plan. It had paused itself and was woken up. All four migration files are in and match this repository. Step 1 is done, and step 4 only needs repeating when a new migration file shows up. Still to do: the password in step 2, and steps 5 to 9.
+**Where this stands (31 December 2026):** the project `suzie-pixel-studio` exists in US East, on the free plan. It had paused itself and was woken up. All four migration files are in and match this repository, and the shop has run on it from a Mac. Steps 1 to 3 are done, and step 4 only needs repeating when a new migration file shows up. Still to do: steps 5 to 9.
 
 The free plan allows two running projects per person and has no automatic backups.
 

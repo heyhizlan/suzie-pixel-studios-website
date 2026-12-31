@@ -78,6 +78,18 @@ Checked again 31 December 2026, after the project had paused and was woken up:
 | A made-up order, using the shop's database steps by hand: bag, order, paid, download unlocked, refund, download closed. Undone afterwards | works |
 | That order: seen by its buyer, hidden from another customer, editing it | yes, yes, refused |
 
+Then the shop itself ran on the hosted database, in development mode on a Mac in Malaysia, through the transaction pooler. Two made-up customers and one product, all deleted afterwards. Row counts matched before and after.
+
+| Check | Result |
+| --- | --- |
+| Home, shop, category, product, search and "not found" pages | work |
+| Private pages while signed out | sent to the login page |
+| Customer session from the real Supabase sign-in, own account, sign-out | works. The one-time codes were placed in the database, not emailed |
+| Bag, checkout, paid order, file download | works, with the built-in demo payment and a sample PDF |
+| Another customer opens that order, receipt or file | refused |
+| Twelve requests at once | no database or pooler errors |
+| Speed | slow from there: bag about 3 s, confirming a payment about 8 s. Probably the distance to US East. Not confirmed, so **measure it again on the first deploy** |
+
 ## What has not been tested
 
 No credentials, so none of these has met the real thing:
@@ -85,7 +97,7 @@ No credentials, so none of these has met the real thing:
 | Service | What was done instead |
 | --- | --- |
 | Stripe | Every request checked against Stripe's published API description, offline, with fake keys. Real signature checks on made-up messages. No real checkout page, card or refund |
-| Supabase sign-in | The shop reaches the real sign-in service, see above. No real email, correct code or authenticator app yet, and the shop itself has not run on the hosted database: that needs the database password |
+| Supabase sign-in | Real sessions work, see above. Not run: the emailed code, the code form with a correct code, the welcome email, moving a visitor's bag into their account, and the authenticator app. They need the email sender |
 | Google Drive | A stand-in that checks the sign-in signature. No real folder or file |
 | R2 | Pictures saved to disk instead |
 | Resend | Emails written to a local mailbox |

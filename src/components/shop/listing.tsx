@@ -1,18 +1,22 @@
 import Link from "next/link";
 import { getCategories, getFacets, listProducts, SORTS, type ListInput, type Sort } from "@/server/catalog";
+import { visitorCurrency } from "@/server/currency";
+import { priceStep } from "@/lib/currencies";
+import { formatMoney } from "@/lib/money";
 import { Sticker } from "@/components/ui/sticker";
 import { TrackEvent } from "./consent";
 import { FilterProvider, Results, Sidebar, Toolbar, type FilterGroup, type Params } from "./filters";
 import { ProductGrid } from "./product-card";
 
 export type Search = Record<string, string | string[] | undefined>;
-const PRICES: Record<string, [string, number, number | undefined]> = { free: ["Free", 0, 0], "under-5": ["Under $5", 1, 499], "5-10": ["$5 to $10", 500, 1000], "over-10": ["Over $10", 1001, undefined] };
+/** The keys stay the same in every currency, so a filtered link still works after switching. */
+const prices = (cur: string): Record<string, [string, number, number | undefined]> => { const a = priceStep(cur), m = (n: number) => formatMoney(n, cur).replace(/\.00$/, ""); return { free: ["Free", 0, 0], "under-5": [`Under ${m(a)}`, 1, a - 1], "5-10": [`${m(a)} to ${m(2 * a)}`, a, 2 * a], "over-10": [`Over ${m(2 * a)}`, 2 * a + 1, undefined] }; };
 const KEYS = ["q", "category", "price", "age", "grade", "format", "occasion", "editable", "sort", "page"];
 export const parse = (s: Search): Params => Object.fromEntries(KEYS.map((k) => [k, ([] as string[]).concat(s[k] ?? []).filter(Boolean).map((v) => v.slice(0, 80)).slice(0, 20)]));
 export const isFiltered = (s: Search) => Object.entries(parse(s)).some(([k, v]) => k !== "page" && v.length > 0);
 
 export async function Listing({ search, base = {}, hide = [], cols = "lg:grid-cols-3 2xl:grid-cols-4", path, listName }: { search: Search; base?: ListInput; hide?: string[]; cols?: string; path: string; listName: string }) {
-  const p = parse(search), sort = (p.sort[0] in SORTS ? p.sort[0] : undefined) as Sort | undefined, price = PRICES[p.price[0]];
+  const PRICES = prices((await visitorCurrency()).current), p = parse(search), sort = (p.sort[0] in SORTS ? p.sort[0] : undefined) as Sort | undefined, price = PRICES[p.price[0]];
   const input: ListInput = {
     ...base, ...(p.q[0] ? { q: p.q[0] } : {}), ...(p.category[0] && !base.category ? { category: p.category[0] } : {}), ...(p.age.length ? { ages: p.age } : {}), ...(p.grade.length ? { grades: p.grade } : {}), ...(p.format.length ? { formats: p.format } : {}),
     ...(p.occasion.length ? { occasions: p.occasion } : {}), ...(["yes", "no"].includes(p.editable[0]) ? { editable: p.editable[0] as "yes" } : {}), ...(price ? { min: price[1], ...(price[2] != null ? { max: price[2] } : {}) } : {}), ...(sort ? { sort } : {}), page: Math.max(1, Math.floor(Number(p.page[0])) || 1),

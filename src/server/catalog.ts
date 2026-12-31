@@ -1,5 +1,7 @@
 import "server-only";
 import { revalidateTag, unstable_cache } from "next/cache";
+import type { Fx } from "@/lib/currencies";
+import { CURRENCY, getFx, LIST_PRICE, PRICE_NOW } from "./currency";
 import { query, one } from "./db";
 
 export interface ImageDTO { url: string; alt: string; width: number; height: number; variants: { w: number; fmt: string; url: string }[]; fit: string | null; focus: string | null; background: string | null }
@@ -18,11 +20,10 @@ export interface CategoryDTO { id: string; parentId: string | null; slug: string
 export interface CollectionDTO { id: string; slug: string; name: string; tagline: string; description: string; tint: string; seoTitle: string | null; seoDescription: string | null; count: number }
 
 export const LIVE = "(p.status = 'published' or (p.status = 'scheduled' and p.publish_at <= now()))";
-export const PRICE_NOW = (v = "v") => `(case when ${v}.sale_price_minor is not null and (${v}.sale_starts_at is null or ${v}.sale_starts_at <= now()) and (${v}.sale_ends_at is null or ${v}.sale_ends_at > now()) then ${v}.sale_price_minor else ${v}.price_minor end)`;
 const IMG = "jsonb_build_object('url', i.url, 'alt', i.alt, 'width', i.width, 'height', i.height, 'variants', i.variants, 'fit', i.fit, 'focus', i.focus, 'background', i.background)";
 
-const CARD_COLS = `p.id, p.slug, p.kind, p.name, p.format, p.is_editable, p.image_fit, p.image_focus, p.image_background, coalesce(p.published_at, p.publish_at) as published_at,
-  v.id as variant_id, v.price_minor, ${PRICE_NOW()} as price_now, v.currency, c.name as category_name,
+const CARD_COLS = (fx: Fx) => `p.id, p.slug, p.kind, p.name, p.format, p.is_editable, p.image_fit, p.image_focus, p.image_background, coalesce(p.published_at, p.publish_at) as published_at,
+  v.id as variant_id, ${LIST_PRICE("v", fx)} as price_minor, ${PRICE_NOW("v", fx)} as price_now, ${CURRENCY("v", fx)} as currency, c.name as category_name,
   (select count(*)::int from product_variants x where x.product_id = p.id and x.is_active) as variant_count,
   (select count(*)::int from bundle_items b where b.bundle_id = p.id) as item_count,
   coalesce((select jsonb_agg(${IMG} order by i.position) from (select * from product_images where product_id = p.id order by position limit 3) i), '[]') as images,
@@ -43,6 +44,11 @@ const card = (r: any): CardDTO => ({
 
 const TAG = "catalog";
 const cached = <A extends unknown[], T>(name: string, fn: (...a: A) => Promise<T>) => unstable_cache(fn, ["v1", name], { tags: [TAG], revalidate: 120 });
+/** Same, for anything with a price in it: kept apart per currency, in the currency of whoever is asking. */
+function priced<A extends unknown[], T>(name: string, fn: (fx: Fx, ...a: A) => Promise<T>) {
+  const c = cached(name, fn);
+  return async (...a: A) => c(await getFx(), ...a);
+}
 /** Call after any admin change that customers should see straight away. */
 export const refreshCatalog = () => revalidateTag(TAG, { expire: 0 });
 
@@ -67,7 +73,8 @@ export interface ListInput {
 }
 const like = (s: string) => `%${s.replace(/[\\%_]/g, "\\$&")}%`;
 
-function where(f: ListInput) {
+function where(f: ListInput, fx: Fx) {
+  const now = PRICE_NOW("v", fx);
   const w = [LIVE], p: unknown[] = [];
   const bind = (v: unknown) => `$${p.push(v)}`;
   const words = (f.q ?? "").toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6);
@@ -75,26 +82,26 @@ function where(f: ListInput) {
   if (f.category) w.push(`exists (select 1 from product_categories pc join categories k on k.id = pc.category_id left join categories kp on kp.id = k.parent_id where pc.product_id = p.id and (k.slug = ${bind(f.category)} or kp.slug = $${p.length}))`);
   if (f.collection) w.push(`exists (select 1 from collection_products cp join collections k on k.id = cp.collection_id where cp.product_id = p.id and k.is_published and k.slug = ${bind(f.collection)})`);
   if (f.kind) w.push(`p.kind = ${bind(f.kind)}`);
-  if (f.free) w.push(`${PRICE_NOW()} = 0`);
+  if (f.free) w.push(`${now} = 0`);
   for (const [col, v] of [["age_groups", f.ages], ["grade_levels", f.grades], ["occasions", f.occasions]] as const) if (v?.length) w.push(`p.${col} && ${bind(v)}::text[]`);
   if (f.formats?.length) w.push(`p.format = any(${bind(f.formats)}::text[])`);
   if (f.editable) w.push(`p.is_editable = ${bind(f.editable === "yes")}::boolean`);
-  if (f.min != null) w.push(`${PRICE_NOW()} >= ${bind(f.min)}::int`);
-  if (f.max != null) w.push(`${PRICE_NOW()} <= ${bind(f.max)}::int`);
+  if (f.min != null) w.push(`${now} >= ${bind(f.min)}::int`);
+  if (f.max != null) w.push(`${now} <= ${bind(f.max)}::int`);
   return { sql: w.join(" and "), params: p, bind };
 }
-const ORDER: Record<Sort, string> = {
+const ORDER = (fx: Fx): Record<Sort, string> => ({
   featured: "p.is_featured desc, p.featured_rank, coalesce(p.published_at, p.publish_at) desc", newest: "coalesce(p.published_at, p.publish_at) desc", name: "p.name",
-  "price-asc": `${PRICE_NOW()}, p.name`, "price-desc": `${PRICE_NOW()} desc, p.name`,
-};
-export const listProducts = cached("list", async (f: ListInput): Promise<{ items: CardDTO[]; total: number; page: number; pages: number }> => {
-  const perPage = f.perPage ?? 24, { sql, params, bind } = where(f);
+  "price-asc": `${PRICE_NOW("v", fx)}, p.name`, "price-desc": `${PRICE_NOW("v", fx)} desc, p.name`,
+});
+export const listProducts = priced("list", async (fx, f: ListInput): Promise<{ items: CardDTO[]; total: number; page: number; pages: number }> => {
+  const perPage = f.perPage ?? 24, { sql, params, bind } = where(f, fx);
   const total = (await one<{ n: number }>(`select count(*)::int as n ${CARD_FROM} where ${sql}`, params))!.n;
   const pages = Math.max(1, Math.ceil(total / perPage)), page = Math.min(Math.max(1, f.page ?? 1), pages);
-  let order = ORDER[f.sort ?? "featured"];
+  let order = ORDER(fx)[f.sort ?? "featured"];
   if (f.q && !f.sort) order = `(lower(p.name) like ${bind(like(f.q.toLowerCase().trim()))}) desc, extensions.similarity(lower(p.name), ${bind(f.q.toLowerCase())}) desc, ${order}`;
   if (f.collection && !f.sort) order = `(select cp.position from collection_products cp join collections k on k.id = cp.collection_id where cp.product_id = p.id and k.slug = ${bind(f.collection)})`;
-  const rows = await query(`select ${CARD_COLS} ${CARD_FROM} where ${sql} order by ${order}, p.id limit ${bind(perPage)}::int offset ${bind((page - 1) * perPage)}::int`, params);
+  const rows = await query(`select ${CARD_COLS(fx)} ${CARD_FROM} where ${sql} order by ${order}, p.id limit ${bind(perPage)}::int offset ${bind((page - 1) * perPage)}::int`, params);
   return { items: rows.map(card), total, page, pages };
 });
 
@@ -106,22 +113,22 @@ export const getFacets = cached("facets", async () => {
   return { ages: ages.sort((a, b) => num(a) - num(b)), grades: grades.sort((a, b) => num(a) - num(b)), occasions: occasions.sort(), formats: formats.sort() };
 });
 
-export const getCardsBySlug = cached("bySlug", async (slugs: string[]): Promise<CardDTO[]> => slugs.length
-  ? (await query(`select ${CARD_COLS} ${CARD_FROM} where ${LIVE} and p.slug = any($1::text[]) order by array_position($1::text[], p.slug)`, [slugs])).map(card) : []);
-export const getCardsById = cached("byId", async (ids: string[]): Promise<CardDTO[]> => ids.length
-  ? (await query(`select ${CARD_COLS} ${CARD_FROM} where ${LIVE} and p.id = any($1::uuid[]) order by array_position($1::uuid[], p.id)`, [ids])).map(card) : []);
+export const getCardsBySlug = priced("bySlug", async (fx, slugs: string[]): Promise<CardDTO[]> => slugs.length
+  ? (await query(`select ${CARD_COLS(fx)} ${CARD_FROM} where ${LIVE} and p.slug = any($1::text[]) order by array_position($1::text[], p.slug)`, [slugs])).map(card) : []);
+export const getCardsById = priced("byId", async (fx, ids: string[]): Promise<CardDTO[]> => ids.length
+  ? (await query(`select ${CARD_COLS(fx)} ${CARD_FROM} where ${LIVE} and p.id = any($1::uuid[]) order by array_position($1::uuid[], p.id)`, [ids])).map(card) : []);
 
 /** Bestsellers come from paid, non-test orders only. */
-export const getBestsellers = cached("best", async (limit: number, includeTest: boolean): Promise<CardDTO[]> =>
-  (await query(`select ${CARD_COLS} ${CARD_FROM} join (select oi.product_id, count(*) as sold from order_items oi join orders o on o.id = oi.order_id
+export const getBestsellers = priced("best", async (fx, limit: number, includeTest: boolean): Promise<CardDTO[]> =>
+  (await query(`select ${CARD_COLS(fx)} ${CARD_FROM} join (select oi.product_id, count(*) as sold from order_items oi join orders o on o.id = oi.order_id
      where o.status in ('paid', 'partially_refunded') and (o.is_test = false or $2::boolean) and oi.unit_price_minor > 0 group by 1) s on s.product_id = p.id where ${LIVE} order by s.sold desc, p.name limit $1::int`, [limit, includeTest])).map(card));
 
 // ── product page ────────────────────────────────────────────────────────────
-async function loadProduct(slug: string, preview = false): Promise<ProductDTO | null> {
-  const r = await one(`select ${CARD_COLS}, p.short_description, p.description, p.dimensions, p.page_count, p.software, p.whats_included, p.how_to_use, p.printing_instructions, p.license_note, p.faqs,
+async function loadProduct(fx: Fx, slug: string, preview = false): Promise<ProductDTO | null> {
+  const r = await one(`select ${CARD_COLS(fx)}, p.short_description, p.description, p.dimensions, p.page_count, p.software, p.whats_included, p.how_to_use, p.printing_instructions, p.license_note, p.faqs,
       p.age_groups, p.grade_levels, p.occasions, p.tags, p.seo_title, p.seo_description, p.updated_at, p.status, c.slug as category_slug, cp.slug as parent_slug, cp.name as parent_name,
       coalesce((select jsonb_agg(${IMG} order by i.position) from product_images i where i.product_id = p.id), '[]') as images,
-      coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'name', x.name, 'licenseType', x.license_type, 'price', ${PRICE_NOW("x")}, 'list', x.price_minor, 'currency', x.currency) order by x.position, x.price_minor) from product_variants x where x.product_id = p.id and x.is_active), '[]') as variants,
+      coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'name', x.name, 'licenseType', x.license_type, 'price', ${PRICE_NOW("x", fx)}, 'list', ${LIST_PRICE("x", fx)}, 'currency', ${CURRENCY("x", fx)}) order by x.position, x.price_minor) from product_variants x where x.product_id = p.id and x.is_active), '[]') as variants,
       coalesce((select jsonb_agg(jsonb_build_object('label', f.label, 'kind', f.kind) order by f.position) from product_files f where f.product_id = p.id), '[]') as files
     ${CARD_FROM} left join categories cp on cp.id = c.parent_id where p.slug = $1 ${preview ? "" : `and ${LIVE}`}`, [slug]);
   if (!r) return null;
@@ -133,23 +140,23 @@ async function loadProduct(slug: string, preview = false): Promise<ProductDTO | 
     categorySlug: r.category_slug, parentSlug: r.parent_slug, parentName: r.parent_name, seoTitle: r.seo_title, seoDescription: r.seo_description, files: r.files, updatedAt: iso(r.updated_at)!, status: r.status,
   };
 }
-export const getProduct = cached("product", (slug: string) => loadProduct(slug));
-export const previewProduct = (slug: string) => loadProduct(slug, true);
+export const getProduct = priced("product", (fx, slug: string) => loadProduct(fx, slug));
+export const previewProduct = async (slug: string) => loadProduct(await getFx(), slug, true);
 
-export const getBundleItems = cached("bundleItems", async (bundleId: string): Promise<CardDTO[]> =>
-  (await query(`select ${CARD_COLS} ${CARD_FROM} join bundle_items bi on bi.product_id = p.id where bi.bundle_id = $1 order by bi.position`, [bundleId])).map(card));
-export const getBundlesContaining = cached("bundlesWith", async (productId: string): Promise<CardDTO[]> =>
-  (await query(`select ${CARD_COLS} ${CARD_FROM} join bundle_items bi on bi.bundle_id = p.id where bi.product_id = $1 and ${LIVE} order by p.name`, [productId])).map(card));
+export const getBundleItems = priced("bundleItems", async (fx, bundleId: string): Promise<CardDTO[]> =>
+  (await query(`select ${CARD_COLS(fx)} ${CARD_FROM} join bundle_items bi on bi.product_id = p.id where bi.bundle_id = $1 order by bi.position`, [bundleId])).map(card));
+export const getBundlesContaining = priced("bundlesWith", async (fx, productId: string): Promise<CardDTO[]> =>
+  (await query(`select ${CARD_COLS(fx)} ${CARD_FROM} join bundle_items bi on bi.bundle_id = p.id where bi.product_id = $1 and ${LIVE} order by p.name`, [productId])).map(card));
 
 /** Same category first, then shared tags and occasions. */
-export const getRelated = cached("related", async (productId: string, limit: number): Promise<CardDTO[]> =>
-  (await query(`select ${CARD_COLS} ${CARD_FROM}, products me where me.id = $1 and p.id <> me.id and p.kind = 'single' and ${LIVE}
+export const getRelated = priced("related", async (fx, productId: string, limit: number): Promise<CardDTO[]> =>
+  (await query(`select ${CARD_COLS(fx)} ${CARD_FROM}, products me where me.id = $1 and p.id <> me.id and p.kind = 'single' and ${LIVE}
     order by (select count(*) from product_categories a join product_categories b using (category_id) where a.product_id = p.id and b.product_id = me.id) * 3
       + cardinality(array(select unnest(p.tags) intersect select unnest(me.tags))) * 2 + cardinality(array(select unnest(p.occasions) intersect select unnest(me.occasions))) desc,
       p.is_featured desc, p.published_at desc limit $2::int`, [productId, limit])).map(card));
 /** Only shown when real orders contain both products. */
-export const getBoughtTogether = cached("together", async (productId: string, limit: number): Promise<CardDTO[]> =>
-  (await query(`select ${CARD_COLS} ${CARD_FROM} join (select b.product_id, count(distinct a.order_id) as n from order_items a join order_items b on a.order_id = b.order_id and a.product_id <> b.product_id
+export const getBoughtTogether = priced("together", async (fx, productId: string, limit: number): Promise<CardDTO[]> =>
+  (await query(`select ${CARD_COLS(fx)} ${CARD_FROM} join (select b.product_id, count(distinct a.order_id) as n from order_items a join order_items b on a.order_id = b.order_id and a.product_id <> b.product_id
       join orders o on o.id = a.order_id and o.status = 'paid' and o.is_test = false where a.product_id = $1 group by 1 having count(distinct a.order_id) >= 2) s on s.product_id = p.id where ${LIVE} order by s.n desc limit $2::int`, [productId, limit])).map(card));
 
 export interface ReviewDTO { id: string; name: string; rating: number; body: string; date: string; productName: string; productSlug: string }
@@ -163,7 +170,8 @@ export async function suggest(q: string) {
   const s = q.toLowerCase();
   let items = res.items, total = res.total, corrected = false;
   if (!items.length && s.length > 2) {
-    const rows = await query(`select ${CARD_COLS} ${CARD_FROM} where ${LIVE} and extensions.word_similarity($1, p.search_text) > 0.34 order by extensions.word_similarity($1, p.search_text) desc limit 5`, [s]);
+    const fx = await getFx();
+    const rows = await query(`select ${CARD_COLS(fx)} ${CARD_FROM} where ${LIVE} and extensions.word_similarity($1, p.search_text) > 0.34 order by extensions.word_similarity($1, p.search_text) desc limit 5`, [s]);
     items = rows.map(card); total = items.length; corrected = items.length > 0;
   }
   return { items, total, corrected, categories: categories.filter((c) => c.count && c.name.toLowerCase().includes(s)).slice(0, 4).map((c) => ({ slug: c.slug, name: c.name })) };

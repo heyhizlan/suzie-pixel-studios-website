@@ -15,7 +15,10 @@ It doesn't include the files customers download, your reviews, or past orders. E
 **Admin, Import from Etsy.** Choose the file.
 
 - Columns are matched for you.
+- If the file is priced in another currency than the shop, check the exchange rate. Shoppers paying in the file's currency get exactly the Etsy price. The shop's own price is converted and rounded to the nearest half, and the other currencies follow from that.
 - Long Etsy titles get a shorter suggestion. Edit any of them right there. The original is kept.
+- Listings that share one title are told apart by their pictures, so every design comes in. The list marks the ones that end up with the same name.
+- Descriptions lose the Etsy links, the Etsy download steps, the rows of plus signs and the search words at the end. The original is kept with the import.
 - A category is guessed from the words. Check those.
 - Rows with a problem say what it is. Rows already in the shop are skipped, so running the same file twice is safe.
 
@@ -39,6 +42,6 @@ Products, filter by Draft, tick, publish. The list tells you if a file is missin
 
 ## Before you point people here
 
-- Check the price currency. Etsy may export in the shop's own currency.
-- Look for "Etsy" in descriptions ("find it in your Etsy purchases").
+- Check the converted prices. The file has your normal Etsy prices, not sale prices.
+- "Description still mentions Etsy" in the notes means the clean-up left something for you to reword.
 - Etsy has rules about sending its buyers elsewhere. Read them before you put this address in Etsy messages or files.

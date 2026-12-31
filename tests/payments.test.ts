@@ -67,6 +67,14 @@ describe("test and live payments", () => {
     expect((await hook("checkout.session.completed", paid(o), false, KEYS.STRIPE_WEBHOOK_SECRET)).status).toBe(200);
     expect((await latest(u.id)).status).toBe("paid");
   });
+  it("asks Stripe for the shopper's own currency and tells it not to convert again", async () => {
+    const u = await signIn("owner@example.com"); await bag("donut-staff-appreciation-sign"); jar.set("sps_currency", "MYR");
+    await startCheckout(u); const s = last("/v1/checkout/sessions").body, o = await latest(u.id); jar.delete("sps_currency");
+    expect([s.get("line_items[0][price_data][currency]"), s.get("adaptive_pricing[enabled]"), o.currency]).toEqual(["myr", "false", "MYR"]);
+    expect(Number(s.get("line_items[0][price_data][unit_amount]"))).toBe(o.subtotal_minor);
+    expect((await hook("checkout.session.completed", { ...paid(o), currency: "myr" }, false, KEYS.STRIPE_WEBHOOK_SECRET)).status).toBe(200);
+    expect((await latest(u.id)).status).toBe("paid");
+  });
   it("goes live only for an owner, with a tick and a working webhook", async () => {
     await query("insert into user_roles (user_id, role) select id, 'manager' from profiles where email = 'maya@example.com' on conflict do nothing");
     await signIn("maya@example.com"); await expect(setPayments(null, form({ mode: "live", sure: "on" }))).rejects.toThrow();

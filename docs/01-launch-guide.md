@@ -144,7 +144,9 @@ It builds, creates the cache storage, sets the values and starts the 15-minute c
 
 Changed a value in `.env.cloudflare`? Deploy again.
 
-**Optional settings** (Google Analytics, live payments, reply-to address and so on) need one extra move: take the `//` off their name in the `OPTIONAL` list in `cloudflare.config.ts`, then deploy.
+**Google Analytics:** put `NEXT_PUBLIC_GA_ID=G-MNQT141WR2` in `.env.cloudflare` before you deploy. The deploy stops without it. No Analytics wanted? Put `//` in front of its name in `cloudflare.config.ts`.
+
+**Optional settings** (live payments, reply-to address and so on) need one extra move: take the `//` off their name in the `OPTIONAL` list in `cloudflare.config.ts`, then deploy.
 
 **Undo a bad deploy:** Workers, suzie-pixel-studio, Deployments, pick the previous one, Rollback.
 
@@ -201,7 +203,12 @@ Want to pause sales? The same place has **Switch to test mode**. Customers then 
 ## After launch
 
 - **Google Search Console** and **Pinterest**: put the codes in `GOOGLE_SITE_VERIFICATION` and `PINTEREST_SITE_VERIFICATION`, deploy, verify, submit `https://your-shop.com/sitemap.xml`.
-- **Google Analytics**: set `NEXT_PUBLIC_GA_ID`. It loads only for visitors who accept. For refunds, add `GA_API_SECRET`. The Analytics page in admin works without any of this.
+- **Google Analytics**: the property is "Suzie Pixel Studio", in the HeyHizlan Designs account (Malaysia time, ringgit). Step 9 connects it.
+  - Once the domain works, change the stream's address: Admin, Data streams, Suzie Pixel shop, pencil.
+  - Leave **Page changes based on browser history events** off under Enhanced measurement. The shop reports page changes itself, so every visit would count twice.
+  - It loads only for visitors who press Allow. Test orders are never sent, and private codes are cut from page addresses.
+  - For refunds, make a secret under Measurement Protocol API secrets on the same screen and set it as `GA_API_SECRET`.
+  - The Analytics page in admin works without any of this.
 - **Backups**: see [How it works](05-how-it-works.md#backups).
 
 ## If Cloudflare gives you trouble

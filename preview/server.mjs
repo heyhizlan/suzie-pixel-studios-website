@@ -1,5 +1,8 @@
 /**
- * A password page in front of the sample shop, for showing it to people before launch.
+ * Shows the sample shop to anyone with the link before launch, and keeps it out of search engines.
+ *
+ * The sample admin and the demo mailbox stay behind a password: the mailbox shows every sign-in code, so with it
+ * open, any visitor could sign in as the owner.
  *
  * The shop itself refuses to run on sample data at a public address, and that lock is left alone: the shop only
  * listens inside this machine, and this file is the only way in. It never receives real keys (see `childEnv`).
@@ -33,10 +36,18 @@ function tooMany(req) {
 }
 const miss = (req) => { total++; misses.set(ipOf(req), (misses.get(ipOf(req)) ?? 0) + 1); };
 
+/** Private pages. Anything that cannot be read as one plain path counts as private too. */
+function isPrivate(url) {
+  let p = url.split(/[?#]/)[0];
+  try { for (let i = 0; i < 3; i++) p = decodeURIComponent(p); } catch { return true; }
+  if (!p.startsWith("/") || /\/\/|\\|%|\/\.{1,2}(\/|$)/.test(p)) return true;
+  return /^\/(admin|api\/admin|dev\/mailbox)/i.test(p);
+}
+
 const guard = { "x-robots-tag": "noindex, nofollow, noarchive", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "strict-transport-security": "max-age=31536000" };
 const page = (error = "") => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Suzie Pixel Studio preview</title>
 <style>*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:#e4e8ff;color:#141b4d;font:16px/1.5 system-ui,sans-serif}main{width:100%;max-width:400px}h1{font-size:34px;line-height:1.1;letter-spacing:-.03em;margin:0 0 8px}p{margin:0 0 24px}label{display:block;font-weight:600;margin-bottom:6px}input,button{width:100%;height:48px;border-radius:8px;font:inherit}input{border:2px solid #141b4d;padding:0 14px;background:#fff;color:inherit}button{margin-top:12px;border:0;background:#2347f5;color:#fff;font-weight:700;cursor:pointer}:focus-visible{outline:3px solid #ff5a43;outline-offset:2px}.e{margin:10px 0 0;color:#a81c0a;font-weight:600}</style>
-<main><h1>Not open yet.</h1><p>This is a private look at the shop, filled with sample products.</p><form method="post" action="/__preview"><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required autofocus${error ? ' aria-describedby="e" aria-invalid="true"' : ""}>${error ? `<p class="e" id="e" role="alert">${error}</p>` : ""}<button>Open the preview</button></form></main></html>`;
+<main><h1>This part is private.</h1><p>The admin and the demo mailbox need a password. <a href="/">The shop is open</a>.</p><form method="post" action="/__preview"><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required autofocus${error ? ' aria-describedby="e" aria-invalid="true"' : ""}>${error ? `<p class="e" id="e" role="alert">${error}</p>` : ""}<button>Open</button></form></main></html>`;
 const html = (res, status, body, extra = {}) => { res.writeHead(status, { ...guard, "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'", ...extra }); res.end(body); };
 
 async function login(req, res) {
@@ -44,7 +55,7 @@ async function login(req, res) {
   let body = "";
   for await (const chunk of req) { body += chunk; if (body.length > 2000) return html(res, 413, page("That is too long.")); }
   if (!same(new URLSearchParams(body).get("password")?.trim() ?? "", PASSWORD)) { miss(req); return html(res, 401, page("That is not the password.")); }
-  res.writeHead(303, { ...guard, location: "/", "cache-control": "no-store", "set-cookie": `${COOKIE}=${newPass()}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${DAYS * 86400}` });
+  res.writeHead(303, { ...guard, location: "/admin", "cache-control": "no-store", "set-cookie": `${COOKIE}=${newPass()}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${DAYS * 86400}` });
   res.end();
 }
 
@@ -70,9 +81,10 @@ function forward(req, res) {
 http.createServer((req, res) => {
   const path = (req.url ?? "/").split("?")[0];
   if (path === "/__preview/health") { const r = http.get({ host: "127.0.0.1", port: INNER, path: "/icon.svg" }, (x) => { x.resume(); res.writeHead(x.statusCode === 200 ? 200 : 503, guard).end(); }); return void r.on("error", () => res.writeHead(503, guard).end()); }
-  if (path === "/robots.txt") return void res.writeHead(200, { ...guard, "content-type": "text/plain" }).end("User-agent: *\nDisallow: /\n");
+  // Crawling is allowed on purpose: a blocked crawler never sees the noindex header and may list the bare address.
+  if (path === "/robots.txt") return void res.writeHead(200, { ...guard, "content-type": "text/plain" }).end("User-agent: *\nAllow: /\n");
   if (path === "/__preview" && req.method === "POST") return void login(req, res).catch(() => res.destroy());
-  if (!allowed(req)) { req.resume(); return html(res, 401, page()); }
+  if (isPrivate(req.url ?? "/") && !allowed(req)) { req.resume(); return html(res, 401, page()); }
   forward(req, res);
 }).listen(PORT, "0.0.0.0", () => console.log(`Preview gate on ${PORT}`));
 

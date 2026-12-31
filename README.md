@@ -30,11 +30,11 @@ The sample products, prices and pictures are made up for this build. They are no
 
 ## The online preview
 
-https://shop-production-4b03b0a0.up.railway.app shows the same sample shop, for you and whoever you give the password to. It runs on Railway's free credit.
+https://shop-production-4b03b0a0.up.railway.app shows the same sample shop, open to anyone with the link. It runs on Railway's free credit.
 
-- The password is the `PREVIEW_PASSWORD` variable of the `shop` service in Railway's `suzie-preview` project. Change it there and everyone needs the new one.
+- The admin and the demo mailbox still ask for a password, because the mailbox shows the sign-in codes. It is the `PREVIEW_PASSWORD` variable of the `shop` service in Railway's `suzie-preview` project. Change it there and the old one stops working.
 - It sleeps when nobody visits, so the first page can take a few seconds. Orders and edits vanish when it wakes up or updates. That's fine, it's all made up.
-- `preview/server.mjs` is the password page. It never passes real keys to the shop, search engines are told to stay out, and payment is pretend.
+- `preview/server.mjs` sits in front of the shop. It never passes real keys to it, every page tells search engines not to list it, and payment is pretend.
 - Every push to the branch it follows updates it.
 
 ## The guides

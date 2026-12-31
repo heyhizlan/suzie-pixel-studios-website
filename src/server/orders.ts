@@ -26,6 +26,11 @@ export async function createOrder(q: Sql, cartId: string, code: string | null, u
   if (!lines.length) throw new CheckoutError("Your bag is empty.");
   const cart = await summarise(q, cartId, user.id, code, fx);
   if (cart.notices.length) throw new CheckoutError(cart.notices[0]);
+  // Nobody pays for something that has nothing to download yet.
+  const [empty] = await q(`select p.name from products p where p.id = any($1::uuid[]) and exists (
+      select 1 from (select p.id where p.kind = 'single' union all select b.product_id from bundle_items b where b.bundle_id = p.id and p.kind = 'bundle') x(id)
+      where not exists (select 1 from product_files f join product_file_versions v on v.product_file_id = f.id and v.is_current where f.product_id = x.id)) limit 1`, [lines.map((l) => l.productId)]);
+  if (empty) throw new CheckoutError(`${empty.name} is not ready to download yet. Remove it to continue.`);
   if (new Set(lines.map((l) => l.currency)).size > 1) throw new CheckoutError("Your bag mixes currencies. Please check out one currency at a time.");
   const t = price(lines, await usableDiscounts(q, user.id, code, fx)), currency = lines[0].currency;
   if (t.total > 0 && t.total < minimum(currency)) throw new CheckoutError(`Card payments start at ${formatMoney(minimum(currency), currency)}. Add one more printable to continue.`);

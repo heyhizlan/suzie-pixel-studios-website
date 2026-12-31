@@ -67,6 +67,13 @@ describe("test and live payments", () => {
     expect((await hook("checkout.session.completed", paid(o), false, KEYS.STRIPE_WEBHOOK_SECRET)).status).toBe(200);
     expect((await latest(u.id)).status).toBe("paid");
   });
+  it("takes no money for something without a file", async () => {
+    const u = await signIn("owner@example.com"); await bag("donut-staff-appreciation-sign"); const before = calls.length;
+    const files = await query("select v.id from product_file_versions v join product_files f on f.id = v.product_file_id join products p on p.id = f.product_id where p.slug = 'donut-staff-appreciation-sign' and v.is_current");
+    await query("update product_file_versions set is_current = false where id = any($1::uuid[])", [files.map((f) => f.id)]);
+    await expect(startCheckout(u)).rejects.toThrow(/not ready to download/); expect(calls).toHaveLength(before);
+    await query("update product_file_versions set is_current = true where id = any($1::uuid[])", [files.map((f) => f.id)]);
+  });
   it("asks Stripe for the shopper's own currency and tells it not to convert again", async () => {
     const u = await signIn("owner@example.com"); await bag("donut-staff-appreciation-sign"); jar.set("sps_currency", "MYR");
     await startCheckout(u); const s = last("/v1/checkout/sessions").body, o = await latest(u.id); jar.delete("sps_currency");

@@ -2,7 +2,7 @@
 
 The shop. Printables for classrooms and celebrations, sold direct: storefront, customer library, admin, payments and private file delivery in one project.
 
-**Status:** built and tested on sample data. The sample shop is online behind a password ([about that](#the-online-preview)). The real shop is not: the Supabase database is set up, the other services are not connected yet. [What still needs you](docs/01-launch-guide.md#checklist).
+**Status:** built and tested. The real listings are online for a look, hidden from search engines and not selling yet ([about that](#the-online-preview)). [What still needs you](docs/01-launch-guide.md#checklist).
 
 ## Look at it now
 
@@ -30,11 +30,12 @@ The sample products, prices and pictures are made up for this build. They are no
 
 ## The online preview
 
-https://shop-production-4b03b0a0.up.railway.app shows the same sample shop, open to anyone with the link. It runs on Railway's free credit.
+https://shop-production-4b03b0a0.up.railway.app shows the real listings from the Supabase database, open to anyone with the link. It runs on Railway's free credit. There are no samples on it.
 
-- The admin and the demo mailbox still ask for a password, because the mailbox shows the sign-in codes. It is the `PREVIEW_PASSWORD` variable of the `shop` service in Railway's `suzie-preview` project. Change it there and the old one stops working.
-- It sleeps when nobody visits, so the first page can take a few seconds. Orders and edits vanish when it wakes up or updates. That's fine, it's all made up.
-- `preview/server.mjs` sits in front of the shop. It never passes real keys to it, every page tells search engines not to list it, and payment is pretend.
+- The admin asks for a password first, then for its own sign-in. The password is the `PREVIEW_PASSWORD` variable of the `shop` service in Railway's `suzie-preview` project. Change it there and the old one stops working.
+- It sleeps when nobody visits, so the first page can take a few seconds. Edits in the admin are real and stay.
+- `preview/server.mjs` sits in front of the shop. Every page tells search engines not to list it. It never passes Stripe keys on, so nobody can pay there.
+- It needs `DATABASE_URL`, `R2_MEDIA_PUBLIC_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` as Railway variables, with the same values as `.env.local`.
 - Every push to the branch it follows updates it.
 
 ## The guides

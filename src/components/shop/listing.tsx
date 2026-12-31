@@ -42,7 +42,7 @@ export async function Listing({ search, base = {}, hide = [], cols = "lg:grid-co
             {res.pages > 1 && (
               <nav aria-label="Pages" className="mt-14 flex items-center justify-center gap-1.5">
                 {res.page > 1 && <Link rel="prev" href={href(res.page - 1)} className="btn btn-outline btn-sm">Previous</Link>}
-                <ul className="flex gap-1">{nums.map((n, i) => <li key={n} className="flex items-center">{i > 0 && n - nums[i - 1] > 1 && <span className="px-1 text-muted">…</span>}<Link href={href(n)} aria-label={`Page ${n}`} aria-current={n === res.page ? "page" : undefined} className="grid h-11 min-w-11 place-items-center rounded-lg font-bold text-ink hover:bg-peri aria-[current]:bg-ink aria-[current]:text-white">{n}</Link></li>)}</ul>
+                <ul className="flex gap-1">{nums.map((n, i) => <li key={n} className="flex items-center">{i > 0 && n - nums[i - 1] > 1 && <span className="px-1 text-muted">…</span>}<Link href={href(n)} aria-label={`Page ${n}`} aria-current={n === res.page ? "page" : undefined} className="grid h-11 min-w-11 place-items-center rounded-full border-[2.5px] border-transparent font-bold text-ink hover:bg-peach aria-[current]:border-ink aria-[current]:bg-orange">{n}</Link></li>)}</ul>
                 {res.page < res.pages && <Link rel="next" href={href(res.page + 1)} className="btn btn-outline btn-sm">Next</Link>}
               </nav>
             )}
@@ -56,7 +56,7 @@ async function NothingFound({ q, clear }: { q?: string; clear: string }) {
   const [{ items }, cats] = await Promise.all([listProducts({ perPage: 4 }), getCategories()]);
   return (
     <div>
-      <div className="flex flex-col items-start gap-6 rounded-2xl bg-peri p-7 sm:flex-row sm:items-center sm:p-9"><Sticker name="magnifier" size={116} tilt={-8} eager /><div><h2 className="t-h3">{q ? <>Nothing for &ldquo;{q}&rdquo;</> : "Nothing matches all of those filters"}</h2><p className="mt-2 max-w-prose">{q ? "Try fewer words or a different spelling, or start from a category." : "Take one off and see what comes back."}</p><p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2"><Link href={clear} className="btn btn-primary btn-sm">Clear everything</Link>{cats.filter((c) => !c.parentId && c.count).slice(0, 4).map((c) => <Link key={c.id} href={`/categories/${c.slug}`} className="link inline-flex min-h-11 items-center">{c.name}</Link>)}</p></div></div>
+      <div className="flex flex-col items-start gap-6 panel bg-peach p-7 sm:flex-row sm:items-center sm:p-9"><Sticker name="magnifier" size={116} tilt={-8} eager /><div><h2 className="t-h3">{q ? <>Nothing for &ldquo;{q}&rdquo;</> : "Nothing matches all of those filters"}</h2><p className="mt-2 max-w-prose">{q ? "Try fewer words or a different spelling, or start from a category." : "Take one off and see what comes back."}</p><p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2"><Link href={clear} className="btn btn-primary btn-sm">Clear everything</Link>{cats.filter((c) => !c.parentId && c.count).slice(0, 4).map((c) => <Link key={c.id} href={`/categories/${c.slug}`} className="link inline-flex min-h-11 items-center">{c.name}</Link>)}</p></div></div>
       <h2 className="t-h3 mb-5 mt-12">Popular in the studio</h2><ProductGrid items={items} className="lg:grid-cols-4" />
     </div>
   );

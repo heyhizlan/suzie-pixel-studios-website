@@ -11,11 +11,11 @@ export function Line({ l, large }: { l: CartLine; large?: boolean }) {
   const { remove } = useShop(), info = { id: l.productId, name: l.name, price: l.unit };
   return (
     <li className="grid grid-cols-[6.5rem_1fr_auto] gap-x-4 py-4 sm:grid-cols-[7.5rem_1fr_auto]">
-      <Link href={productPath(l)} className="overflow-hidden rounded-lg" style={{ background: l.background ?? "var(--color-peri)" }} tabIndex={-1} aria-hidden="true">
+      <Link href={productPath(l)} className="self-start overflow-hidden rounded-xl border-2 border-ink" style={{ background: l.background ?? "var(--color-beige)" }} tabIndex={-1} aria-hidden="true">
         {l.image && <img src={l.image} alt="" width={150} height={120} className="aspect-[5/4] w-full object-contain" />}
       </Link>
       <div className="min-w-0">
-        <Link href={productPath(l)} className={`font-semibold leading-snug text-ink hover:text-cobalt ${large ? "sm:text-lg" : ""}`}>{l.name}</Link>
+        <Link href={productPath(l)} className={`font-semibold leading-snug text-ink hover:text-rust ${large ? "sm:text-lg" : ""}`}>{l.name}</Link>
         <p className="mt-0.5 text-sm text-muted">{l.variantName} license{l.kind === "bundle" ? ", bundle" : ""}</p>
         {l.owned && <p className="mt-1 text-sm font-semibold text-brick">You already own this. Remove it to continue.</p>}
         {l.coveredBy && <p className="mt-1 text-sm font-semibold text-brick">Already part of the {l.coveredBy}.</p>}
@@ -38,7 +38,7 @@ export function Totals({ cart }: { cart: CartDTO }) {
   const m = (n: number) => formatMoney(n, cart.currency), [desc, gap] = cart.hint?.split("|") ?? [];
   return (
     <div>
-      {desc && <p className="mb-3 rounded-lg bg-[#fff3c9] px-3.5 py-2.5 text-sm text-ink"><strong>{desc}.</strong> You are {m(Number(gap))} away.</p>}
+      {desc && <p className="mb-3 rounded-lg bg-butter-soft px-3.5 py-2.5 text-sm text-ink"><strong>{desc}.</strong> You are {m(Number(gap))} away.</p>}
       <dl className="grid grid-cols-[1fr_auto] gap-y-1.5">
         <dt className="text-muted">Subtotal</dt><dd className="text-right">{m(cart.subtotal)}</dd>
         {cart.discount > 0 && <><dt className="text-leaf">Discount ({cart.appliedLabel})</dt><dd className="text-right font-semibold text-leaf">&minus;{m(cart.discount)}</dd></>}

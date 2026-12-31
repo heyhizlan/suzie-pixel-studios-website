@@ -36,7 +36,7 @@ export function Analytics({ gaId }: { gaId: string | null }) {
   if (!ask || !gaId || path.startsWith("/checkout")) return null;
   const pick = (yes: boolean) => { localStorage.setItem(KEY, yes ? "yes" : "no"); setAsk(false); if (yes) load(gaId); };
   return (
-    <section aria-label="Analytics choice" className="fixed inset-x-3 bottom-3 z-40 max-w-md rounded-xl bg-white p-4 shadow-[0_8px_30px_rgb(16_25_75/.25)] sm:left-5 sm:right-auto">
+    <section aria-label="Analytics choice" className="fixed inset-x-3 bottom-3 z-40 max-w-md rounded-(--radius-card) border-[3px] border-ink bg-cream p-4 shadow-medium sm:left-5 sm:right-auto">
       <p className="text-[.9375rem]">May we use Google Analytics to see which pages help? The shop works the same either way.</p>
       <div className="mt-3 flex gap-2"><button type="button" className="btn btn-outline btn-sm" onClick={() => pick(true)}>Allow</button><button type="button" className="btn btn-outline btn-sm" onClick={() => pick(false)}>No thanks</button></div>
     </section>

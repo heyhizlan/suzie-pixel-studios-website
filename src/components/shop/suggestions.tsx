@@ -26,7 +26,7 @@ export function Suggestions({ grid }: { grid?: boolean }) {
   if (grid) return <section className="mt-16"><h2 className="t-h2">Goes well with your bag</h2><ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{cards.map((p) => <li key={p.id}><ProductCard p={p} /></li>)}</ul></section>;
   return (
     <section className="border-t border-line py-4"><h3 className="font-sans text-[.9375rem] font-bold tracking-normal [font-stretch:100%]">Goes well with this</h3>
-      <ul className="mt-2.5 grid gap-2.5">{cards.map((p) => <li key={p.id} className="flex items-center gap-3"><Link href={productPath(p)} className="group/card grid min-w-0 flex-1 grid-cols-[4.5rem_1fr] items-center gap-3"><ProductThumb images={p.images} fit={p.fit} focus={p.focus} background={p.background} name="" sizes="72px" hover={false} /><span className="min-w-0 text-[.9375rem]"><span className="line-clamp-1 font-semibold text-ink group-hover/card:text-cobalt">{p.name}</span><Price price={p.price} was={p.was} currency={p.currency} /></span></Link><QuickAdd variantId={p.variantId} info={p} href={productPath(p)} /></li>)}</ul>
+      <ul className="mt-2.5 grid gap-2.5">{cards.map((p) => <li key={p.id} className="flex items-center gap-3"><Link href={productPath(p)} className="group/card grid min-w-0 flex-1 grid-cols-[4.5rem_1fr] items-center gap-3"><ProductThumb images={p.images} fit={p.fit} focus={p.focus} background={p.background} name="" sizes="72px" hover={false} /><span className="min-w-0 text-[.9375rem]"><span className="line-clamp-1 font-semibold text-ink group-hover/card:text-rust">{p.name}</span><Price price={p.price} was={p.was} currency={p.currency} /></span></Link><QuickAdd variantId={p.variantId} info={p} href={productPath(p)} /></li>)}</ul>
     </section>
   );
 }
@@ -49,6 +49,6 @@ export function WishlistGrid() {
   const shown = cards.filter((c) => wishlist.includes(c.id));
   if (!ready || (wishlist.length > 0 && !cards.length)) return <div className="grid grid-cols-2 gap-5 lg:grid-cols-4" aria-hidden="true">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton aspect-[5/4]" />)}</div>;
   if (!shown.length) return null;
-  return <>{!user && <p className="mb-7 rounded-lg bg-peri px-4 py-3 text-ink"><Link href="/login?next=/wishlist" className="link">Sign in</Link> to keep this list on all your devices.</p>}<ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">{shown.map((p) => <li key={p.id}><ProductCard p={p} heading="h2" /></li>)}</ul></>;
+  return <>{!user && <p className="mb-7 rounded-lg bg-peach px-4 py-3 text-ink"><Link href="/login?next=/wishlist" className="link">Sign in</Link> to keep this list on all your devices.</p>}<ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">{shown.map((p) => <li key={p.id}><ProductCard p={p} heading="h2" /></li>)}</ul></>;
 }
 export function WishlistEmpty({ children }: { children: React.ReactNode }) { const { wishlist, ready } = useShop(); return ready && !wishlist.length ? children : null; }

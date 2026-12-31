@@ -78,7 +78,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     <C value={value}>
       {children}
       <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        {message && !bagOpen && <p className="settle rounded-lg bg-ink px-4 py-3 text-[.9375rem] font-semibold text-white shadow-lg">{message}</p>}
+        {message && !bagOpen && <p className="settle rounded-lg bg-ink px-4 py-3 text-[.9375rem] font-semibold text-cream">{message}</p>}
       </div>
     </C>
   );

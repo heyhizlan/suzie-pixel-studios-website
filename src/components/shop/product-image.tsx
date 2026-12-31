@@ -18,11 +18,11 @@ export function ProductThumb({ images, fit, focus, background, name, sizes, prio
   const [a, b] = images;
   const style = (im: ImageDTO) => ({ objectFit: (im.fit ?? fit) as "contain", objectPosition: im.focus ?? focus });
   return (
-    <span className="relative block overflow-hidden rounded-xl" style={{ aspectRatio: ratio, backgroundColor: a?.background ?? background ?? "var(--color-peri)" }}>
+    <span className="thumb relative block overflow-hidden" style={{ aspectRatio: ratio, backgroundColor: a?.background ?? background ?? "var(--color-beige)" }}>
       {a ? <Picture image={a} sizes={sizes} alt={a.alt || name} priority={priority} className="absolute inset-0 h-full w-full" style={style(a)} />
         : <span className="absolute inset-0 grid place-items-center px-4 text-center text-sm text-muted">Picture coming soon</span>}
       {hover && b && (
-        <span className={cx("absolute inset-0 hidden opacity-0 transition-opacity duration-200 [@media(hover:hover)]:block group-hover/card:opacity-100")} style={{ backgroundColor: b.background ?? background ?? "var(--color-peri)" }} aria-hidden="true">
+        <span className={cx("absolute inset-0 hidden opacity-0 transition-opacity duration-200 [@media(hover:hover)]:block group-hover/card:opacity-100")} style={{ backgroundColor: b.background ?? background ?? "var(--color-beige)" }} aria-hidden="true">
           <Picture image={b} sizes={sizes} alt="" className="absolute inset-0 h-full w-full p-[4%]" style={{ objectFit: "contain" }} />
         </span>
       )}

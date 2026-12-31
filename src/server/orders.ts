@@ -177,6 +177,8 @@ async function applyEvent(q: Sql, event: Stripe.Event): Promise<string | null> {
     case "charge.dispute.created":
     case "charge.dispute.closed": {
       const d = event.data.object, o = await orderFor(q, idOf(d.payment_intent), undefined);
+      // Stripe does not promise an order. A dispute can land before the payment it is about, so ask for it again later.
+      if (o ? !o.needs_review && ["pending", "processing", "failed", "cancelled"].includes(o.status) : await isOurs(d.payment_intent, event.livemode)) throw new Error("Dispute arrived before its payment");
       if (!o) return null;
       if (event.type === "charge.dispute.created") {
         await q("update orders set status = 'disputed', needs_review = true where id = $1", [o.id]);
@@ -197,6 +199,12 @@ async function applyEvent(q: Sql, event: Stripe.Event): Promise<string | null> {
     default:
       return null;
   }
+}
+
+/** The Stripe account may take payments for other things too. Ours carry an order id. */
+async function isOurs(intent: string | { id: string } | null, live: boolean) {
+  const id = idOf(intent), sc = id ? stripeClient(live ? "live" : "test") : null;
+  return sc && id ? Boolean((await sc.stripe.paymentIntents.retrieve(id)).metadata?.order_id) : false;
 }
 
 async function orderFor(q: Sql, intent: string | null, metaId: string | undefined) {

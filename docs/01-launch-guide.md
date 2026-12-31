@@ -168,7 +168,7 @@ In **Settings**: contact email (the contact form stays off until it's there), ti
 
 ## 12. Test with the real services
 
-These parts could only be tested with stand-ins so far. Go through all of it in Stripe test mode:
+These parts could only be tested with stand-ins so far. Go through all of it in Stripe test mode. Buying, declining and refunding already passed against Stripe from a local computer ([test report](06-test-report.md#on-the-real-stripe-in-test-mode)). Do them again here, because now Stripe has to reach your site by itself:
 
 - ☐ Sign in with an address that isn't yours. Code arrives, looks right, works
 - ☐ Buy with card `4242 4242 4242 4242`. Order shows as paid, email arrives, download opens

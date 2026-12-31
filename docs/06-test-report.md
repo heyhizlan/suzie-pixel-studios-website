@@ -1,6 +1,6 @@
 # Test report
 
-23 December 2026. Everything here ran on a production build with sample data, on one computer. Apart from the Supabase database, **no real service was connected**, so read the second half too.
+23 December 2026. Everything here ran on a production build with sample data, on one computer. Apart from the Supabase database, and Stripe's test mode since 31 December, **no real service was connected**, so read the second half too.
 
 ## What passed
 
@@ -90,13 +90,36 @@ Then the shop itself ran on the hosted database, in development mode on a Mac in
 | Twelve requests at once | no database or pooler errors |
 | Speed | slow from there: bag about 3 s, confirming a payment about 8 s. Probably the distance to US East. Not confirmed, so **measure it again on the first deploy** |
 
+### On the real Stripe, in test mode
+
+31 December 2026, with a sandbox key that Stripe itself confirmed is test mode. The shop ran locally with sample data and no money moved. `scripts/stripe-check.mjs` repeats all of it.
+
+| Check | Result |
+| --- | --- |
+| Buy from the shop: Stripe's page opens with the right total, order turns paid, download appears | works in USD, SGD, MYR and EUR |
+| Refund from admin, same four currencies | works, the download closes |
+| A declined card | nothing unlocks, the bag is kept |
+| Refund one printable out of two | only that download closes |
+| A dispute, then winning it | download pauses, then comes back |
+| A second checkout by the same person | the first one is closed at Stripe |
+| The same Stripe messages again | change nothing |
+
+**Found and fixed:** if a dispute message arrived before the "paid" message, the shop dropped it and the files stayed open. It now asks Stripe to send it again.
+
+Two shortcuts, so you know what this does not prove:
+
+- Stripe can't reach a shop on a local computer. The messages were real ones, fetched from Stripe, but handed over and signed by the script. **Stripe delivering them itself is still to be seen**, on the first deploy.
+- The payments used Stripe's named test cards. Nobody typed a card number on Stripe's page.
+
+Also not run: FPX and other slow payment methods (this sandbox only offers cards and Link), Stripe Tax, and discount codes at Stripe.
+
 ## What has not been tested
 
-No credentials, so none of these has met the real thing:
+These have not met the real thing, or only partly:
 
 | Service | What was done instead |
 | --- | --- |
-| Stripe | Every request checked against Stripe's published API description, offline, with fake keys. Real signature checks on made-up messages. No real checkout page, card or refund |
+| Stripe | Test mode works, see above. Not run: Stripe delivering its own messages, a typed card number, FPX, discount codes at Stripe, anything in live mode |
 | Supabase sign-in | Real sessions work, see above. Not run: the emailed code, the code form with a correct code, the welcome email, moving a visitor's bag into their account, and the authenticator app. They need the email sender |
 | Google Drive | A stand-in that checks the sign-in signature. No real folder or file |
 | R2 | Pictures saved to disk instead |

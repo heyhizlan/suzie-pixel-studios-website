@@ -15,7 +15,7 @@ export default async function Collection({ params, searchParams }: P) {
   const top = (await listProducts({ collection: slug, perPage: 2 })).items;
   return (
     <>
-      <PageHead title={c.name} text={c.description || c.tagline} tint={c.tint} sticker={<div aria-hidden="true" className="relative -my-16 h-72 w-80">{top.map((p, i) => { const im = p.images[1] ?? p.images[0]; return im && <span key={p.id} className="sheet absolute block w-44" style={{ rotate: `${i ? 7 : -7}deg`, left: i ? "44%" : 0, top: i ? 24 : 48 }}><Picture image={im} alt="" sizes="176px" priority className="h-auto w-full rounded-[3px]" /></span>; })}</div>}><Crumbs trail={[["Shop", "/shop"], [c.name, `/collections/${c.slug}`]]} /></PageHead>
+      <PageHead title={c.name} text={c.description || c.tagline} tint={c.tint} sticker={<div aria-hidden="true" className="relative -my-16 h-72 w-80">{top.map((p, i) => { const im = p.images[1] ?? p.images[0]; return im && <span key={p.id} className="sheet absolute block w-44" style={{ rotate: `${i ? 7 : -7}deg`, left: i ? "44%" : 0, top: i ? 24 : 48 }}><Picture image={im} alt="" sizes="176px" priority className="h-auto w-full" /></span>; })}</div>}><Crumbs trail={[["Shop", "/shop"], [c.name, `/collections/${c.slug}`]]} /></PageHead>
       <div className="wrap pt-7"><Listing search={await searchParams} base={{ collection: slug }} path={`/collections/${slug}`} listName={c.name} /></div>
     </>
   );

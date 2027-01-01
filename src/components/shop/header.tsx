@@ -35,36 +35,36 @@ export function Header({ groups, featured, currency }: { groups: NavGroup[]; cur
     return () => { removeEventListener("keydown", key); removeEventListener("pointerdown", out); };
   }, []);
   const hover = (open: boolean) => (e: React.PointerEvent) => { if (e.pointerType !== "mouse") return; clearTimeout(t.current); t.current = setTimeout(() => setMega(open), open ? 90 : 220); };
-  const nav = "relative inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-[.9688rem] font-semibold text-ink hover:text-cobalt";
-  const here = (h: string) => path === h && "text-cobalt! underline decoration-coral decoration-[3px] underline-offset-[7px]";
-  const count = <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 rotate-6 place-items-center rounded-[4px] bg-coral px-1 text-xs font-extrabold leading-none text-ink"><span key={pulse} className={pulse ? "pop" : undefined}>{cart.count}</span></span>;
+  const nav = "relative inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-[1.0313rem] font-bold text-ink";
+  const here = (h: string) => path === h && "here";
+  const count = <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 rotate-6 place-items-center rounded-[5px] border-2 border-ink bg-tang px-0.5 text-xs font-extrabold leading-none text-ink"><span key={pulse} className={pulse ? "pop" : undefined}>{cart.count}</span></span>;
 
-  return (
-    <header ref={root} className="sticky top-0 z-40 bg-white pt-[env(safe-area-inset-top)] shadow-[0_1px_0_var(--color-line)]">
-      <a href="#main" className="sr-only z-50 rounded-md bg-ink px-4 py-2 font-semibold text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-3">Skip to content</a>
-      <div className="wrap flex h-[4.25rem] items-center gap-2 lg:h-[4.875rem] lg:gap-6">
-        <button type="button" className="icon-btn -ml-2 lg:hidden" aria-label="Open menu" aria-haspopup="dialog" onClick={() => setMenu(true)}><Icon name="menu" size={25} /></button>
-        <Link href="/" className="shrink-0 rounded-md" aria-label="Suzie Pixel Studio, home"><Logo className="h-9 w-auto lg:h-[2.75rem]" /></Link>
+  return (<>
+    <header ref={root} className="nav-float">
+      <a href="#main" className="sr-only z-50 rounded-md bg-ink px-4 py-2 font-semibold text-white focus:not-sr-only focus:pointer-events-auto focus:absolute focus:left-6 focus:top-3">Skip to content</a>
+      <div className="wrap"><div className="nav-pill flex items-center gap-1 pl-2 pr-3 min-[22rem]:gap-2 min-[22rem]:pl-3 min-[22rem]:pr-4 lg:gap-6 lg:pl-7 lg:pr-5">
+        <button type="button" className="icon-btn lg:hidden" aria-label="Open menu" aria-haspopup="dialog" onClick={() => setMenu(true)}><Icon name="menu" size={25} /></button>
+        <Link href="/" className="shrink-0 rounded-md" aria-label="Suzie Pixel Studio, home"><Logo className="h-[1.875rem] w-auto min-[22rem]:h-9 lg:h-[2.75rem]" /></Link>
         <nav aria-label="Main" className="mx-auto hidden items-center gap-5 lg:flex xl:gap-8">
           <div onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
-            <button ref={trigger} type="button" className={cx(nav, here("/shop"))} aria-expanded={mega} aria-controls="mega" onClick={() => { clearTimeout(t.current); setMega((m) => !m); }}>Shop all <Icon name="chevron" size={17} className={cx("transition-transform", mega && "rotate-180")} /></button>
-            <div id="mega" hidden={!mega} className="absolute inset-x-0 top-full bg-white shadow-[0_1px_0_var(--color-line),0_24px_32px_-20px_rgb(16_25_75/.28)]">
-              <div className="wrap grid grid-cols-[1fr_minmax(17rem,22rem)] gap-10 py-9 xl:gap-16">
+            <button ref={trigger} type="button" className={cx(nav, here("/shop"))} aria-expanded={mega} aria-controls="mega" onClick={() => { clearTimeout(t.current); setMega((m) => !m); }}><span className="scribble py-1">Shop all</span> <Icon name="chevron" size={17} weight={2.6} className={cx("transition-transform", mega && "rotate-180")} /></button>
+            <div id="mega" hidden={!mega} className="absolute -inset-x-[3px] top-full pt-3.5">
+              <div className="panel grid max-h-[calc(100dvh-7.5rem)] overflow-y-auto bg-cream px-8 shadow-medium grid-cols-[1fr_minmax(17rem,22rem)] gap-10 py-9 xl:gap-16">
                 <div className="grid grid-cols-3 gap-x-8 gap-y-7 xl:grid-cols-4">
                   {groups.map((g) => (
                     <div key={g.slug}>
-                      <Link href={`/categories/${g.slug}`} className="font-display text-[1.1875rem] font-extrabold tracking-tight text-ink hover:text-cobalt">{g.name}</Link>
-                      <ul className="mt-1.5">{g.children.map((c) => <li key={c.slug}><Link href={`/categories/${c.slug}`} className="block py-1 text-[.9375rem] text-muted hover:text-cobalt">{c.name}</Link></li>)}</ul>
+                      <Link href={`/categories/${g.slug}`} className="font-display text-[1.1875rem] font-extrabold tracking-tight text-ink decoration-tang decoration-[3px] underline-offset-4 hover:underline">{g.name}</Link>
+                      <ul className="mt-1.5">{g.children.map((c) => <li key={c.slug}><Link href={`/categories/${c.slug}`} className="block py-1 text-[.9375rem] text-muted hover:text-rust">{c.name}</Link></li>)}</ul>
                     </div>
                   ))}
                   <Link href="/shop" className="view-all self-end">Browse everything <Icon name="arrow" size={18} /></Link>
                 </div>
                 {featured && (
                   <div>
-                    <Link href={`/collections/${featured.slug}`} className="font-display text-[1.1875rem] font-extrabold tracking-tight text-ink hover:text-cobalt">{featured.name}</Link>
+                    <Link href={`/collections/${featured.slug}`} className="font-display text-[1.1875rem] font-extrabold tracking-tight text-ink decoration-tang decoration-[3px] underline-offset-4 hover:underline">{featured.name}</Link>
                     <ul className="mt-3 grid gap-3">
                       {featured.items.slice(0, 3).map((p) => (
-                        <li key={p.id}><Link href={productPath(p)} className="group/card grid grid-cols-[6.5rem_1fr] items-center gap-3.5"><ProductThumb images={p.images} fit={p.fit} focus={p.focus} background={p.background} name={p.name} sizes="104px" hover={false} /><span className="min-w-0"><span className="line-clamp-2 text-[.9375rem] font-semibold leading-snug text-ink group-hover/card:text-cobalt">{p.name}</span><Price price={p.price} was={p.was} currency={p.currency} className="mt-0.5 text-sm" /></span></Link></li>
+                        <li key={p.id}><Link href={productPath(p)} className="group/card grid grid-cols-[6.5rem_1fr] items-center gap-3.5"><ProductThumb images={p.images} fit={p.fit} focus={p.focus} background={p.background} name={p.name} sizes="104px" hover={false} /><span className="min-w-0"><span className="line-clamp-2 text-[.9375rem] font-semibold leading-snug text-ink group-hover/card:text-rust">{p.name}</span><Price price={p.price} was={p.was} currency={p.currency} className="mt-0.5 text-sm" /></span></Link></li>
                       ))}
                     </ul>
                   </div>
@@ -72,14 +72,15 @@ export function Header({ groups, featured, currency }: { groups: NavGroup[]; cur
               </div>
             </div>
           </div>
-          {LINKS.map(([label, href]) => <Link key={href} href={href} className={cx(nav, here(href))} aria-current={path === href ? "page" : undefined}>{label}</Link>)}
+          {LINKS.map(([label, href]) => <Link key={href} href={href} className={cx(nav, here(href))} aria-current={path === href ? "page" : undefined}><span className="scribble py-1">{label}</span></Link>)}
         </nav>
         <div className="ml-auto flex items-center gap-0.5 lg:ml-0 lg:gap-1">
           <button type="button" className="icon-btn" aria-label="Search" aria-haspopup="dialog" onClick={() => setSearch(true)}><Icon name="search" /></button>
           <Link href={user ? "/account" : "/login"} className="icon-btn hidden sm:inline-grid" aria-label={user ? "Your account" : "Sign in"}><Icon name="user" /></Link>
-          <button type="button" className="icon-btn relative -mr-2" aria-label={`Open bag, ${plural(cart.count, "item")}`} aria-haspopup="dialog" onClick={() => setBagOpen(true)}><Icon name="bag" />{ready && cart.count > 0 && count}</button>
+          <button type="button" className="icon-btn relative" aria-label={`Open bag, ${plural(cart.count, "item")}`} aria-haspopup="dialog" onClick={() => setBagOpen(true)}><Icon name="bag" />{ready && cart.count > 0 && count}</button>
         </div>
-      </div>
+      </div></div>
+    </header>
 
       <Dialog open={menu} onClose={() => setMenu(false)} kind="drawer left" className="sm:max-w-md" label="Menu">
         <div className="flex h-full flex-col pt-[env(safe-area-inset-top)]">
@@ -90,7 +91,7 @@ export function Header({ groups, featured, currency }: { groups: NavGroup[]; cur
               <details key={g.slug} name="menu" className="group border-t border-line">
                 <summary className="flex min-h-13 list-none items-center gap-3 font-semibold text-ink [&::-webkit-details-marker]:hidden">{g.sticker && <Sticker name={g.sticker} size={34} />}<span className="flex-1">{g.name}</span><Icon name="chevron" size={19} className="transition-transform group-open:rotate-180" /></summary>
                 <ul className="pb-3 pl-[2.875rem]">
-                  <li><Link href={`/categories/${g.slug}`} className="flex min-h-11 items-center font-semibold text-cobalt">Everything in {g.name}</Link></li>
+                  <li><Link href={`/categories/${g.slug}`} className="flex min-h-11 items-center font-semibold text-rust">Everything in {g.name}</Link></li>
                   {g.children.map((c) => <li key={c.slug}><Link href={`/categories/${c.slug}`} className="flex min-h-11 items-center text-muted">{c.name}</Link></li>)}
                 </ul>
               </details>
@@ -98,11 +99,10 @@ export function Header({ groups, featured, currency }: { groups: NavGroup[]; cur
             <ul className="border-t border-line pt-2">{([["Bundles", "/bundles"], ["Freebies", "/free-printables"]] as const).map(([l, h]) => <li key={h}><Link href={h} className="flex min-h-12 items-center font-semibold text-ink">{l}</Link></li>)}</ul>
             <CurrencyPicker {...currency} className="mt-2 w-full border-t border-line pt-4 text-ink" />
           </nav>
-          <div className="grid grid-cols-2 gap-2 border-t border-line p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"><Link href={user ? "/account" : "/login"} className="btn btn-primary">{user ? "Your account" : "Sign in"}</Link><Link href="/wishlist" className="btn btn-outline">Wishlist</Link></div>
+          <div className="grid grid-cols-2 gap-2.5 border-t-[3px] border-ink p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]"><Link href={user ? "/account" : "/login"} className="btn btn-primary">{user ? "Your account" : "Sign in"}</Link><Link href="/wishlist" className="btn btn-outline">Wishlist</Link></div>
         </div>
       </Dialog>
       <SearchOverlay open={search} onClose={() => setSearch(false)} categories={groups.map((g) => ({ slug: g.slug, name: g.name, sticker: g.sticker }))} />
       <CartDrawer />
-    </header>
-  );
+  </>);
 }

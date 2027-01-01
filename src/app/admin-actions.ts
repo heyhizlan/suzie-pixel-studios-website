@@ -208,7 +208,7 @@ export async function saveCategory(_: S, f: FormData): Promise<S> {
 export async function saveCollection(_: S, f: FormData): Promise<S> {
   let created = "", gone = false;
   const r = await run("catalog", async (u) => {
-    const id = opt(f, "id"), name = str(f, "name", 80), tint = str(f, "tint", 9) || "#E3E8FF";
+    const id = opt(f, "id"), name = str(f, "name", 80), tint = str(f, "tint", 9) || "#F6EDDC";
     if (str(f, "op") === "delete") { await query("delete from collections where id = $1", [uuid(id)]); await audit(u, "delete", "collection", id, name); gone = true; return; }
     if (!name) throw new Problem("Give the collection a name.");
     if (!/^#[0-9a-f]{6}$/i.test(tint)) throw new Problem("Pick a background color.");

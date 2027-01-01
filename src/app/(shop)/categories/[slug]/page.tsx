@@ -20,7 +20,7 @@ export default async function Category({ params, searchParams }: P) {
     <>
       <PageHead title={c.name} text={c.description} sticker={<Sticker name={c.sticker ?? "sun"} size={150} tilt={7} eager />}><Crumbs trail={[["Shop", "/shop"], ...(parent ? [[parent.name, `/categories/${parent.slug}`] as [string, string]] : []), [c.name, `/categories/${c.slug}`]]} /></PageHead>
       <div className="wrap pt-6">
-        {kids.length > 1 && <nav aria-label="Within this category" className="scrollbar-none -mx-4 mb-6 flex gap-x-6 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:flex-wrap sm:px-0">{[parent ?? c, ...kids].map((k, i) => <Link key={k.id} href={`/categories/${k.slug}`} aria-current={k.slug === slug ? "page" : undefined} className="inline-flex min-h-12 shrink-0 items-center border-b-[3px] border-transparent font-semibold text-muted hover:text-ink aria-[current]:border-coral aria-[current]:text-ink">{i === 0 ? "Everything" : k.name}</Link>)}</nav>}
+        {kids.length > 1 && <nav aria-label="Within this category" className="scrollbar-none -mx-4 mb-6 flex gap-x-6 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:flex-wrap sm:px-0">{[parent ?? c, ...kids].map((k, i) => <Link key={k.id} href={`/categories/${k.slug}`} aria-current={k.slug === slug ? "page" : undefined} className="inline-flex min-h-12 shrink-0 items-center border-b-[3px] border-transparent font-semibold text-muted hover:text-ink aria-[current]:border-tang aria-[current]:text-ink">{i === 0 ? "Everything" : k.name}</Link>)}</nav>}
         <Listing search={await searchParams} base={{ category: slug }} hide={["category"]} path={`/categories/${slug}`} listName={c.name} />
       </div>
     </>

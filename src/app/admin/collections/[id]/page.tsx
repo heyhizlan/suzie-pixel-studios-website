@@ -19,10 +19,10 @@ export default async function Collection({ params }: { params: Promise<{ id: str
       <ActionForm key={c?.slug ?? "new"} action={saveCollection} className="grid max-w-3xl gap-5" save={c ? "Save collection" : "Create collection"} extra={c && <Op action={saveCollection} fields={{ id, op: "delete", name: c.name }} className="btn btn-danger btn-sm" confirm={`Delete "${c.name}"? The printables stay in the shop.`}>Delete</Op>}>
         {c && <input type="hidden" name="id" value={id} />}
         <Field label="Name" name="name" required defaultValue={c?.name} maxLength={80} /><Field label="One line for the homepage" name="tagline" defaultValue={c?.tagline} maxLength={160} /><Field label="Description" name="description" area rows={3} defaultValue={c?.description} />
-        <div className="grid gap-5 sm:grid-cols-3"><Field label="Web address" name="slug" defaultValue={c?.slug} /><Field label="Order" name="position" inputMode="numeric" defaultValue={c?.position} /><div><label className="label" htmlFor="tint">Background color</label><input id="tint" type="color" name="tint" defaultValue={c?.tint ?? "#E3E8FF"} className="h-12 w-20 cursor-pointer" /></div></div>
+        <div className="grid gap-5 sm:grid-cols-3"><Field label="Web address" name="slug" defaultValue={c?.slug} /><Field label="Order" name="position" inputMode="numeric" defaultValue={c?.position} /><div><label className="label" htmlFor="tint">Background color</label><input id="tint" type="color" name="tint" defaultValue={c?.tint ?? "#F6EDDC"} className="h-12 w-20 cursor-pointer" /></div></div>
         <Picker name="items" label="Printables, in this order" items={await pickList()} value={items} />
         <Check name="published" label="Show in the shop" defaultChecked={c?.is_published ?? false} />
-        <details><summary className="min-h-9 font-semibold text-cobalt">Search engines</summary><div className="mt-2 grid gap-4"><Field label="Search title" name="seoTitle" defaultValue={c?.seo_title ?? ""} /><Field label="Search description" name="seoDescription" area rows={2} defaultValue={c?.seo_description ?? ""} /></div></details>
+        <details><summary className="min-h-9 font-semibold text-rust">Search engines</summary><div className="mt-2 grid gap-4"><Field label="Search title" name="seoTitle" defaultValue={c?.seo_title ?? ""} /><Field label="Search description" name="seoDescription" area rows={2} defaultValue={c?.seo_description ?? ""} /></div></details>
       </ActionForm></>
   );
 }

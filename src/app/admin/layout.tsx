@@ -9,5 +9,5 @@ const NAV: { title: string; links: [string, string, Permission][] }[] = [
 ];
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const u = await requireStaff("overview");
-  return <div className="lg:flex"><AdminNav who={u.email} groups={NAV.map((g) => ({ title: g.title, links: g.links.filter(([, , p]) => can(u, p)).map(([l, h]) => [l, h] as [string, string]) })).filter((g) => g.links.length)} /><main id="main" className="min-w-0 flex-1 px-4 pb-24 pt-6 sm:px-8 lg:px-10 lg:pt-9"><div className="mx-auto max-w-[80rem]">{children}</div></main></div>;
+  return <div className="admin lg:flex"><AdminNav who={u.email} groups={NAV.map((g) => ({ title: g.title, links: g.links.filter(([, , p]) => can(u, p)).map(([l, h]) => [l, h] as [string, string]) })).filter((g) => g.links.length)} /><main id="main" className="min-w-0 flex-1 px-4 pb-24 pt-6 sm:px-8 lg:px-10 lg:pt-9"><div className="mx-auto max-w-[80rem]">{children}</div></main></div>;
 }

@@ -14,16 +14,16 @@ it("freezes founding access and keeps standalone purchases after a subscription 
   await query("update products set status='published' where id=$1", [b.id]);
   expect(row.product_ids).toContain(a.id);
   expect(row.product_ids).not.toContain(b.id);
-  expect((await signup(id, "monthly", true)).id).toBe(row.id);
+  expect((await signup(id, "yearly", true)).id).toBe(row.id);
   await query("update plus_signups set session_id='cs_test_plus' where id=$1", [row.id]);
-  const session = { client_reference_id: row.id, livemode: false, currency: "usd", payment_status: "paid", amount_total: 18900,
+  const session = { client_reference_id: row.id, livemode: false, currency: "usd", payment_status: "paid", amount_total: 24000,
     payment_intent: { latest_charge: { paid: true } }, subscription: { status: "active", latest_invoice: { status: "paid" }, items: { data: [{ current_period_end: 2200000000 }] } } };
   vi.spyOn(env, "stripeReady").mockReturnValue(true);
   vi.spyOn(payments, "stripeClient").mockReturnValue({ live: false, stripe: { checkout: { sessions: { retrieve: async () => session } } } } as unknown as ReturnType<typeof payments.stripeClient>);
   try {
     expect((await plusLibrary(id)).map(p => p.product_id)).not.toContain(b.id);
-    await query("update plus_signups set plan='monthly',product_ids=null where id=$1", [row.id]);
-    session.amount_total = 1990;
+    await query("update plus_signups set plan='yearly',product_ids=null where id=$1", [row.id]);
+    session.amount_total = 12000;
     expect((await plusLibrary(id)).map(p => p.product_id)).toContain(b.id);
     await query("insert into entitlements (user_id,product_id,source) values ($1,$2,'admin')", [id,a.id]);
     session.subscription.status = "canceled";

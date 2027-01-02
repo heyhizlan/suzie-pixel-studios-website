@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/shop/auth-form";
 import { Sticker } from "@/components/ui/sticker";
+import { SIGN_IN_ERRORS as ERRORS } from "@/lib/sign-in-errors";
 import { safePath } from "@/lib/util";
 import { getUser } from "@/server/auth";
 import { env } from "@/server/env";
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
-const ERRORS: Record<string, string> = { link: "That sign-in link has expired or was already used. Ask for a new code.", google: "Google sign-in is not available right now. Use your email instead." };
 export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const s = await searchParams, next = safePath(s.next, "/account");
   if (await getUser()) redirect(next);

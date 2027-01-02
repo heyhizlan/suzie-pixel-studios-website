@@ -47,6 +47,7 @@ export const demoAuth: AuthAdapter = {
     (await cookies()).set(COOKIE, `${uid}.${exp}.${await hmac(key(), `${uid}.${exp}`)}`, { httpOnly: true, sameSite: "lax", path: "/", expires: exp });
     return { ok: true };
   },
+  exchangeCode: async () => ({ ok: false, reason: "link" }),
   googleUrl: async () => null,
   async signOut() { (await cookies()).delete(COOKIE); },
   mfa: null,

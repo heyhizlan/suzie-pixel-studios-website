@@ -6,6 +6,7 @@ import { EmojiListItem, Markdown } from "@/components/ui/markdown";
 import { Sticker } from "@/components/ui/sticker";
 import { findRedirect, getBoughtTogether, getBundleItems, getBundlesContaining, getProduct, getRelated, getReviews, getSettings, previewProduct, type ProductDTO } from "@/server/catalog";
 import { siteUrl } from "@/server/env";
+import { monthlyFreeIds } from "@/server/freebies";
 import { formatMoney, minorFactor } from "@/lib/money";
 import { formatDate, productPath } from "@/lib/util";
 import { BuyBox } from "./buy-box";
@@ -41,7 +42,9 @@ function jsonLd(p: ProductDTO, reviews: { rating: number; name: string; body: st
 const Fold = ({ title, children, open }: { title: string; children: React.ReactNode; open?: boolean }) => <details open={open} className="group border-b border-line"><summary className="flex min-h-15 list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden"><h3 className="t-h3">{title}</h3><Icon name="chevron" className="shrink-0 transition-transform group-open:rotate-180" /></summary><div className="max-w-prose pb-6">{children}</div></details>;
 
 export async function ProductView({ slug, kind, preview }: { slug: string; kind: "single" | "bundle"; preview?: boolean }) {
-  const p = await (preview ? previewProduct(slug) : getProduct(slug));
+  const found = await (preview ? previewProduct(slug) : getProduct(slug)), freebie = !!found && (await monthlyFreeIds()).includes(found.id);
+  // A freebie of the month keeps its price in the catalogue. Only the personal license is free here.
+  const p = found && freebie ? { ...found, price: 0, variants: found.variants.map((v) => (v.licenseType === "personal" ? { ...v, price: 0, was: v.was ?? v.price } : v)) } : found;
   if (!p || p.kind !== kind) {
     const here = `/${kind === "bundle" ? "bundles" : "products"}/${slug}`, to = p ? productPath(p) : await findRedirect(here);
     if (to && to !== here) permanentRedirect(to);
@@ -64,6 +67,7 @@ export async function ProductView({ slug, kind, preview }: { slug: string; kind:
             {p.ratingCount > 0 && <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold hover:underline"><Stars n={p.ratingAvg!} />{p.ratingAvg} from {p.ratingCount} {p.ratingCount === 1 ? "review" : "reviews"}</a>}
             <p className="mt-3 max-w-prose text-[1.0625rem]">{p.shortDescription}</p>
             {bundle && save > 0 && <p className="mt-4 inline-block rounded-xl border-2 border-ink bg-butter px-3 py-1.5 font-semibold text-ink">{inside.length} printables, worth {m(each)} separately. You save {m(save)}.</p>}
+            {freebie && <p className="mt-4 inline-block rounded-xl border-2 border-ink bg-mint px-3 py-1.5 font-semibold text-ink">Freebie of the month. Claim it before the month ends and it stays yours.</p>}
             <BuyBox product={{ id: p.id, name: p.name, category: p.category }} variants={p.variants} path={productPath(p)} />
             <p className="mt-5 rounded-2xl border-2 border-ink bg-peach px-4 py-3 text-[.9375rem] text-ink"><strong>This is a digital product.</strong> No physical item will be shipped. Files are ready in your account as soon as payment is confirmed.</p>
             <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[.9688rem]">{facts.map(([k, v]) => <div key={k} className="contents"><dt className="text-muted">{k}</dt><dd className="font-semibold text-ink">{v}</dd></div>)}</dl>

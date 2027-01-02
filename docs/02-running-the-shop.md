@@ -61,6 +61,12 @@ Only owners can export the customer list. Only write to people who said yes to e
 
 Every file in one list, broken ones first. Worth a look once a month: press **Check the next 25** and go through them.
 
+## Freebies
+
+They run themselves. On the 1st of each month, in the store's time zone, the shop draws four printables at random and makes the personal license free until the month ends. A fifth one is the mystery: it stays hidden until the 15th. Nothing repeats until everything had a turn, and printables with a file go first.
+
+Whoever claims one keeps it. Afterwards it goes back to its normal price by itself. Don't want a pick? Unpublish it and the shop draws another. Anything priced at 0 is listed as always free.
+
 ## Homepage
 
 Turn sections on or off, change the order, the words, the featured printables and the colors. Changes show within a couple of minutes.

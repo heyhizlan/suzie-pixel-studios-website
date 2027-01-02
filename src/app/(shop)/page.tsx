@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { BundlePromo, CategoryStickers, Collections, Favorites, Freebies, Fresh, Hero, HowItWorks, Reviews } from "@/components/shop/home";
 import { getBestsellers, getBundleItems, getCardsBySlug, getCategories, getCollections, getHomeSections, getProduct, getReviews, listProducts, type HomeSection } from "@/server/catalog";
+import { MysteryFreebie } from "@/components/shop/mystery";
+import { getFreebies } from "@/server/freebies";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 async function HomeSections({ sections }: { sections: HomeSection[] }) {
@@ -24,7 +27,10 @@ async function HomeSections({ sections }: { sections: HomeSection[] }) {
       }
       case "bundle": { const b = c.slug ? await getProduct(c.slug) : null; return b && b.kind === "bundle" ? <BundlePromo key={key} c={c} bundle={b} items={await getBundleItems(b.id)} /> : null; }
       case "how": return <HowItWorks key={key} c={c} />;
-      case "freebies": { const { items } = await listProducts({ free: true, perPage: 3 }); return items.length ? <Freebies key={key} c={c} items={items} /> : null; }
+      case "freebies": {
+        const [{ month, items, mystery }, always] = await Promise.all([getFreebies(), listProducts({ free: true, perPage: 3 })]), show = [...items, ...always.items].slice(0, 3);
+        return <Fragment key={key}>{mystery && <div className="wrap pt-14 lg:pt-20"><MysteryFreebie m={mystery} month={month} /></div>}{show.length > 0 && <Freebies c={c} items={show} />}</Fragment>;
+      }
       case "reviews": return <Reviews key={key} c={c} list={await getReviews(null, 6)} />;
       default: return null;
     }

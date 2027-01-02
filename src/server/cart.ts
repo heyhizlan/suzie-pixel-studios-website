@@ -5,6 +5,7 @@ import { one, query, tx, type Sql } from "./db";
 import { convert, type Fx } from "@/lib/currencies";
 import { formatMoney } from "@/lib/money";
 import { LIVE } from "./catalog";
+import { monthlyFreeIds } from "./freebies";
 import { CURRENCY, getFx, LIST_PRICE, PRICE_NOW, visitorCurrency } from "./currency";
 import { price, type Discount, type PriceLine } from "./pricing";
 import { randomToken, sha256 } from "./security";
@@ -88,6 +89,7 @@ export async function addToCart(variantId: string): Promise<{ added: boolean; re
   const ok = await one<{ price: number; product_id: string; license_type: string }>(`select ${PRICE_NOW("v", await getFx())} as price, p.id as product_id, v.license_type from product_variants v join products p on p.id = v.product_id where v.id = $1 and v.is_active and ${LIVE}`, [variantId]);
   if (!ok) return { added: false, reason: "This printable is not available any more." };
   if (ok.price === 0) return { added: false, reason: "This one is free. Claim it from its page." };
+  if (ok.license_type === "personal" && (await monthlyFreeIds()).includes(ok.product_id)) return { added: false, reason: "This one is free this month. Claim it from its page." };
   const c = (await currentCart(true))!;
   if (c.userId && (await one("select 1 from entitlements where user_id = $1 and product_id = $2 and license_type = $3 and status = 'active'", [c.userId, ok.product_id, ok.license_type])))
     return { added: false, reason: "You already own this. It is waiting in My downloads." };

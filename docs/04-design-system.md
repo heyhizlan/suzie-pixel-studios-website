@@ -66,7 +66,7 @@ Things move when you touch them, briefly. Visitors who ask for less motion get n
 
 ## Words
 
-Short. Say what the button does. No hype, no countdowns, no "only 3 left" for a PDF.
+Short. Say what the button does. No hype, no "only 3 left" for a PDF. The one countdown is the mystery freebie, and it runs to a real date that is the same for everyone.
 
 ## Floating nav
 

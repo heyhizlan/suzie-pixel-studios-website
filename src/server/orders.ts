@@ -2,6 +2,7 @@ import "server-only";
 import type Stripe from "stripe";
 import { env, siteUrl } from "./env";
 import { one, query, tx, type Sql } from "./db";
+import { HAS_FILE, monthlyFreeIds } from "./freebies";
 import { loadLines, summarise, usableDiscounts, cartRef } from "./cart";
 import { getFx } from "./currency";
 import { price } from "./pricing";
@@ -331,10 +332,11 @@ export async function reconcile(orderId?: string) {
   return { checked: rows.length, fixed };
 }
 
-/** Free products need an account, not a checkout. */
+/** Free products, and this month's freebies, need an account, not a checkout. */
 export async function claimFree(userId: string, productId: string) {
-  const p = await one(`select p.id, p.name, p.slug, p.kind from products p join product_variants v on v.product_id = p.id and v.is_active where p.id = $1 and p.kind = 'single' and p.status = 'published' and v.price_minor = 0`, [productId]);
+  const p = await one(`select p.id, p.name, p.slug, p.kind, ${HAS_FILE} as ready from products p join product_variants v on v.product_id = p.id and v.is_active where p.id = $1 and p.kind = 'single' and p.status = 'published' and (v.price_minor = 0 or ($2::boolean and v.license_type = 'personal'))`, [productId, (await monthlyFreeIds()).includes(productId)]);
   if (!p) throw new CheckoutError("This printable is not free right now.");
+  if (!p.ready) throw new CheckoutError("This one is not ready to download yet. Check back soon.");
   await query("insert into entitlements (user_id, product_id, source) values ($1,$2,'free') on conflict do nothing", [userId, p.id]);
   return p;
 }

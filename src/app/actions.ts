@@ -1,4 +1,5 @@
 "use server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { auth, getUser, requireUser } from "@/server/auth";
@@ -49,6 +50,12 @@ export async function requestCode(_: FormState, f: FormData): Promise<FormState>
   // With Supabase the same Turnstile token is checked by Supabase itself (one token can only be used once).
   if (a.name === "demo" && !(await verifyTurnstile(captcha))) return { ok: false, error: "The bot check did not finish. Reload the page and try again." };
   const r = await a.requestCode({ email: e.data, firstName: firstName || undefined, captcha: typeof captcha === "string" ? captcha : undefined });
+  if (r.ok && a.name === "supabase") {
+    // Keep the email callback URL fixed so it matches the Supabase allowlist.
+    (await cookies()).set("sps_email_next", safePath(f.get("next"), "/account"), {
+      path: "/", maxAge: 3600, httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
+    });
+  }
   return r.ok ? { ok: true, step: "code", email: e.data } : { ok: false, error: r.error, email: e.data };
 }
 export async function verifyCode(_: FormState, f: FormData): Promise<FormState> {
@@ -57,6 +64,7 @@ export async function verifyCode(_: FormState, f: FormData): Promise<FormState> 
   if (!(await allow(`verify:${await ipHash()}`, 30, 900)) || !(await allow(`verify:${e.data}`, 10, 900))) return { ok: false, step: "code", email: e.data, error: SLOW };
   const r = await (await auth()).verifyCode({ email: e.data, code });
   if (!r.ok) return { ok: false, step: "code", email: e.data, error: r.error };
+  (await cookies()).delete("sps_email_next");
   await finishSignIn({ firstName: String(f.get("firstName") ?? "").trim().slice(0, 80), marketing: f.get("marketing") === "on" });
   redirect(safePath(f.get("next"), "/account"));
 }

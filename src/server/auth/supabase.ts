@@ -37,7 +37,7 @@ export const supabaseAuth: AuthAdapter = {
   },
   async requestCode({ email, firstName, captcha }) {
     const sb = await supabaseServer();
-    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: firstName ? { first_name: firstName } : undefined, captchaToken: captcha } });
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: siteUrl() + "/auth/callback", shouldCreateUser: true, data: firstName ? { first_name: firstName } : undefined, captchaToken: captcha } });
     return error ? { ok: false, error: friendly(error) } : { ok: true };
   },
   async verifyCode({ email, code }) {

@@ -39,7 +39,7 @@ export function Toolbar({ groups, total, sorts, sort }: { groups: FilterGroup[];
   const { params, push } = useContext(C), [open, setOpen] = useState(false), path = usePathname();
   const chips = groups.flatMap((g) => (params[g.key] ?? []).flatMap((v) => { const o = g.options.find((x) => x.value === v); return o ? [{ g, v, label: o.label }] : []; }));
   return (
-    <div className="mb-6">
+    <div className="mb-4 sm:mb-6">
       <div className="flex min-h-12 items-center gap-3">
         <button type="button" className="btn btn-outline btn-sm lg:hidden" aria-haspopup="dialog" onClick={() => setOpen(true)}><Icon name="filter" size={19} />Filter{chips.length > 0 && ` (${chips.length})`}</button>
         <p role="status" className="hidden text-muted sm:block">{plural(total, "printable")}</p>

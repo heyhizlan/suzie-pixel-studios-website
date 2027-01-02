@@ -26,21 +26,21 @@ export function BuyBox({ product, variants, path }: { product: { id: string; nam
   const primary = (wide: boolean) => {
     if (has) return <Link href="/account/downloads" className={cx("btn btn-primary", wide && "w-full")}><Icon name="download" size={20} />Go to My downloads</Link>;
     if (free) return <form action={act} className={wide ? "w-full" : undefined}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="back" value={path} /><Submit className={cx("btn btn-primary", wide && "w-full")} pending="Adding…">Get it free</Submit></form>;
-    if (inBag) return <button type="button" className={cx("btn btn-ink", wide && "w-full")} onClick={() => setBagOpen(true)}><Icon name="check" size={20} />In your bag</button>;
-    return <button type="button" className={cx("btn btn-primary", wide && "w-full")} disabled={busy || !ready} onClick={() => add(v.id, info)}>Add to bag</button>;
+    if (inBag) return <button type="button" className={cx("btn btn-ink", wide && "w-full max-sm:px-3")} onClick={() => setBagOpen(true)}><Icon name="check" size={20} />In your bag</button>;
+    return <button type="button" className={cx("btn btn-primary", wide && "w-full max-sm:px-3")} disabled={busy || !ready} onClick={() => add(v.id, info)}>Add to bag</button>;
   };
   return (
     <div>
-      <p className="mt-4 text-[1.625rem]"><Price price={v.price} was={v.was} currency={v.currency} /></p>
+      <p className="mt-2 text-[1.625rem] sm:mt-4"><Price price={v.price} was={v.was} currency={v.currency} /></p>
       {variants.length > 1 && (
         <fieldset className="mt-5"><legend className="label">License</legend>
           <div className="grid gap-2">{variants.map((x) => <label key={x.id} className={cx("flex cursor-pointer items-center gap-3 rounded-2xl border-[2.5px] px-4 py-3", x.id === v.id ? "border-ink bg-peach" : "border-line bg-white hover:border-ink")}><input type="radio" name="license" className="check" checked={x.id === v.id} onChange={() => setPick(x.id)} /><span className="min-w-0 flex-1"><span className="block font-bold text-ink">{x.name}</span><span className="block text-sm text-muted">{WHO[x.licenseType]}</span></span><Price price={x.price} was={x.was} currency={x.currency} /></label>)}</div>
         </fieldset>
       )}
-      <div ref={main} className="mt-6 grid gap-4">
+      <div ref={main} className="mt-4 grid gap-x-3 gap-y-4 max-sm:has-[>button+button]:grid-cols-2 max-sm:[&>p]:col-span-full sm:mt-6">
         {has && <p className="flex items-center gap-2 font-semibold text-leaf"><Icon name="check" size={20} />You already own this printable.</p>}
         {primary(true)}
-        {!has && !free && <button type="button" className="btn btn-outline w-full" disabled={busy || !ready} onClick={async () => { if (inBag || (await add(v.id, info, false))) router.push("/checkout"); }}>Buy it now</button>}
+        {!has && !free && <button type="button" className="btn btn-outline w-full max-sm:px-3" disabled={busy || !ready} onClick={async () => { if (inBag || (await add(v.id, info, false))) router.push("/checkout"); }}>Buy it now</button>}
         {state?.error && <p role="alert" className="font-semibold text-brick">{state.error}</p>}
       </div>
       {!has && v.licenseType === "personal" && plus.includes(product.id) && <Link href="/account/downloads" className="mt-4 flex items-center gap-2 rounded-xl bg-lavender px-4 py-3 font-semibold hover:underline"><Icon name="download" size={18} />Download with Suzie+</Link>}

@@ -66,8 +66,8 @@ export function HeroPicks({ sheets }: { sheets: Pick[] }) {
               <Picture image={p.images[image] ?? p.images[0]} alt="" priority={i === 0}
                 sizes="(min-width: 640px) 360px, 72vw" className="aspect-[5/4] w-full rounded-xl object-contain" />
               <div className="flex min-h-16 items-center gap-3 px-1 pt-2">
-                <span className="line-clamp-2 flex-1 font-display text-base leading-tight text-ink sm:text-lg">{p.name}</span>
-                <span className="flex items-center gap-1 rounded-full bg-butter px-3 py-2 text-sm font-bold text-ink">
+                <span className="line-clamp-2 flex-1 font-display text-sm leading-tight text-ink sm:text-lg">{p.name}</span>
+                <span className="flex items-center gap-1 rounded-full bg-butter px-2.5 py-1.5 text-sm font-bold text-ink sm:px-3 sm:py-2">
                   {p.price ? formatMoney(p.price, p.currency) : "Free"} <Icon name="arrow" size={16} />
                 </span>
               </div>
@@ -76,7 +76,7 @@ export function HeroPicks({ sheets }: { sheets: Pick[] }) {
         ))}
         <Sticker name="pencil" size={92} tilt={16} eager className="pointer-events-none absolute -right-[13%] -top-[9%] z-10 h-auto w-[23%]" />
       </div>
-      {picks.length > 1 && <div className="mt-7 flex items-center justify-center gap-2">
+      {picks.length > 1 && <div className="mt-5 flex items-center justify-center gap-2 sm:mt-7">
         <button className="pick-arrow" aria-label="Previous printable" onClick={() => move(-1)}><Icon name="arrow" className="rotate-180" /></button>
         {picks.map(({ p }, i) => <button key={p.id} aria-label={`Show ${p.name}`} aria-pressed={i === active}
           onClick={() => move(i - active)} className="grid h-11 w-7 place-items-center">

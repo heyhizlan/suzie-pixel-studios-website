@@ -23,11 +23,11 @@ function Headline({ text, underline }: { text: string; underline?: string }) {
 export function Hero({ c, sheets }: { c: C; sheets: { p: CardDTO; image: number }[] }) {
   return (
     <section className="under-nav grid-paper wave-b relative overflow-hidden">
-      <div className="wrap grid items-center lg:grid-cols-[minmax(0,48fr)_minmax(0,52fr)]">
-        <div className="relative z-10 pb-2 pt-9 sm:pt-12 lg:pb-14 lg:pt-10">
+      <div className="wrap grid items-center md:grid-cols-[minmax(0,48fr)_minmax(0,52fr)]">
+        <div className="relative z-10 pb-1 pt-6 sm:pt-12 md:pb-14 lg:pb-14 lg:pt-10">
           <h1 className="t-hero max-w-[11.5em]"><Headline text={c.headline} underline={c.underline} /></h1>
-          <p className="mt-5 max-w-[27rem] text-[1.125rem] font-medium leading-normal text-white lg:mt-6">{c.body}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-4"><Link href={c.ctaHref || "/shop"} className="btn btn-primary btn-big btn-script"><span>{c.ctaLabel}</span><Icon name="arrow" size={21} /></Link>{c.secondaryLabel && <Link href={c.secondaryHref || "/bundles"} className="btn btn-outline"><Icon name="layers" size={20} />{c.secondaryLabel}</Link>}</div>
+          <p className="mt-3 max-w-[27rem] text-[1.0625rem] font-medium leading-normal text-white sm:mt-5 sm:text-[1.125rem] lg:mt-6">{c.body}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-4 sm:mt-6"><Link href={c.ctaHref || "/shop"} className="btn btn-primary btn-big btn-script"><span>{c.ctaLabel}</span><Icon name="arrow" size={21} /></Link>{c.secondaryLabel && <Link href={c.secondaryHref || "/bundles"} className="btn btn-outline"><Icon name="layers" size={20} />{c.secondaryLabel}</Link>}</div>
         </div>
         <HeroPicks sheets={sheets} />
       </div>
@@ -37,27 +37,27 @@ export function Hero({ c, sheets }: { c: C; sheets: { p: CardDTO; image: number 
 const TILT = [-6, 5, -3, 7, -5, 4], SIZE = [118, 126, 114, 128, 122, 116];
 export function CategoryStickers({ cats }: { cats: CategoryDTO[] }) {
   return (
-    <section aria-label="Shop by category" className="wrap pt-12 lg:pt-14">
-      <ul className="grid grid-cols-3 gap-x-2 gap-y-8 lg:grid-cols-6">
-        {cats.map((c, i) => <li key={c.id}><Link href={`/categories/${c.slug}`} className="sticker-link mx-auto flex max-w-48 flex-col items-center gap-3 rounded-lg text-center"><Sticker name={c.sticker ?? "sun"} size={SIZE[i % 6]} tilt={TILT[i % 6]} eager className="h-auto w-[clamp(5.25rem,24vw,8rem)]" /><span className="font-display text-base font-extrabold leading-tight tracking-tight text-ink sm:text-[1.1875rem]">{c.shortName}</span></Link></li>)}
+    <section aria-label="Shop by category" className="wrap pt-6 sm:pt-12 lg:pt-14">
+      <ul className="shelf shelf-icons grid grid-cols-3 gap-x-2 gap-y-8 lg:grid-cols-6">
+        {cats.map((c, i) => <li key={c.id}><Link href={`/categories/${c.slug}`} className="sticker-link mx-auto flex max-w-48 flex-col items-center gap-2 rounded-lg sm:gap-3 text-center"><Sticker name={c.sticker ?? "sun"} size={SIZE[i % 6]} tilt={TILT[i % 6]} eager className="h-auto w-16 sm:w-32" /><span className="font-display text-sm font-extrabold leading-tight tracking-tight text-ink sm:text-[1.1875rem]">{c.shortName}</span></Link></li>)}
       </ul>
     </section>
   );
 }
 export function Fresh({ c, items }: { c: C; items: CardDTO[] }) {
-  return <section className="wrap pt-20 lg:pt-24"><div className="mb-7 flex items-end justify-between gap-4"><h2 className="t-h2">{c.heading}<Sparks /></h2><ViewAll href="/shop?sort=newest" /></div><ProductGrid items={items} className="lg:grid-cols-4 md:max-lg:[&>li:nth-child(n+7)]:hidden" /></section>;
+  return <section className="wrap pt-10 sm:pt-20 lg:pt-24"><div className="mb-4 sm:mb-7 flex items-end justify-between gap-4"><h2 className="t-h2">{c.heading}<Sparks /></h2><ViewAll href="/shop?sort=newest" /></div><ProductGrid items={items} className="shelf shelf-2 lg:grid-cols-4 md:max-lg:[&>li:nth-child(n+7)]:hidden" /></section>;
 }
 /** Four occasions as an uneven spread; the sheets run off the edges on purpose. */
 export function Collections({ c, list }: { c: C; list: { c: CollectionDTO; items: CardDTO[] }[] }) {
   const area = ["lg:col-span-5 lg:row-span-2 lg:min-h-[43.5rem]", "lg:col-span-7", "lg:col-span-4", "lg:col-span-3"];
   return (
-    <section className="wrap pt-20 lg:pt-28">
-      <h2 className="t-h2 mb-7">{c.heading}</h2>
+    <section className="wrap pt-10 sm:pt-20 lg:pt-28">
+      <h2 className="t-h2 mb-4 sm:mb-7">{c.heading}</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:gap-5">
         {list.slice(0, 4).map(({ c: k, items }, i) => {
           const tall = i === 0, wide = i === 1, im = (n: number) => items[n]?.images[1] ?? items[n]?.images[0];
           return (
-            <Link key={k.id} href={`/collections/${k.slug}`} className={cx("group lift panel relative flex min-h-[21rem] flex-col overflow-hidden p-6 transition-[translate,box-shadow] duration-200 lg:p-8", area[i], list.length < 4 && i > 0 && "lg:col-span-7")} style={{ backgroundColor: k.tint }}>
+            <Link key={k.id} href={`/collections/${k.slug}`} className={cx("group lift panel relative flex min-h-[15rem] flex-col overflow-hidden p-5 sm:min-h-[21rem] sm:p-6 transition-[translate,box-shadow] duration-200 lg:p-8", area[i], list.length < 4 && i > 0 && "lg:col-span-7")} style={{ backgroundColor: k.tint }}>
               <span className={cx("relative z-10 block", wide ? "max-w-[17rem] sm:max-w-[42%] lg:max-w-[15rem]" : "max-w-[19rem]")}>
                 <span className={cx("block font-display font-extrabold leading-none tracking-tight text-ink [text-wrap:balance]", tall ? "text-[clamp(2rem,1.4rem+2.2vw,3.5rem)]" : "text-[clamp(1.6rem,1.3rem+.9vw,2.15rem)]")}>{k.name}</span>
                 <span className="mt-2.5 block text-ink/85">{k.tagline}</span>
@@ -77,11 +77,11 @@ export function Favorites({ heading, items }: { heading: string; items: CardDTO[
   if (!first || rest.length < 2) return null;
   const big = first.images[0];
   return (
-    <section className="wrap pt-20 lg:pt-28">
-      <div className="mb-7 flex items-end justify-between gap-4"><h2 className="t-h2">{heading}</h2><ViewAll href="/shop" /></div>
-      <div className="grid gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-[1.18fr_1fr] lg:gap-x-8">
-        <div>{big && <ProductCard p={first} feature sizes="(min-width: 1024px) 52vw, 94vw" />}</div>
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5">{rest.slice(0, 4).map((p) => <li key={p.id} className="min-w-0"><ProductCard p={p} sizes="(min-width: 1024px) 21vw, 48vw" /></li>)}</ul>
+    <section className="wrap pt-10 sm:pt-20 lg:pt-28">
+      <div className="mb-4 flex items-end justify-between gap-4 sm:mb-7"><h2 className="t-h2">{heading}</h2><ViewAll href="/shop" /></div>
+      <div className="shelf grid gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-[1.18fr_1fr] lg:gap-x-8">
+        <div className="min-w-0">{big && <ProductCard p={first} feature sizes="(min-width: 768px) 52vw, (min-width: 640px) 94vw, 44vw" />}</div>
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-8 max-sm:contents sm:gap-x-5">{rest.slice(0, 4).map((p) => <li key={p.id} className="min-w-0"><ProductCard p={p} sizes="(min-width: 1024px) 21vw, 48vw" /></li>)}</ul>
       </div>
     </section>
   );
@@ -90,8 +90,8 @@ export function Favorites({ heading, items }: { heading: string; items: CardDTO[
 export function BundlePromo({ c, bundle, items }: { c: C; bundle: ProductDTO; items: CardDTO[] }) {
   const each = items.reduce((s, i) => s + i.price, 0), save = each - bundle.price, m = (n: number) => formatMoney(n, bundle.currency), im = bundle.images[0];
   return (
-    <section className="wave-t wave-b mt-20 bg-butter lg:mt-28">
-      <div className="wrap grid items-center gap-x-16 gap-y-10 py-16 lg:grid-cols-[1.25fr_1fr] lg:py-24">
+    <section className="wave-t wave-b mt-12 bg-butter sm:mt-20 lg:mt-28">
+      <div className="wrap grid items-center gap-x-16 gap-y-8 py-12 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:py-24">
         <div>
           <h2 className="t-h1 max-w-[10em]">{c.heading}</h2>
           <p className="mt-4 max-w-md text-[1.0625rem] text-ink">{c.body}</p>
@@ -117,17 +117,17 @@ export function BundlePromo({ c, bundle, items }: { c: C; bundle: ProductDTO; it
 const STEPS = [["magnifier", "Find something useful", "Browse by occasion, or search for exactly what you need."], ["download", "Download it straight away", "Your files are in your account as soon as the payment goes through."], ["printer", "Print it at home or school", "Any printer works. So does the copy shop down the road."]];
 export function HowItWorks({ c }: { c: C }) {
   return (
-    <section className="wrap pt-20 lg:pt-28">
+    <section className="wrap pt-10 sm:pt-20 lg:pt-28">
       <h2 className="t-h2">{c.heading}</h2>
-      <ol className="mt-9 grid gap-x-10 gap-y-9 md:grid-cols-3">{STEPS.map(([s, t, b], i) => <li key={s} className="flex items-start gap-5 md:block"><Sticker name={s} size={92} tilt={[-6, 4, -3][i]} className="h-auto w-20 shrink-0 md:w-[5.75rem]" /><div><h3 className="t-h3 md:mt-4">{i + 1}. {t}</h3><p className="mt-1.5 max-w-xs text-muted">{b}</p></div></li>)}</ol>
-      <p className="mt-9 text-[1.0625rem] font-semibold text-ink">Everything here is a digital product. No physical item will be shipped.</p>
+      <ol className="mt-4 grid gap-x-10 gap-y-4 sm:mt-9 sm:gap-y-9 md:grid-cols-3">{STEPS.map(([s, t, b], i) => <li key={s} className="flex items-center gap-4 sm:items-start sm:gap-5 md:block"><Sticker name={s} size={92} tilt={[-6, 4, -3][i]} className="h-auto w-14 shrink-0 sm:w-20 md:w-[5.75rem]" /><div><h3 className="t-h3 max-sm:text-[1.125rem] md:mt-4">{i + 1}. {t}</h3><p className="mt-1 max-w-xs text-muted max-sm:text-[.9375rem] max-sm:leading-snug sm:mt-1.5">{b}</p></div></li>)}</ol>
+      <p className="mt-5 font-semibold text-ink sm:mt-9 sm:text-[1.0625rem]">Everything here is a digital product. No physical item will be shipped.</p>
     </section>
   );
 }
 export function Freebies({ c, items }: { c: C; items: CardDTO[] }) {
   return (
-    <section className="wave-t wave-b mt-20 bg-mint lg:mt-28">
-      <div className="wrap grid items-center gap-10 py-16 lg:grid-cols-[1fr_1.35fr] lg:py-20">
+    <section className="wave-t wave-b mt-12 bg-mint sm:mt-20 lg:mt-28">
+      <div className="wrap grid items-center gap-8 py-12 sm:gap-10 sm:py-16 lg:grid-cols-[1fr_1.35fr] lg:py-20">
         <div><h2 className="t-h1 relative max-w-[9em]">{c.heading}<Burst color="var(--color-pink)" tilt={12} className="absolute -top-12 right-0 h-20 w-20 text-[1.6rem] sm:-right-8 sm:h-24 sm:w-24 sm:text-[2rem]">Free!</Burst></h2><p className="mt-4 max-w-md text-[1.0625rem]">{c.body}</p><Link href="/free-printables" className="btn btn-ink mt-6">{c.ctaLabel}</Link></div>
         <ul className="grid grid-cols-3 items-start gap-3 sm:gap-7">{items.slice(0, 3).map((p, i) => { const im = p.images[1] ?? p.images[0]; return im && <li key={p.id} className={["mt-6", "", "mt-9"][i]}><Link href={productPath(p)} className="group block text-center"><span className="sheet block transition-transform duration-200 group-hover:-translate-y-1.5" style={{ rotate: `${[-4, 2, 5][i]}deg` }}><Picture image={im} alt="" sizes="(min-width: 1024px) 17vw, 30vw" className="block h-auto w-full" /></span><span className="mt-5 block text-sm font-semibold leading-snug text-ink decoration-ink decoration-2 underline-offset-4 group-hover:underline sm:text-base">{p.name}</span></Link></li>; })}</ul>
       </div>
@@ -139,5 +139,5 @@ export function Stars({ n, className }: { n: number; className?: string }) {
 }
 export function Reviews({ c, list }: { c: C; list: ReviewDTO[] }) {
   if (!list.length) return null;
-  return <section className="wrap pt-20 lg:pt-28"><h2 className="t-h2 mb-8">{c.heading}</h2><ul className="grid gap-x-10 gap-y-9 md:grid-cols-3">{list.map((r) => <li key={r.id}><Stars n={r.rating} />{r.body && <blockquote className="mt-2 text-[1.0625rem]">{r.body}</blockquote>}<p className="mt-2 text-sm text-muted">{r.name}, about <Link className="link" href={`/products/${r.productSlug}`}>{r.productName}</Link></p></li>)}</ul></section>;
+  return <section className="wrap pt-10 sm:pt-20 lg:pt-28"><h2 className="t-h2 mb-8">{c.heading}</h2><ul className="grid gap-x-10 gap-y-9 md:grid-cols-3">{list.map((r) => <li key={r.id}><Stars n={r.rating} />{r.body && <blockquote className="mt-2 text-[1.0625rem]">{r.body}</blockquote>}<p className="mt-2 text-sm text-muted">{r.name}, about <Link className="link" href={`/products/${r.productSlug}`}>{r.productName}</Link></p></li>)}</ul></section>;
 }

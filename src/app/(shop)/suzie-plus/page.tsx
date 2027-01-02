@@ -47,6 +47,9 @@ async function LibraryIntro() {
   </section>;
 }
 
+/** Folded on a phone, plain text everywhere else. */
+const Answer = ({ q, children }: { q: string; children: React.ReactNode }) => <details className="phone-fold max-sm:border-b max-sm:border-line"><summary className="flex list-none items-center justify-between gap-4 max-sm:min-h-13 [&::-webkit-details-marker]:hidden"><h3 className="text-lg">{q}</h3><Icon name="chevron" size={19} className="shrink-0 sm:hidden" /></summary><div className="max-sm:pb-4">{children}</div></details>;
+
 function ComparePlans() {
   return <>
     <div className={foundingOpen ? "mx-auto grid max-w-4xl gap-5 md:grid-cols-2" : "mx-auto max-w-md"}>
@@ -81,10 +84,10 @@ function ComparePlans() {
         <p className="mt-1 text-base">Go yearly if you want new printables as they come out. Go lifetime if today’s collection has what you need: it costs the same as two years of yearly, and you keep those printables for good.</p>
       </div>
     </aside>}
-    <div className="mt-6 grid gap-6 text-base md:grid-cols-3">
-      <div><h3 className="text-lg">What can I download?</h3><p className="mt-2">Individual printables for your own home or classroom. School-wide licences and bundle purchases are separate.</p></div>
-      <div><h3 className="text-lg">What happens if I cancel?</h3><p className="mt-2">The yearly plan renews automatically. Cancel anytime and keep access until the paid year ends. Lifetime is one payment, so there’s nothing to cancel. Separate purchases stay in My downloads.</p></div>
-      <div><h3 className="text-lg">Only need one printable?</h3><p className="mt-2">Buy just the file you need and keep it in your account without a subscription. <Link className="link" href="/shop">Shop individual printables</Link></p></div>
+    <div className="mt-6 grid text-base max-sm:border-t max-sm:border-line sm:gap-6 md:grid-cols-3">
+      <Answer q="What can I download?"><p className="mt-2">Individual printables for your own home or classroom. School-wide licences and bundle purchases are separate.</p></Answer>
+      <Answer q="What happens if I cancel?"><p className="mt-2">The yearly plan renews automatically. Cancel anytime and keep access until the paid year ends. Lifetime is one payment, so there’s nothing to cancel. Separate purchases stay in My downloads.</p></Answer>
+      <Answer q="Only need one printable?"><p className="mt-2">Buy just the file you need and keep it in your account without a subscription. <Link className="link" href="/shop">Shop individual printables</Link></p></Answer>
     </div>
     <p className="mt-4 text-sm text-muted">All prices in USD.</p>
   </>;

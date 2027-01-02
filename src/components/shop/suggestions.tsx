@@ -23,7 +23,7 @@ export function Suggestions({ grid }: { grid?: boolean }) {
   const { cart, owned } = useShop(), last = cart.lines.at(-1)?.productId;
   const cards = useCards(last ? `/api/cards?related=${last}` : null).filter((c) => c.price > 0 && !owned[c.id] && !cart.lines.some((l) => l.productId === c.id)).slice(0, grid ? 4 : 2);
   if (!cards.length) return null;
-  if (grid) return <section className="mt-16"><h2 className="t-h2">Goes well with your bag</h2><ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{cards.map((p) => <li key={p.id}><ProductCard p={p} /></li>)}</ul></section>;
+  if (grid) return <section className="mt-10 sm:mt-16"><h2 className="t-h2">Goes well with your bag</h2><ul className="shelf mt-4 grid sm:mt-6 grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{cards.map((p) => <li key={p.id}><ProductCard p={p} /></li>)}</ul></section>;
   return (
     <section className="border-t border-line py-4"><h3 className="font-sans text-[.9375rem] font-bold tracking-normal [font-stretch:100%]">Goes well with this</h3>
       <ul className="mt-2.5 grid gap-2.5">{cards.map((p) => <li key={p.id} className="flex items-center gap-3"><Link href={productPath(p)} className="group/card grid min-w-0 flex-1 grid-cols-[4.5rem_1fr] items-center gap-3"><ProductThumb images={p.images} fit={p.fit} focus={p.focus} background={p.background} name="" sizes="72px" hover={false} /><span className="min-w-0 text-[.9375rem]"><span className="line-clamp-1 font-semibold text-ink group-hover/card:text-rust">{p.name}</span><Price price={p.price} was={p.was} currency={p.currency} /></span></Link><QuickAdd variantId={p.variantId} info={p} href={productPath(p)} /></li>)}</ul>
@@ -42,7 +42,7 @@ export function RecentlyViewed({ current }: { current: { id: string } }) {
   }, [current.id]);
   const cards = useCards(ids.length ? `/api/cards?ids=${ids.join(",")}` : null);
   if (cards.length < 2) return null;
-  return <section className="wrap mt-20"><h2 className="t-h2">You were just looking at</h2><ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{cards.map((p) => <li key={p.id}><ProductCard p={p} /></li>)}</ul></section>;
+  return <section className="wrap mt-10 sm:mt-20"><h2 className="t-h2">You were just looking at</h2><ul className="shelf mt-4 grid sm:mt-6 grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{cards.map((p) => <li key={p.id}><ProductCard p={p} /></li>)}</ul></section>;
 }
 export function WishlistGrid() {
   const { wishlist, ready, user } = useShop(), cards = useCards(wishlist.length ? `/api/cards?ids=${wishlist.slice(0, 60).join(",")}` : null);

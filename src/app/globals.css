@@ -174,7 +174,7 @@
   .nav-mega[inert] { grid-template-rows: 0fr; }
   .nav-mega-body { min-height: 0; overflow: clip; opacity: 1; transition: opacity .2s ease-out; }
   .nav-mega[inert] .nav-mega-body { opacity: 0; }
-  .nav-mega-scroll { max-height: calc(100dvh - var(--nav) - 1.25rem); overflow-y: auto; overscroll-behavior: contain; }
+  .nav-mega-scroll { max-height: calc(100dvh - var(--nav) - 3.5rem); overflow-y: auto; overscroll-behavior: contain; }
   .under-nav { margin-top: calc(-1 * var(--nav)); padding-top: var(--nav); }
   .panel { border: var(--border-heavy); border-radius: var(--radius-panel); }
   .thumb { border-radius: var(--radius-card); transition: translate .24s var(--ease-spring); }

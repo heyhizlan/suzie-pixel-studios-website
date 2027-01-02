@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { LIVE } from "./catalog";
+import { getCardsById, LIVE } from "./catalog";
 import { one, query, tx } from "./db";
 import { env, siteUrl } from "./env";
 import { payMode, stripeClient } from "./payments/stripe";
@@ -18,6 +18,20 @@ export function isPlan(value: unknown): value is Plan {
 
 const eligible = `select p.id from products p where p.kind = 'single' and ${LIVE}
   and exists (select 1 from product_variants v where v.product_id = p.id and v.is_active and v.license_type = 'personal')`;
+
+export async function libraryPreview() {
+  // Use the same eligibility rules as checkout and show a mix of categories.
+  const [summary] = await query<{ total: number; samples: string[] }>(`
+    with library as (${eligible})
+    select (select count(*)::int from library) as total,
+      array(select id from (
+        select p.id, p.is_featured, p.published_at,
+          row_number() over (partition by p.primary_category_id order by p.is_featured desc, p.published_at desc, p.id) as position
+        from library join products p using (id)
+        where exists (select 1 from product_images i where i.product_id=p.id)
+      ) picks order by position, is_featured desc, published_at desc, id limit 3) as samples`);
+  return { total: summary.total, samples: await getCardsById(summary.samples) };
+}
 
 export async function signup(userId: string, plan: Plan, test: boolean) {
   return tx(async q => {

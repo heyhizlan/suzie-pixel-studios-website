@@ -10,7 +10,7 @@ export function AuthForm({ mode, next, google, siteKey, demo }: { mode: "in" | "
   const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v })), q = next === "/account" ? "" : `?next=${encodeURIComponent(next)}`;
   if (a?.step === "code" && a !== again) return (
     <form action={check} className="mt-7 grid gap-5">
-      <p>Check <strong>{a.email}</strong>. Open the sign-in link in this browser or enter the code below if your email includes one.{demo && <> This is the local demo, so look in the <a href="/dev/mailbox" target="_blank" className="link">demo mailbox</a>.</>}</p>
+      <p>Check <strong>{a.email}</strong>. If the email has a code, enter it below. If it has a link, open it in this same browser, because it will not work in another one.{demo && <> This is the local demo, so look in the <a href="/dev/mailbox" target="_blank" className="link">demo mailbox</a>.</>}</p>
       <input type="hidden" name="email" value={a.email} /><input type="hidden" name="next" value={next} /><input type="hidden" name="firstName" value={f.firstName} />{f.marketing && <input type="hidden" name="marketing" value="on" />}
       <div><label className="label" htmlFor="code">Six-digit code</label><input id="code" name="code" className="field h-15 font-display text-3xl font-extrabold tracking-[.3em]" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,8}" maxLength={8} required autoFocus aria-describedby={b?.error ? "code-error" : undefined} /></div>
       {b?.error && <p id="code-error" role="alert" className="font-semibold text-brick">{b.error}</p>}

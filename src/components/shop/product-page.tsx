@@ -4,8 +4,9 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Icon } from "@/components/ui/icons";
 import { EmojiListItem, Markdown } from "@/components/ui/markdown";
 import { Sticker } from "@/components/ui/sticker";
-import { findRedirect, getBoughtTogether, getBundleItems, getBundlesContaining, getProduct, getRelated, getReviews, getSettings, previewProduct, type ProductDTO } from "@/server/catalog";
+import { findRedirect, getBoughtTogether, getBundleItems, getBundlesContaining, getProduct, getRelated, getReviews, getSettings, previewProduct, type CardDTO, type ProductDTO } from "@/server/catalog";
 import { siteUrl } from "@/server/env";
+import { monthlyFreeIds } from "@/server/freebies";
 import { formatMoney, minorFactor } from "@/lib/money";
 import { splitDescription } from "@/lib/describe";
 import { formatDate, productPath } from "@/lib/util";
@@ -46,8 +47,20 @@ function About({ text }: { text: string }) {
 }
 const Fold = ({ title, children, open }: { title: string; children: React.ReactNode; open?: boolean }) => <details open={open} className="group border-b border-line"><summary className="flex min-h-13 list-none items-center justify-between gap-4 py-2 sm:min-h-15 sm:py-3 [&::-webkit-details-marker]:hidden"><h3 className="t-h3 max-sm:text-[1.125rem]">{title}</h3><Icon name="chevron" className="shrink-0 transition-transform group-open:rotate-180" /></summary><div className="max-w-prose pb-6">{children}</div></details>;
 
+/** What a bundle holds. A long one shows the first dozen with pictures and keeps the rest as names, one tap away. */
+function Inside({ items }: { items: CardDTO[] }) {
+  const shown = items.length > 14 ? items.slice(0, 12) : items, rest = items.slice(shown.length);
+  return (
+    <>
+      <ul className="mt-4 grid gap-x-8 gap-y-3 sm:mt-6 sm:gap-y-5 md:grid-cols-2">{shown.map((i) => <li key={i.id}><Link href={productPath(i)} className="group/card grid grid-cols-[6rem_1fr] items-center gap-4 sm:grid-cols-[11rem_1fr]"><ProductThumb images={i.images} fit={i.fit} focus={i.focus} background={i.background} name="" sizes="176px" hover={false} /><span><span className="block font-semibold leading-snug text-ink decoration-tang decoration-[3px] underline-offset-4 group-hover/card:underline sm:text-lg">{i.name}</span><span className="text-muted">{formatMoney(i.price, i.currency)} on its own</span></span></Link></li>)}</ul>
+      {rest.length > 0 && <details className="mt-6"><summary className="btn btn-outline inline-flex list-none [&::-webkit-details-marker]:hidden">See the other {rest.length}</summary><ul className="mt-5 gap-x-8 md:columns-2">{rest.map((i) => <li key={i.id} className="break-inside-avoid"><Link href={productPath(i)} prefetch={false} className="flex min-h-11 items-center justify-between gap-4 border-b border-line py-2 font-semibold text-ink decoration-tang decoration-2 underline-offset-4 hover:underline"><span className="min-w-0">{i.name}</span><span className="shrink-0 font-normal text-muted">{formatMoney(i.price, i.currency)}</span></Link></li>)}</ul></details>}
+    </>
+  );
+}
 export async function ProductView({ slug, kind, preview }: { slug: string; kind: "single" | "bundle"; preview?: boolean }) {
-  const p = await (preview ? previewProduct(slug) : getProduct(slug));
+  const found = await (preview ? previewProduct(slug) : getProduct(slug)), freebie = !!found && (await monthlyFreeIds()).includes(found.id);
+  // A freebie of the month keeps its price in the catalogue. Only the personal license is free here.
+  const p = found && freebie ? { ...found, price: 0, variants: found.variants.map((v) => (v.licenseType === "personal" ? { ...v, price: 0, was: v.was ?? v.price } : v)) } : found;
   if (!p || p.kind !== kind) {
     const here = `/${kind === "bundle" ? "bundles" : "products"}/${slug}`, to = p ? productPath(p) : await findRedirect(here);
     if (to && to !== here) permanentRedirect(to);
@@ -70,18 +83,19 @@ export async function ProductView({ slug, kind, preview }: { slug: string; kind:
             {p.ratingCount > 0 && <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold hover:underline"><Stars n={p.ratingAvg!} />{p.ratingAvg} from {p.ratingCount} {p.ratingCount === 1 ? "review" : "reviews"}</a>}
             {p.shortDescription && <p className="mt-3 max-w-prose text-[1.0625rem]">{p.shortDescription}</p>}
             {bundle && save > 0 && <p className="mt-4 inline-block rounded-xl border-2 border-ink bg-butter px-3 py-1.5 font-semibold text-ink">{inside.length} printables, worth {m(each)} separately. You save {m(save)}.</p>}
+            {freebie && <p className="mt-4 inline-block rounded-xl border-2 border-ink bg-mint px-3 py-1.5 font-semibold text-ink">Freebie of the month. Claim it before the month ends and it stays yours.</p>}
             <BuyBox product={{ id: p.id, name: p.name, category: p.category }} variants={p.variants} path={productPath(p)} />
             <p className="mt-3 rounded-2xl border-2 border-ink bg-peach px-4 py-3 text-[.9375rem] leading-snug text-ink sm:mt-5 sm:leading-normal"><strong>This is a digital product.</strong> No physical item will be shipped. Files are ready in your account as soon as payment is confirmed.</p>
             <dl className="mt-4 grid grid-cols-[auto_1fr] sm:mt-5 gap-x-6 gap-y-2 text-[.9688rem]">{facts.map(([k, v]) => <div key={k} className="contents"><dt className="text-muted">{k}</dt><dd className="font-semibold text-ink">{v}</dd></div>)}</dl>
             <p className="mt-4 text-sm text-muted sm:mt-5">Pay by card or digital wallet through Stripe. We never see your card details. <Link href="/refunds" className="link">Refund policy</Link></p>
           </div></div>
         </div>
-        {bundle && <section className="mt-10 sm:mt-16"><h2 className="t-h2">In the bundle</h2><ul className="mt-6 grid gap-x-8 gap-y-5 md:grid-cols-2">{inside.map((i) => <li key={i.id}><Link href={productPath(i)} className="group/card grid grid-cols-[8.5rem_1fr] items-center gap-4 sm:grid-cols-[11rem_1fr]"><ProductThumb images={i.images} fit={i.fit} focus={i.focus} background={i.background} name="" sizes="176px" hover={false} /><span><span className="block font-semibold leading-snug text-ink decoration-tang decoration-[3px] underline-offset-4 group-hover/card:underline sm:text-lg">{i.name}</span><span className="text-muted">{m(i.price)} on its own</span></span></Link></li>)}</ul></section>}
+        {bundle && <section className="mt-10 sm:mt-16"><h2 className="t-h2">In the bundle</h2><Inside items={inside} /></section>}
         <div className="mt-8 grid gap-x-16 gap-y-6 sm:mt-14 sm:gap-y-10 lg:mt-20 lg:grid-cols-[1fr_1.25fr]">
           <div>
             {!bundle && p.included.length === 0 && about.receive && <section><h2 className="t-h2">{about.receive.title}</h2><Markdown text={about.receive.text} className="prose-studio mt-3 max-w-prose sm:mt-5 sm:text-[1.0625rem]" /></section>}
             {!bundle && p.included.length > 0 && <section><h2 className="t-h2">What you get</h2><ul className="pixel-list mt-5 grid gap-2 text-[1.0625rem]">{p.included.map((x) => <EmojiListItem key={x} text={x} />)}</ul></section>}
-            {about.intro && <section className={bundle ? "" : "mt-7 first:mt-0 sm:mt-10"}><h2 className="t-h3">About this printable</h2><About text={about.intro} /></section>}
+            {about.intro && <section className={bundle ? "" : "mt-7 first:mt-0 sm:mt-10"}><h2 className="t-h3">About this {bundle ? "bundle" : "printable"}</h2><About text={about.intro} /></section>}
           </div>
           <div className="border-t border-line">
             {(bundle || p.included.length > 0) && about.receive && <Fold title={about.receive.title}><Markdown text={about.receive.text} /></Fold>}

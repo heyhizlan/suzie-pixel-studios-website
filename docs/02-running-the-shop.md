@@ -37,6 +37,8 @@ Set a sale price with an optional start and end. The old price shows crossed out
 
 Make the single printables first, then **Bundles** and tick what goes in. The shop works out what people save. Someone who bought a bundle keeps what was in it that day, even if you change it later.
 
+The covers of the first 16 live in `public/covers` and were drawn from the listing pictures with `scripts/build-bundle-covers.mjs`. The Everything Bundle does not grow by itself: new printables have to be ticked.
+
 ## Orders
 
 - **Paid**: done, nothing for you to do. Downloads unlock by themselves.
@@ -60,6 +62,12 @@ Only owners can export the customer list. Only write to people who said yes to e
 ## Digital files
 
 Every file in one list, broken ones first. Worth a look once a month: press **Check the next 25** and go through them.
+
+## Freebies
+
+They run themselves. On the 1st of each month, in the store's time zone, the shop draws four printables at random and makes the personal license free until the month ends. A fifth one is the mystery: it stays hidden until the 15th. Nothing repeats until everything had a turn, and printables with a file go first.
+
+Whoever claims one keeps it. Afterwards it goes back to its normal price by itself. Don't want a pick? Unpublish it and the shop draws another. Anything priced at 0 is listed as always free.
 
 ## Homepage
 

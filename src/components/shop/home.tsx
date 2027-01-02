@@ -57,12 +57,12 @@ export function Collections({ c, list }: { c: C; list: { c: CollectionDTO; items
         {list.slice(0, 4).map(({ c: k, items }, i) => {
           const tall = i === 0, wide = i === 1, im = (n: number) => items[n]?.images[1] ?? items[n]?.images[0];
           return (
-            <Link key={k.id} href={`/collections/${k.slug}`} className={cx("group lift panel relative flex min-h-[15rem] flex-col overflow-hidden p-5 sm:min-h-[21rem] sm:p-6 transition-[translate,box-shadow] duration-200 lg:p-8", area[i], list.length < 4 && i > 0 && "lg:col-span-7")} style={{ backgroundColor: k.tint }}>
+            <Link key={k.id} href={`/collections/${k.slug}`} className={cx("group lift panel relative flex min-h-[17rem] flex-col overflow-hidden p-5 sm:min-h-[21rem] sm:p-6 transition-[translate,box-shadow] duration-200 lg:p-8", area[i], list.length < 4 && i > 0 && "lg:col-span-7")} style={{ backgroundColor: k.tint }}>
               <span className={cx("relative z-10 block", wide ? "max-w-[17rem] sm:max-w-[42%] lg:max-w-[15rem]" : "max-w-[19rem]")}>
                 <span className={cx("block font-display font-extrabold leading-none tracking-tight text-ink [text-wrap:balance]", tall ? "text-[clamp(2rem,1.4rem+2.2vw,3.5rem)]" : "text-[clamp(1.6rem,1.3rem+.9vw,2.15rem)]")}>{k.name}</span>
                 <span className="mt-2.5 block text-ink/85">{k.tagline}</span>
               </span>
-              <span aria-hidden="true" className={cx("pointer-events-none absolute transition-transform duration-300 ease-(--ease-paper) group-hover:-translate-y-2", tall ? "inset-x-0 bottom-0 h-[54%] lg:h-[60%]" : wide ? "bottom-0 right-0 h-[54%] w-full sm:h-full sm:w-[58%]" : "inset-x-0 bottom-0 h-[48%] lg:h-[42%]")}>
+              <span aria-hidden="true" className={cx("pointer-events-none absolute transition-transform duration-300 ease-(--ease-paper) group-hover:-translate-y-2", tall ? "inset-x-0 bottom-0 h-[46%] sm:h-[54%] lg:h-[60%]" : wide ? "bottom-0 right-0 h-[54%] w-full sm:h-full sm:w-[58%]" : "inset-x-0 bottom-0 h-[46%] sm:h-[48%] lg:h-[42%]")}>
                 {(tall ? [["left-[6%] top-[16%] w-[46%]", -7], ["left-[46%] top-0 w-[50%]", 6]] as const : wide ? [["left-[8%] top-[24%] w-[38%] sm:left-[4%] sm:top-[34%] sm:w-[42%]", -6], ["left-[42%] top-[4%] w-[40%] sm:left-[44%] sm:top-[12%] sm:w-[46%]", 7]] as const : [["left-[12%] top-[14%] w-[44%]", -8], ["left-[50%] top-[2%] w-[44%]", 5]] as const).map(([cls, r], n) => { const m = im(n); return m && <span key={n} className={cx("sheet absolute block", cls)} style={{ rotate: `${r}deg` }}><Picture image={m} alt="" sizes="(min-width: 1024px) 22vw, 45vw" className="block h-auto w-full" /></span>; })}
               </span>
             </Link>
@@ -89,6 +89,7 @@ export function Favorites({ heading, items }: { heading: string; items: CardDTO[
 /** The receipt is real arithmetic: every line is what the printable costs on its own today. */
 export function BundlePromo({ c, bundle, items }: { c: C; bundle: ProductDTO; items: CardDTO[] }) {
   const each = items.reduce((s, i) => s + i.price, 0), save = each - bundle.price, m = (n: number) => formatMoney(n, bundle.currency), im = bundle.images[0];
+  const lines = items.length > 8 ? items.slice(0, 7) : items, others = items.slice(lines.length);
   return (
     <section className="wave-t wave-b mt-12 bg-butter sm:mt-20 lg:mt-28">
       <div className="wrap grid items-center gap-x-16 gap-y-8 py-12 sm:py-16 lg:grid-cols-[1.25fr_1fr] lg:py-24">
@@ -101,7 +102,7 @@ export function BundlePromo({ c, bundle, items }: { c: C; bundle: ProductDTO; it
           <div className="receipt px-6 pb-9 pt-7 sm:px-8">
             <h3 className="t-h3">{bundle.name}</h3>
             <p className="mt-1 text-muted">{items.length} printables, one download page</p>
-            <dl className="mt-5 border-y-2 border-dashed border-line py-3">{items.map((i) => <div key={i.id} className="flex justify-between gap-4 py-1.5"><dt className="min-w-0">{i.name}</dt><dd className="shrink-0 tabular-nums">{m(i.price)}</dd></div>)}</dl>
+            <dl className="mt-5 border-y-2 border-dashed border-line py-3">{lines.map((i) => <div key={i.id} className="flex justify-between gap-4 py-1.5"><dt className="min-w-0">{i.name}</dt><dd className="shrink-0 tabular-nums">{m(i.price)}</dd></div>)}{others.length > 0 && <div className="flex justify-between gap-4 py-1.5"><dt>{others.length} more printables</dt><dd className="shrink-0 tabular-nums">{m(others.reduce((s, i) => s + i.price, 0))}</dd></div>}</dl>
             <dl className="mt-3 tabular-nums">
               {save > 0 && <div className="flex justify-between gap-4 text-muted"><dt>Bought one by one</dt><dd><s>{m(each)}</s></dd></div>}
               <div className="flex items-baseline justify-between gap-4 font-display text-2xl font-extrabold text-ink"><dt>Bundle</dt><dd>{m(bundle.price)}</dd></div>

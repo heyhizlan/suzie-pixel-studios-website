@@ -145,8 +145,9 @@ export const previewProduct = async (slug: string) => loadProduct(await getFx(),
 
 export const getBundleItems = priced("bundleItems", async (fx, bundleId: string): Promise<CardDTO[]> =>
   (await query(`select ${CARD_COLS(fx)} ${CARD_FROM} join bundle_items bi on bi.product_id = p.id where bi.bundle_id = $1 order by bi.position`, [bundleId])).map(card));
+/** Smallest first, so a printable points to the set made for it before the one that holds the whole shop. */
 export const getBundlesContaining = priced("bundlesWith", async (fx, productId: string): Promise<CardDTO[]> =>
-  (await query(`select ${CARD_COLS(fx)} ${CARD_FROM} join bundle_items bi on bi.bundle_id = p.id where bi.product_id = $1 and ${LIVE} order by p.name`, [productId])).map(card));
+  (await query(`select ${CARD_COLS(fx)} ${CARD_FROM} join bundle_items bi on bi.bundle_id = p.id where bi.product_id = $1 and ${LIVE} order by item_count, p.name`, [productId])).map(card));
 
 /** Same category first, then shared tags and occasions. */
 export const getRelated = priced("related", async (fx, productId: string, limit: number): Promise<CardDTO[]> =>

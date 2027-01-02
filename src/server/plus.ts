@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { getCardsById, LIVE } from "./catalog";
 import { one, query, tx } from "./db";
@@ -17,6 +18,11 @@ export function isPlan(value: unknown): value is Plan {
 
 const eligible = `select p.id from products p where p.kind = 'single' and ${LIVE}
   and exists (select 1 from product_variants v where v.product_id = p.id and v.is_active and v.license_type = 'personal')`;
+
+/** How many printables Suzie+ opens today. Shown on every page, so it is remembered for a while. */
+export const libraryTotal = unstable_cache(async () =>
+  (await one<{ total: number }>(`select count(*)::int as total from (${eligible}) library`))?.total ?? 0,
+["v1", "library-total"], { tags: ["catalog"], revalidate: 600 });
 
 export async function libraryPreview() {
   // Use the same eligibility rules as checkout and show a mix of categories.

@@ -68,6 +68,10 @@ Things move when you touch them, briefly. Visitors who ask for less motion get n
 
 Short. Say what the button does. No hype, no countdowns, no "only 3 left" for a PDF.
 
+## Black bar
+
+The ink strip at the very top of every shop page (`src/components/shop/promo-bar.tsx`): the selling points, then the lowest Suzie+ price per month, with the yearly amount beside it. The printable count and the price are read from the shop, so they stay right on their own. It scrolls away, the nav stays. Only claims that are true today go in it.
+
 ## Floating nav
 
 The header is a cream pill with an ink outline that stays in view while scrolling. It floats over the page: `main` is padded by `--nav`, and a section that starts a page with colour takes `under-nav`, so its colour runs up behind the pill. Shop all expands the pill in place. The links stay still while the bottom edge moves. Guests can register for monthly freebies, and signed-in members can browse them directly.

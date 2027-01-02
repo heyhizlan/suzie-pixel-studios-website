@@ -9,6 +9,7 @@ import { sourceOf } from "@/server/analytics";
 import { sniffImage } from "@/server/media";
 import { friendly } from "@/server/auth/supabase";
 
+import { splitDescription } from "@/lib/describe";
 const line = (unit: number, i = 0, cat = "a"): PriceLine => ({ variantId: `v${i}`, productId: `p${i}`, categoryIds: [cat], unit, list: unit });
 const d = (o: Partial<Discount>): Discount => ({ id: "d", code: "X", description: "", kind: "percent", value: 10, isAutomatic: false, minSubtotal: 0, scope: "all", categoryIds: [], productIds: [], ...o });
 afterEach(() => vi.unstubAllEnvs());
@@ -59,4 +60,14 @@ describe("sign-in messages", () => {
     expect(friendly({ code: "email_address_invalid", message: 'Email address "shopper@example.test" is invalid' })).toMatch(/email address/);
     expect(friendly({ code: "otp_expired", message: "Token has expired or is invalid" })).toMatch(/code is not right/);
   });
+});
+
+describe("splitDescription", () => {
+  it("keeps the opening, lifts out what the buyer gets and joins the policies at the end", () => {
+    const d = splitDescription("Hello.\n\nMore.\n\n## Shop policies\n\nNo refunds.\n\n## You will receive\n\n- 1 PDF\n\n## You may not\n\n- Resell\n\n## Perfect for\n\n- Classrooms");
+    expect(d.intro).toBe("Hello.\n\nMore.");
+    expect(d.receive).toEqual({ title: "You will receive", text: "- 1 PDF" });
+    expect(d.rest).toEqual([{ title: "Perfect for", text: "- Classrooms" }, { title: "Shop policies", text: "No refunds.\n\n### You may not\n\n- Resell" }]);
+  });
+  it("leaves a plain description whole", () => expect(splitDescription("Just text.")).toEqual({ intro: "Just text.", receive: null, rest: [] }));
 });

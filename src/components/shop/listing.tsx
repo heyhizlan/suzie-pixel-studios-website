@@ -40,7 +40,7 @@ export async function Listing({ search, base = {}, hide = [], cols = "lg:grid-co
           <Results>
             {res.items.length ? <ProductGrid items={res.items} className={cols} priorityCount={4} heading="h2" /> : <NothingFound q={p.q[0]} clear={path} />}
             {res.pages > 1 && (
-              <nav aria-label="Pages" className="mt-14 flex items-center justify-center gap-1.5">
+              <nav aria-label="Pages" className="mt-9 flex sm:mt-14 items-center justify-center gap-1.5">
                 {res.page > 1 && <Link rel="prev" href={href(res.page - 1)} className="btn btn-outline btn-sm">Previous</Link>}
                 <ul className="flex gap-1">{nums.map((n, i) => <li key={n} className="flex items-center">{i > 0 && n - nums[i - 1] > 1 && <span className="px-1 text-muted">…</span>}<Link href={href(n)} aria-label={`Page ${n}`} aria-current={n === res.page ? "page" : undefined} className="grid h-11 min-w-11 place-items-center rounded-full border-[2.5px] border-transparent font-bold text-ink hover:bg-peach aria-[current]:border-ink aria-[current]:bg-orange">{n}</Link></li>)}</ul>
                 {res.page < res.pages && <Link rel="next" href={href(res.page + 1)} className="btn btn-outline btn-sm">Next</Link>}

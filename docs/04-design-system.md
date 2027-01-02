@@ -68,6 +68,16 @@ Things move when you touch them, briefly. Visitors who ask for less motion get n
 
 Short. Say what the button does. No hype, no "only 3 left" for a PDF. The one countdown is the mystery freebie, and it runs to a real date that is the same for everyone.
 
+## On a phone
+
+Short pages that still show the products. Below 640 px:
+
+- `shelf` turns a product row into one you swipe sideways. `shelf-2` stacks two rows. Every product stays on the page, the cut-off card says there is more. Listings keep the two-column grid.
+- `phone-fold` folds the footer links and longer answers. From tablet up it is always open.
+- Product names get the full width of a narrow card, with the button beside the price.
+- A product page leads with what the buyer receives. Every other `## ` part of the description becomes a fold, on all screens (`src/lib/describe.ts`).
+- Section gaps are about half of the desktop ones.
+
 ## Floating nav
 
 The header is a cream pill with an ink outline that stays in view while scrolling. It floats over the page: `main` is padded by `--nav`, and a section that starts a page with colour takes `under-nav`, so its colour runs up behind the pill. Shop all expands the pill in place. The links stay still while the bottom edge moves. Guests can register for monthly freebies, and signed-in members can browse them directly.

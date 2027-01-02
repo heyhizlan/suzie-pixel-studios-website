@@ -124,6 +124,7 @@
 
   @media (max-width: 64rem) { .grid-paper { background-image: linear-gradient(160deg, #5a38bc, #7452de 45%, #8e70f9 75%, #6741cb); background-size: cover; } }
   .pick-stage { width: 100%; max-width: 34rem; margin-inline: auto; padding-block: 3rem 2.5rem; }
+  @media (max-width: 39.99rem) { .pick-stage { padding-block: 2rem 1.75rem; } .pick-stage .pick-stack { width: 68%; } .pick-stage .pick-paper { padding: .5rem; } }
   .pick-stack { width: 71%; max-width: 23rem; position: relative; margin-inline: auto; isolation: isolate; touch-action: pan-y pinch-zoom; }
   .pick-paper { padding: .75rem; background: white; border-radius: 1.25rem; box-shadow: 0 9px 24px #28156133; transition: transform .45s var(--ease-paper); }
   .pick-paper[data-order="0"] { position: relative; z-index: 3; }
@@ -234,6 +235,28 @@
     dialog.drawer[open] { translate: 100% 0; } dialog.drawer.left[open] { translate: -100% 0; }
     dialog.topsheet[open] { translate: 0 -24px; opacity: 0; } dialog.modal[open] { opacity: 0; translate: 0 12px; }
     dialog[open]::backdrop { background: rgb(33 29 22 / 0); }
+  }
+}
+
+@layer components {
+  /* Phones only. A product row becomes a shelf you swipe sideways; the cut-off card at the edge says there is more. */
+  @media (max-width: 39.99rem) {
+    .shelf { --edge: max(1rem, 4vw); grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: 43%; row-gap: 1.25rem !important; margin-inline: calc(-1 * var(--edge)); padding: .25rem var(--edge); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); scrollbar-width: none; }
+    .shelf::-webkit-scrollbar { display: none; }
+    .shelf > *, .shelf > ul > * { scroll-snap-align: start; }
+    .shelf-2 { grid-template-rows: auto auto; }
+    .shelf-icons { grid-auto-columns: 5.75rem; }
+    .btn-big { min-height: 3.25rem; padding-inline: 1.75rem; }
+  }
+  /* Folded on a phone, always open from tablet up. Browsers without ::details-content keep the fold everywhere, so nothing is ever out of reach. */
+  .phone-fold > summary > svg { transition: rotate .2s; }
+  .phone-fold[open] > summary > svg { rotate: 180deg; }
+  @supports selector(::details-content) {
+    @media (min-width: 40rem) {
+      .phone-fold::details-content { content-visibility: visible; display: block; block-size: auto; }
+      .phone-fold > summary { pointer-events: none; }
+      .phone-fold > summary.link { display: none !important; }
+    }
   }
 }
 

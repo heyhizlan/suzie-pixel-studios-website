@@ -36,7 +36,7 @@ export function Hero({ c, sheets }: { c: C; sheets: { p: CardDTO; image: number 
             const im = p.images[image] ?? p.images[0], s = SPREAD[i];
             return im && (
               <Link key={p.id} href={productPath(p)} aria-label={p.name} className={cx("absolute block", s.box)} style={{ rotate: `${s.tilt}deg`, zIndex: s.z }}>
-                <span className="settle sheet lift block transition-[translate,box-shadow] duration-200" style={{ animationDelay: `${i * 90}ms` }}><Picture image={im} sizes="(min-width: 1024px) 21vw, 38vw" alt="" priority className="block h-auto w-full" /></span>
+                <span className="settle sheet lift block transition-[translate] duration-200" style={{ animationDelay: `${i * 90}ms` }}><Picture image={im} sizes="(min-width: 1024px) 21vw, 38vw" alt="" priority className="block h-auto w-full" /></span>
               </Link>
             );
           })}
@@ -109,7 +109,7 @@ export function BundlePromo({ c, bundle, items }: { c: C; bundle: ProductDTO; it
         <div>
           <h2 className="t-h1 max-w-[10em]">{c.heading}</h2>
           <p className="mt-4 max-w-md text-[1.0625rem] text-ink">{c.body}</p>
-          {im && <Link href={productPath(bundle)} aria-label={bundle.name} className="panel relative mt-9 block max-w-2xl bg-white p-2 shadow-large sm:p-3 lg:-rotate-[1.2deg]"><Picture image={im} alt={im.alt} sizes="(min-width: 1024px) 48vw, 92vw" className="h-auto w-full rounded-[1.125rem]" />{save > 0 && <Ticket top="Save" className="absolute -right-3 -top-9 w-32 sm:-right-8 sm:w-40">{m(save)}</Ticket>}</Link>}
+          {im && <Link href={productPath(bundle)} aria-label={bundle.name} className="relative mt-9 block max-w-2xl rounded-(--radius-panel) bg-white p-2 sm:p-3 lg:-rotate-[1.2deg]"><Picture image={im} alt={im.alt} sizes="(min-width: 1024px) 48vw, 92vw" className="h-auto w-full rounded-[1.125rem]" />{save > 0 && <Ticket top="Save" className="absolute -right-3 -top-9 w-32 sm:-right-8 sm:w-40">{m(save)}</Ticket>}</Link>}
         </div>
         <div className="receipt-cut mx-auto w-full max-w-md lg:rotate-[1.6deg]">
           <div className="receipt px-6 pb-9 pt-7 sm:px-8">

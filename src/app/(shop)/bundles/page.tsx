@@ -1,3 +1,4 @@
+import { EmojiListItem } from "@/components/ui/markdown";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Crumbs, PageHead } from "@/components/shop/crumbs";
@@ -19,7 +20,7 @@ export default async function Bundles() {
             <ProductThumb images={b.images} fit={b.fit} focus={b.focus} background={b.background} name={b.name} sizes="(min-width: 768px) 46vw, 92vw" priority={i < 2} hover={false} />
             <WishButton info={b} className="absolute right-3 top-3 z-10 border-2 border-ink bg-cream" />
             <div className="mt-4 flex items-start justify-between gap-4"><h2 className="t-h3"><Link href={`/bundles/${b.slug}`} className="after:absolute after:inset-0 decoration-tang decoration-4 underline-offset-4 group-hover/card:underline">{b.name}</Link></h2><p className="shrink-0 text-right text-lg"><Price price={b.price} was={null} currency={b.currency} />{save > 0 && <span className="block text-sm font-semibold text-leaf">Save {formatMoney(save, b.currency)}</span>}</p></div>
-            <ul className="pixel-list mt-2 text-muted">{inside.map((x) => <li key={x.id}>{x.name}</li>)}</ul>
+            <ul className="pixel-list mt-2 text-muted">{inside.map((x) => <EmojiListItem key={x.id} text={x.name} />)}</ul>
           </article></li>); })}
       </ul>
     </>

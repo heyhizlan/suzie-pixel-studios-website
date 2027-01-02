@@ -9,15 +9,15 @@ import { Picture } from "./product-image";
 /** Desktop: every page laid out on the table, in its own proportions. Phone: swipe through them. */
 export function Gallery({ images, name, fallback }: { images: ImageDTO[]; name: string; fallback: string }) {
   const [zoom, setZoom] = useState<number | null>(null), [at, setAt] = useState(0), [all, setAll] = useState(false), strip = useRef<HTMLUListElement>(null);
-  if (!images.length) return <div className="grid aspect-[5/4] panel place-items-center text-muted" style={{ background: fallback }}>Pictures are on their way.</div>;
+  if (!images.length) return <div className="grid aspect-[5/4] place-items-center rounded-(--radius-panel) text-muted" style={{ background: fallback }}>Pictures are on their way.</div>;
   const move = (d: number) => setZoom((z) => (z === null ? z : (z + d + images.length) % images.length)), z = zoom === null ? null : images[zoom], limit = all ? images.length : 5;
   const scrollTo = (i: number) => { const el = strip.current!; el.scrollTo({ left: el.clientWidth * i, behavior: "smooth" }); };
   return (
     <div className="min-w-0">
-      <ul ref={strip} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} tabIndex={0} aria-label={`Pictures of ${name}`} className="scrollbar-none flex snap-x border-ink max-lg:rounded-(--radius-panel) max-lg:border-[3px] snap-mandatory overflow-x-auto bg-(--bg) lg:mx-0 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:overflow-visible lg:bg-transparent" style={{ "--bg": images[0].background ?? fallback } as React.CSSProperties}>
+      <ul ref={strip} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} tabIndex={0} aria-label={`Pictures of ${name}`} className="scrollbar-none flex snap-x max-lg:rounded-(--radius-panel) snap-mandatory overflow-x-auto bg-(--bg) lg:mx-0 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:overflow-visible lg:bg-transparent" style={{ "--bg": images[0].background ?? fallback } as React.CSSProperties}>
         {images.map((im, i) => (
           <li key={im.url} className={cx("flex w-full shrink-0 snap-center items-center lg:block", i === 0 && "lg:col-span-2", i >= limit && "lg:hidden")}>
-            <button type="button" onClick={() => setZoom(i)} aria-label={`Zoom picture ${i + 1} of ${images.length}`} className="group relative flex aspect-[5/4] w-full cursor-zoom-in items-center lg:block lg:aspect-auto overflow-hidden lg:rounded-(--radius-panel) lg:border-[3px] lg:border-ink" style={{ background: im.background ?? fallback }}>
+            <button type="button" onClick={() => setZoom(i)} aria-label={`Zoom picture ${i + 1} of ${images.length}`} className="group relative flex aspect-[5/4] w-full cursor-zoom-in items-center lg:block lg:aspect-auto overflow-hidden lg:rounded-(--radius-panel)" style={{ background: im.background ?? fallback }}>
               <Picture image={im} alt={im.alt || `${name}, picture ${i + 1}`} priority={i === 0} sizes={i === 0 ? "(min-width: 1024px) 56vw, 100vw" : "(min-width: 1024px) 28vw, 100vw"} className="mx-auto block h-full w-full object-contain lg:h-auto lg:max-h-[46rem]" />
               <span className="absolute bottom-3 right-3 hidden rounded-full border-2 border-ink bg-butter p-2 text-ink opacity-0 transition-opacity group-hover:opacity-100 lg:block"><Icon name="zoom" size={20} /></span>
             </button>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Icon } from "@/components/ui/icons";
-import { Markdown } from "@/components/ui/markdown";
+import { EmojiListItem, Markdown } from "@/components/ui/markdown";
 import { Sticker } from "@/components/ui/sticker";
 import { findRedirect, getBoughtTogether, getBundleItems, getBundlesContaining, getProduct, getRelated, getReviews, getSettings, previewProduct, type ProductDTO } from "@/server/catalog";
 import { siteUrl } from "@/server/env";
@@ -73,21 +73,37 @@ export async function ProductView({ slug, kind, preview }: { slug: string; kind:
         {bundle && <section className="mt-16"><h2 className="t-h2">In the bundle</h2><ul className="mt-6 grid gap-x-8 gap-y-5 md:grid-cols-2">{inside.map((i) => <li key={i.id}><Link href={productPath(i)} className="group/card grid grid-cols-[8.5rem_1fr] items-center gap-4 sm:grid-cols-[11rem_1fr]"><ProductThumb images={i.images} fit={i.fit} focus={i.focus} background={i.background} name="" sizes="176px" hover={false} /><span><span className="block font-semibold leading-snug text-ink decoration-tang decoration-[3px] underline-offset-4 group-hover/card:underline sm:text-lg">{i.name}</span><span className="text-muted">{m(i.price)} on its own</span></span></Link></li>)}</ul></section>}
         <div className="mt-14 grid gap-x-16 gap-y-10 lg:mt-20 lg:grid-cols-[1fr_1.25fr]">
           <div>
-            {!bundle && p.included.length > 0 && <section><h2 className="t-h2">What you get</h2><ul className="pixel-list mt-5 grid gap-2 text-[1.0625rem]">{p.included.map((x) => <li key={x}>{x}</li>)}</ul></section>}
+            {!bundle && p.included.length > 0 && <section><h2 className="t-h2">What you get</h2><ul className="pixel-list mt-5 grid gap-2 text-[1.0625rem]">{p.included.map((x) => <EmojiListItem key={x} text={x} />)}</ul></section>}
             {p.description && <section className={bundle ? "" : "mt-10"}><h2 className="t-h3">About this printable</h2><Markdown text={p.description} className="prose-studio mt-3 max-w-prose text-[1.0625rem]" /></section>}
           </div>
           <div className="border-t border-line">
             {p.howToUse && <Fold title="How to use it" open><Markdown text={p.howToUse} /></Fold>}
             {p.printing && <Fold title="Printing"><Markdown text={p.printing} /></Fold>}
             {p.software && <Fold title="What you need"><p>{p.software}.</p></Fold>}
+            <Fold title="FAQ">
+              <dl className="space-y-4">
+                {p.faqs.length ? p.faqs.map(({ q, a }) => (
+                  <div key={q}><dt className="font-semibold">{q}</dt><dd className="mt-1 text-muted">{a}</dd></div>
+                )) : <>
+                  <div><dt className="font-semibold">Where do I get my files?</dt><dd className="mt-1 text-muted">Open <Link className="link" href="/account/downloads">My downloads</Link> after your payment is confirmed or after you claim a free printable.</dd></div>
+                  <div><dt className="font-semibold">Can I print at home?</dt><dd className="mt-1 text-muted">Yes. You can also use a school printer or a copy shop. See our <Link className="link" href="/guides">printing guides</Link> for help choosing settings.</dd></div>
+                </>}
+              </dl>
+              <p className="mt-4"><Link className="link" href="/faq">See all FAQs</Link></p>
+            </Fold>
             <Fold title="License"><Markdown text={p.licenseNote || "The personal and classroom license covers your own home, or the students you teach. Print as many copies as you need. Please do not share, resell or upload the files."} /><p className="mt-3"><Link className="link" href="/licensing">Read the full license</Link></p></Fold>
-            {p.faqs.map((f) => <Fold key={f.q} title={f.q}><p>{f.a}</p></Fold>)}
           </div>
         </div>
         {bundles.length > 0 && <section className="mt-16 flex flex-col gap-6 panel bg-butter shadow-medium p-6 sm:flex-row sm:items-center sm:p-8"><Sticker name="books" size={96} tilt={-6} /><div className="flex-1"><h2 className="t-h3">Cheaper in a set</h2><p className="mt-1.5 text-ink">This printable is part of the {bundles[0].name}, {bundles[0].itemCount} printables for {formatMoney(bundles[0].price, bundles[0].currency)}.</p></div><Link href={productPath(bundles[0])} className="btn btn-ink">See the bundle</Link></section>}
         {together.length > 0 && <section className="mt-20"><h2 className="t-h2 mb-6">Often bought together</h2><ProductGrid items={together} className="lg:grid-cols-4" /></section>}
         <section id="reviews" className="mt-16 empty:hidden">{reviews.length > 0 && <><h2 className="t-h2">Reviews</h2><ul className="mt-6 grid gap-x-10 gap-y-7 md:grid-cols-2">{reviews.map((r) => <li key={r.id}><Stars n={r.rating} />{r.body && <p className="mt-1.5">{r.body}</p>}<p className="mt-1 text-sm text-muted">{r.name}, {formatDate(r.date)}</p></li>)}</ul></>}<ReviewForm productId={p.id} /></section>
-        {related.length > 0 && <section className="mt-20"><h2 className="t-h2 mb-6">You might also print</h2><ProductGrid items={related} className="lg:grid-cols-4" /></section>}
+        {related.length > 0 && <section className="mt-20">
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <h2 className="t-h2">You might also print</h2>
+            <Link href={p.categorySlug ? `/categories/${p.categorySlug}` : "/shop"} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-transparent px-3 text-sm font-semibold text-muted transition-colors hover:border-ink hover:text-ink">See more</Link>
+          </div>
+          <ProductGrid items={related} className="lg:grid-cols-4" />
+        </section>}
       </div>
       <RecentlyViewed current={{ id: p.id }} />
     </>

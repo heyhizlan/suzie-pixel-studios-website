@@ -38,7 +38,7 @@ Fonts are served from the shop itself. Sizes grow with the screen: `t-hero`, `t-
 
 ## Artwork
 
-Product pictures sit in a 5:4 frame and are always shown whole. Never stretched, never cropped unless you ask for it on that picture.
+Product pictures use borderless frames. Card images sit in a 5:4 frame and are always shown whole. Never stretched, never cropped unless you ask for it on that picture.
 
 ## Stickers
 

@@ -11,7 +11,7 @@ const size = (n: number | null) => (!n ? "" : n > 1048576 ? `, ${(n / 1048576).t
 export function LibraryCard({ i, compact }: { i: LibraryItem; compact?: boolean }) {
   return (
     <li className="grid gap-x-6 gap-y-4 border-t border-line py-6 sm:grid-cols-[11rem_1fr]">
-      <div className="self-start overflow-hidden rounded-(--radius-card) border-[2.5px] border-ink" style={{ background: i.background ?? "var(--color-beige)" }}>{i.image && <img src={i.image} alt="" width={240} height={192} className="aspect-[5/4] w-full object-contain" loading="lazy" />}</div>
+      <div className="self-start overflow-hidden rounded-(--radius-card)" style={{ background: i.background ?? "var(--color-beige)" }}>{i.image && <img src={i.image} alt="" width={240} height={192} className="aspect-[5/4] w-full object-contain" loading="lazy" />}</div>
       <div className="min-w-0">
         <h2 className="t-h3">{i.live ? <Link className="hover:text-rust" href={`/${i.kind === "bundle" ? "bundles" : "products"}/${i.slug}`}>{i.name}</Link> : i.name}</h2>
         <p className="mt-1 text-sm text-muted">{i.source === "free" ? "Free printable, claimed" : i.source === "admin" ? "Added by the studio" : "Bought"} {formatDate(i.since)}{i.orderId && <>, order <Link className="underline underline-offset-2 hover:text-rust" href={`/account/orders/${i.orderId}`}>{i.orderNumber}</Link></>}{i.license === "extended" && ", school-wide license"}</p>

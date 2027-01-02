@@ -11,7 +11,7 @@ export function Line({ l, large }: { l: CartLine; large?: boolean }) {
   const { remove } = useShop(), info = { id: l.productId, name: l.name, price: l.unit };
   return (
     <li className="grid grid-cols-[6.5rem_1fr_auto] gap-x-4 py-4 sm:grid-cols-[7.5rem_1fr_auto]">
-      <Link href={productPath(l)} className="self-start overflow-hidden rounded-xl border-2 border-ink" style={{ background: l.background ?? "var(--color-beige)" }} tabIndex={-1} aria-hidden="true">
+      <Link href={productPath(l)} className="self-start overflow-hidden rounded-xl" style={{ background: l.background ?? "var(--color-beige)" }} tabIndex={-1} aria-hidden="true">
         {l.image && <img src={l.image} alt="" width={150} height={120} className="aspect-[5/4] w-full object-contain" />}
       </Link>
       <div className="min-w-0">

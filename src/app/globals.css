@@ -98,9 +98,8 @@
   .check[type="checkbox"]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.500 12.500l5 5 10-11' fill='none' stroke='%23211d16' stroke-width='4.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
   .check[type="radio"]:checked { box-shadow: inset 0 0 0 3.5px #fff; }
 
-  /* The orange pixel from the wordmark is the studio's own bullet. */
-  .pixel-list > li { position: relative; padding-left: 1.625rem; }
-  .pixel-list > li::before { content: ""; position: absolute; left: .125rem; top: .42em; width: .6875rem; height: .6875rem; border: 2px solid var(--color-ink); border-radius: 2.5px; background: var(--color-tang); rotate: 12deg; }
+  .pixel-list > li:not([data-emoji]) { position: relative; padding-inline-start: 1.625rem; }
+  .pixel-list > li:not([data-emoji])::before { content: "✨" / ""; position: absolute; inset-inline-start: 0; }
 
   .grid-paper { --cell: clamp(4.5rem, 9vw, 8rem); background-color: var(--color-orange); background-image: linear-gradient(var(--color-orange-line) 3px, transparent 3px), linear-gradient(90deg, var(--color-orange-line) 3px, transparent 3px); background-size: var(--cell) var(--cell); background-position: center -1.5rem; }
   /* Wavy paper edges. The color is the page itself, so a section looks torn off rather than boxed in. */
@@ -127,9 +126,12 @@
   .nav-mega-scroll { max-height: calc(100dvh - var(--nav) - 1.25rem); overflow-y: auto; overscroll-behavior: contain; }
   .under-nav { margin-top: calc(-1 * var(--nav)); padding-top: var(--nav); }
   .panel { border: var(--border-heavy); border-radius: var(--radius-panel); }
-  .thumb { border: var(--border); border-radius: var(--radius-card); transition: translate .24s var(--ease-spring), box-shadow .24s var(--ease-spring); }
-  @media (hover: hover) { .group\/card:hover .thumb, .lift:hover { translate: 0 -3px; box-shadow: var(--shadow-medium); } }
-  .sheet { border: 2px solid var(--color-ink); border-radius: 6px; background: #fff; overflow: hidden; }
+  .thumb { border-radius: var(--radius-card); transition: translate .24s var(--ease-spring); }
+  @media (hover: hover) {
+    .group\/card:hover .thumb, .sheet.lift:hover { translate: 0 -3px; }
+    .panel.lift:hover { translate: 0 -3px; box-shadow: var(--shadow-medium); }
+  }
+  .sheet { border-radius: 6px; background: #fff; overflow: hidden; }
   /* Stickers: white vinyl edge, no outline, and a soft blurred shadow. The one place shadows are not solid ink. */
   .sticker, .badge > svg { overflow: visible; filter: drop-shadow(0 1px 1px rgb(33 29 22 / .1)) drop-shadow(0 4px 5px rgb(33 29 22 / .16)); }
   .sticker-link .sticker { transition: translate .28s var(--ease-spring), rotate .28s var(--ease-spring); }

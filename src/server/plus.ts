@@ -7,9 +7,8 @@ import { payMode, stripeClient } from "./payments/stripe";
 
 export const foundingOpen = process.env.SUZIE_PLUS_FOUNDING_CLOSED !== "true";
 export const plans = {
-  monthly: { name: "Monthly", cents: 1990, interval: "month", description: "Try the full library for a month. Cancel anytime." },
-  yearly: { name: "Yearly", cents: 9900, interval: "year", description: "Just $8.25 a month, billed annually. Cancel anytime." },
-  lifetime: { name: "Founding lifetime", cents: 18900, interval: null, description: "Keep the collection available at signup forever. Future releases are excluded." },
+  yearly: { name: "Yearly", cents: 12000, interval: "year", description: "Just $10 a month, billed annually. Cancel anytime." },
+  lifetime: { name: "Founding lifetime", cents: 24000, interval: null, description: "Keep every printable available the day you join. Printables released later are not included and are sold separately." },
 } as const;
 export type Plan = keyof typeof plans;
 export function isPlan(value: unknown): value is Plan {

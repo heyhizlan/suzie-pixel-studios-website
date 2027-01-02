@@ -9,23 +9,18 @@ import { Submit } from "@/components/ui/submit";
 import { cancel, join } from "./actions";
 
 export const metadata = { title: "Suzie+ membership" };
-const price = (plan: Plan) => "$" + (plans[plan].cents / 100).toFixed(plan === "monthly" ? 2 : 0);
+const price = (plan: Plan) => "$" + (plans[plan].cents / 100);
 
 const benefits = {
-  monthly: {
-    fit: "For a busy month",
-    example: "Get ready for a class party or a new term without making every worksheet and sign from scratch.",
-    features: ["Full library for one month at a time", "New releases while subscribed", "Cancel anytime before renewal"],
-  },
   yearly: {
     fit: "For the whole school year",
     example: "Go from first-day activities to end-of-year keepsakes with one plan for every term.",
-    features: ["12 months of library access", "Every new release during your year", "$8.25 a month, billed as $99 annually"],
+    features: ["12 months of library access", "Cancel anytime before renewal", "$10 a month, billed as $120 annually"],
   },
   lifetime: {
     fit: "For favourites you’ll reuse",
     example: "Build a collection of activities and templates you can return to with each new class.",
-    features: ["Keep the collection available at signup", "Download it again any time", "Future releases sold separately"],
+    features: ["Keep the collection available at signup", "Download it again any time", "One payment, nothing to renew"],
   },
 };
 
@@ -54,41 +49,41 @@ async function LibraryIntro() {
 
 function ComparePlans() {
   return <>
-    <div className={foundingOpen ? "grid gap-5 md:grid-cols-3" : "mx-auto grid max-w-3xl gap-5 md:grid-cols-2"}>
-      {(["monthly","yearly","lifetime"] as const).map(key => {
+    <div className={foundingOpen ? "mx-auto grid max-w-4xl gap-5 md:grid-cols-2" : "mx-auto max-w-md"}>
+      {(["yearly","lifetime"] as const).map(key => {
         if (key === "lifetime" && !foundingOpen) return null;
         const item = plans[key];
         const benefit = benefits[key];
-        return <section key={key} className={`panel relative flex flex-col p-5 shadow-medium md:max-lg:p-3.5 xl:p-6 ${key === "yearly" ? "bg-lavender" : "bg-white"}`}>
-          {key === "yearly" && <span className="absolute -top-4 right-5 rotate-3 rounded-full border-2 border-ink bg-butter px-4 py-1 text-sm font-bold">Save 59%</span>}
-          <div className="flex items-center gap-3 md:max-lg:min-h-20 md:max-lg:gap-1.5">
-            <Sticker name={key === "monthly" ? "calendar" : key === "yearly" ? "planner" : "gift"} size={54} tilt={-6} eager className="shrink-0 md:max-lg:w-10" />
+        return <section key={key} className={`panel flex flex-col p-5 shadow-medium xl:p-6 ${key === "yearly" ? "bg-lavender" : "bg-white"}`}>
+          <div className="flex items-center gap-3">
+            <Sticker name={key === "yearly" ? "planner" : "gift"} size={54} tilt={-6} eager className="shrink-0" />
             <div>
               <h2 className="font-display text-[clamp(1.25rem,1.7vw,1.75rem)]">{item.name}</h2>
               <p className="mt-1 text-sm font-bold text-rust">{benefit.fit}</p>
             </div>
           </div>
-          <p className="my-3"><span className="font-display text-4xl md:max-lg:text-3xl">{price(key)}</span> {item.interval ? "/ " + item.interval : "once"}</p>
+          <p className="my-3"><span className="font-display text-4xl">{price(key)}</span> {item.interval ? "/ " + item.interval : "once"}</p>
+          <p className="mb-3 rounded-xl bg-butter-soft px-3 py-2 text-[.9375rem] font-bold leading-snug">{key === "yearly" ? "Includes every new printable while you’re a member." : "Covers printables available the day you join. New releases are not included."}</p>
           <p className="mb-4 text-base leading-snug">{benefit.example}</p>
           <ul className="mb-5 mt-auto grid gap-2 border-t border-ink/15 pt-4 text-[.9375rem] leading-snug">
             {benefit.features.map(feature => <li key={feature} className="flex items-start gap-2">
               <Icon name="check" className="shrink-0 text-rust" size={19} weight={2.7} />{feature}
             </li>)}
           </ul>
-          <Link href={"/suzie-plus?plan=" + key} className={`btn w-full md:max-lg:px-1! md:max-lg:text-sm! ${key === "yearly" ? "btn-primary" : "btn-outline"}`}>Choose {key} <Icon name="arrow" size={18} /></Link>
+          <Link href={"/suzie-plus?plan=" + key} className={`btn w-full ${key === "yearly" ? "btn-primary" : "btn-outline"}`}>Choose {key} <Icon name="arrow" size={18} /></Link>
         </section>;
       })}
     </div>
-    <aside className="mt-7 flex items-start gap-4 rounded-2xl bg-butter-soft p-5">
+    {foundingOpen && <aside className="mt-7 flex items-start gap-4 rounded-2xl bg-butter-soft p-5">
       <Sticker name="pencil" size={54} tilt={8} className="hidden shrink-0 sm:block" />
       <div>
-        <h2 className="text-xl">How long will you use it?</h2>
-        <p className="mt-1 text-base">For one to four months, monthly costs less. Five monthly payments come to $99.50, so the $99 yearly plan already saves you money by month five. Over 12 months, you save $139.80.</p>
+        <h2 className="text-xl">Yearly or lifetime?</h2>
+        <p className="mt-1 text-base">Go yearly if you want new printables as they come out. Go lifetime if today’s collection has what you need: it costs the same as two years of yearly, and you keep those printables for good.</p>
       </div>
-    </aside>
+    </aside>}
     <div className="mt-6 grid gap-6 text-base md:grid-cols-3">
       <div><h3 className="text-lg">What can I download?</h3><p className="mt-2">Individual printables for your own home or classroom. School-wide licences and bundle purchases are separate.</p></div>
-      <div><h3 className="text-lg">What happens if I cancel?</h3><p className="mt-2">Monthly and yearly plans renew automatically. Cancel anytime and keep access until the paid period ends. Separate purchases stay in My downloads.</p></div>
+      <div><h3 className="text-lg">What happens if I cancel?</h3><p className="mt-2">The yearly plan renews automatically. Cancel anytime and keep access until the paid year ends. Lifetime is one payment, so there’s nothing to cancel. Separate purchases stay in My downloads.</p></div>
       <div><h3 className="text-lg">Only need one printable?</h3><p className="mt-2">Buy just the file you need and keep it in your account without a subscription. <Link className="link" href="/shop">Shop individual printables</Link></p></div>
     </div>
     <p className="mt-4 text-sm text-muted">All prices in USD.</p>

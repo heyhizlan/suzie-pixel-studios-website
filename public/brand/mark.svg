@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#FFCFB1"/><path d="M69 38C61 22 24 21 24 43C24 64 73 52 73 77C73 100 30 100 20 82" transform="translate(4 1)" fill="none" stroke="#211D16" stroke-width="23" stroke-linecap="round"/><rect x="85" y="19" width="20" height="20" rx="3" fill="#FFE494" stroke="#211D16" stroke-width="5" transform="rotate(12 95 29)"/></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 269.18 282.14">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #8e70f9;
+      }
+    </style>
+  </defs>
+  <path class="cls-1" d="M86.77,0L15.89,70.89C5.72,81.06,0,94.86,0,109.25v172.89h269.18V0H86.77ZM227.33,82.08H91.1v30.19c0,5.86,4.75,10.62,10.62,10.62h96.7c20.74,0,37.55,16.81,37.55,37.55v21.46l-50.97,50.64c-10.57,10.5-24.86,16.39-39.76,16.39H41.84v-48.88h124.23c6.63,0,12.01-5.37,12.01-12.01v-28.79h-108.44c-20.12,0-36.43-16.31-36.43-36.43h0c0-14.45,5.76-28.31,16.01-38.49l51.46-51.12h126.65S227.33,82.08,227.33,82.08Z"/>
+</svg>

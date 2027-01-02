@@ -17,6 +17,19 @@ import { Price } from "./product-card";
 import { productPath } from "@/lib/util";
 
 export interface NavGroup { slug: string; name: string; sticker: string | null; children: { slug: string; name: string }[] }
+const navIcons = { Classroom: "book", Celebrations: "party", Bundles: "layers", Freebies: "gift" } as const;
+
+function NavLabel({ label }: { label: string }) {
+  return (
+    <span className="scribble py-1">
+      {label}
+      <svg aria-hidden="true" viewBox="0 0 120 15" preserveAspectRatio="none">
+        <path pathLength="1" d="M2 10Q40 1 115 5C125 6 81 6 58 9Q18 15 29 12T103 10" />
+      </svg>
+    </span>
+  );
+}
+
 const LINKS = [["Classroom", "/categories/classroom-resources"], ["Celebrations", "/categories/celebrations"], ["Bundles", "/bundles"], ["Freebies", "/free-printables"]] as const;
 
 function MemberFreebies({ signedIn }: { signedIn: boolean }) {
@@ -62,19 +75,19 @@ export function Header({ groups, featured, currency }: { groups: NavGroup[]; cur
     // A first click after hovering should keep the menu open.
     setMega((current) => current === "click" ? false : "click");
   };
-  const nav = "relative inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-[1.0313rem] font-bold text-ink";
+  const nav = "relative inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-[.9375rem] xl:text-[1.0313rem] font-bold text-ink";
   const here = (h: string) => path === h && "here";
   const count = <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 rotate-6 place-items-center rounded-[5px] border-2 border-ink bg-tang px-0.5 text-xs font-extrabold leading-none text-ink"><span key={pulse} className={pulse ? "pop" : undefined}>{cart.count}</span></span>;
 
   return (<>
     <header ref={root} className="nav-float">
       <a href="#main" className="sr-only z-50 rounded-md bg-ink px-4 py-2 font-semibold text-white focus:not-sr-only focus:pointer-events-auto focus:absolute focus:left-6 focus:top-3">Skip to content</a>
-      <div className="wrap"><div className="nav-pill gap-x-1 pl-2 pr-3 min-[22rem]:gap-x-2 min-[22rem]:pl-3 min-[22rem]:pr-4 lg:flex-wrap lg:gap-x-5 lg:pl-7 lg:pr-5 xl:gap-x-8">
+      <div className="wrap"><div className="nav-pill gap-x-1 pl-2 pr-3 min-[22rem]:gap-x-2 min-[22rem]:pl-3 min-[22rem]:pr-4 lg:flex-wrap lg:gap-x-3 lg:pl-7 lg:pr-5 xl:gap-x-5">
         <button type="button" className="icon-btn shrink-0 lg:hidden" aria-label="Open menu" aria-haspopup="dialog" onClick={() => setMenu(true)}><Icon name="menu" size={25} /></button>
         <Link href="/" className="nav-home rounded-md lg:shrink-0" aria-label="Suzie Pixel Studio, home"><Logo className="h-[1.875rem] w-auto object-contain min-[22rem]:h-9 lg:h-[2.75rem]" /></Link>
         <nav aria-label="Main" className="hidden lg:contents">
           <div className="contents" onPointerEnter={hover(true)} onPointerLeave={hover(false)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setMega(false); }}>
-            <button ref={trigger} type="button" className={cx(nav, "ml-auto", here("/shop"))} aria-expanded={!!mega} aria-controls="mega" onClick={toggleMega}><span className="scribble py-1">Shop all</span> <Icon name="chevron" size={17} weight={2.6} className={cx("transition-transform", mega && "rotate-180")} /></button>
+            <button ref={trigger} type="button" className={cx(nav, "ml-auto", here("/shop"))} aria-expanded={!!mega} aria-controls="mega" onClick={toggleMega}><Icon name="grid" size={17} className="hidden min-[68rem]:block" /><NavLabel label="Shop all" /> <Icon name="chevron" size={17} weight={2.6} className={cx("transition-transform", mega && "rotate-180")} /></button>
             <div id="mega" inert={!mega} className="nav-mega">
               <div className="nav-mega-body">
                 <div className="nav-mega-scroll grid grid-cols-[1fr_clamp(17rem,28vw,22rem)] items-start gap-8 border-t border-line pb-8 pl-1 pr-3 pt-6 xl:gap-14">
@@ -104,8 +117,8 @@ export function Header({ groups, featured, currency }: { groups: NavGroup[]; cur
               </div>
             </div>
           </div>
-          <div className="mr-auto flex items-center gap-5 xl:gap-8">
-            {LINKS.map(([label, href]) => <Link key={href} href={href} className={cx(nav, here(href))} aria-current={path === href ? "page" : undefined}><span className="scribble py-1">{label}</span></Link>)}
+          <div className="mr-auto flex items-center gap-3 xl:gap-5">
+            {LINKS.map(([label, href]) => <Link key={href} href={href} className={cx(nav, here(href))} aria-current={path === href ? "page" : undefined}><Icon name={navIcons[label]} size={18} className="hidden min-[68rem]:block" /><NavLabel label={label} /></Link>)}
           </div>
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-0.5 lg:ml-0 lg:gap-1">
@@ -130,7 +143,7 @@ export function Header({ groups, featured, currency }: { groups: NavGroup[]; cur
                 </ul>
               </details>
             ))}
-            <ul className="border-t border-line pt-2">{([["Bundles", "/bundles"], ["Freebies", "/free-printables"]] as const).map(([l, h]) => <li key={h}><Link href={h} className="flex min-h-12 items-center font-semibold text-ink">{l}</Link></li>)}</ul>
+            <ul className="border-t border-line pt-2">{([["Bundles", "/bundles"], ["Freebies", "/free-printables"]] as const).map(([l, h]) => <li key={h}><Link href={h} className="flex min-h-12 items-center gap-3 font-semibold text-ink"><Icon name={navIcons[l]} size={20} />{l}</Link></li>)}</ul>
             {!user && <div className="my-3"><MemberFreebies signedIn={false} /></div>}
             <CurrencyPicker {...currency} className="mt-2 w-full border-t border-line pt-4 text-ink" />
           </nav>

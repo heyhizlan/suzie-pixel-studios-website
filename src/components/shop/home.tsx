@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icons";
 import { Sticker } from "@/components/ui/sticker";
 import { formatMoney } from "@/lib/money";
 import { cx, productPath } from "@/lib/util";
+import { HeroPicks } from "./hero-picks";
 import { Picture } from "./product-image";
 import { ProductCard, ProductGrid } from "./product-card";
 
@@ -17,33 +18,18 @@ function Headline({ text, underline }: { text: string; underline?: string }) {
   const at = underline ? text.toLowerCase().indexOf(underline.toLowerCase()) : -1;
   if (at < 0) return <>{text}</>;
   const word = text.slice(at, at + underline!.length);
-  return <>{text.slice(0, at)}<span className="relative isolate inline-block whitespace-nowrap">{word}<svg aria-hidden="true" viewBox="0 0 300 20" preserveAspectRatio="none" className="draw-line absolute -bottom-[.1em] -z-10 left-[-1%] h-[.2em] w-[102%] overflow-visible text-cream" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round"><path pathLength={1} d="M4 13C52 5 118 4 172 8c44 3 84 4 124-2" vectorEffect="non-scaling-stroke" /></svg></span>{text.slice(at + word.length)}</>;
+  return <>{text.slice(0, at)}<span className="relative isolate inline-block whitespace-nowrap">{word}<svg aria-hidden="true" viewBox="0 0 300 20" preserveAspectRatio="none" className="draw-line absolute -bottom-[.1em] -z-10 left-[-1%] h-[.2em] w-[102%] overflow-visible text-butter" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round"><path pathLength={1} d="M4 13C52 5 118 4 172 8c44 3 84 4 124-2" vectorEffect="non-scaling-stroke" /></svg></span>{text.slice(at + word.length)}</>;
 }
-const SPREAD = [
-  { box: "left-[2%] top-[13%] w-[37%] sm:left-[4%] lg:top-[9%] lg:w-[36%]", tilt: -8, z: 1 }, { box: "left-[31%] top-[5%] w-[39%] lg:left-[32%] lg:top-[3%] lg:w-[38%]", tilt: 3, z: 3 }, { box: "left-[62%] top-[15%] w-[36%] lg:left-[65%] lg:top-[12%] lg:w-[35%]", tilt: 10, z: 2 },
-];
 export function Hero({ c, sheets }: { c: C; sheets: { p: CardDTO; image: number }[] }) {
   return (
     <section className="under-nav grid-paper wave-b relative overflow-hidden">
-      <div className="wrap grid items-center lg:min-h-[28rem] xl:max-h-[31rem] lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]">
+      <div className="wrap grid items-center lg:grid-cols-[minmax(0,48fr)_minmax(0,52fr)]">
         <div className="relative z-10 pb-2 pt-9 sm:pt-12 lg:pb-14 lg:pt-10">
           <h1 className="t-hero max-w-[11.5em]"><Headline text={c.headline} underline={c.underline} /></h1>
-          <p className="mt-5 max-w-[27rem] text-[1.125rem] font-medium leading-normal text-ink lg:mt-6">{c.body}</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-4"><Link href={c.ctaHref || "/shop"} className="btn btn-primary btn-big btn-script"><span>{c.ctaLabel}</span></Link>{c.secondaryLabel && <Link href={c.secondaryHref || "/bundles"} className="btn btn-outline">{c.secondaryLabel}</Link>}</div>
+          <p className="mt-5 max-w-[27rem] text-[1.125rem] font-medium leading-normal text-white lg:mt-6">{c.body}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-4"><Link href={c.ctaHref || "/shop"} className="btn btn-primary btn-big btn-script"><span>{c.ctaLabel}</span><Icon name="arrow" size={21} /></Link>{c.secondaryLabel && <Link href={c.secondaryHref || "/bundles"} className="btn btn-outline"><Icon name="layers" size={20} />{c.secondaryLabel}</Link>}</div>
         </div>
-        <div className="relative mx-auto aspect-[10/7.4] w-full max-w-[38rem] sm:aspect-[10/6.6] lg:mx-0 lg:h-full lg:max-h-[28.75rem] lg:max-w-none lg:self-stretch">
-          {sheets.slice(0, 3).map(({ p, image }, i) => {
-            const im = p.images[image] ?? p.images[0], s = SPREAD[i];
-            return im && (
-              <Link key={p.id} href={productPath(p)} aria-label={p.name} className={cx("absolute block", s.box)} style={{ rotate: `${s.tilt}deg`, zIndex: s.z }}>
-                <span className="settle sheet lift block transition-[translate] duration-200" style={{ animationDelay: `${i * 90}ms` }}><Picture image={im} sizes="(min-width: 1024px) 21vw, 38vw" alt="" priority className="block h-auto w-full" /></span>
-              </Link>
-            );
-          })}
-          {(c.stickers ?? [])[0] && <Sticker name={c.stickers[0]} size={96} tilt={-10} eager className="absolute left-[-2%] top-[62%] z-[4] h-auto w-[15%] max-w-24 lg:top-[72%]" />}
-          {(c.stickers ?? [])[1] && <Sticker name={c.stickers[1]} size={96} tilt={18} eager className="absolute right-[1%] top-[68%] z-[4] h-auto w-[14%] max-w-24 lg:top-[74%]" />}
-          {c.note && <Burst tilt={-12} className="absolute left-[84%] top-[-2%] z-[4] hidden h-24 w-24 text-[1.55rem] sm:grid lg:left-[86%] lg:top-[3%] lg:h-28 lg:w-28 lg:text-[1.9rem]">{c.note}</Burst>}
-        </div>
+        <HeroPicks sheets={sheets} />
       </div>
     </section>
   );

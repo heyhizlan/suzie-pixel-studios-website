@@ -1,22 +1,17 @@
 @import "tailwindcss";
 
-/* Paytone One: headlines. Outfit: reading. Yellowtail: a handwritten moment, never anything important. */
-@font-face { font-family: "Paytone One"; src: url("/fonts/paytone-one.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
-@font-face { font-family: "Outfit"; src: url("/fonts/outfit.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* Momo Trust Display: headlines. Google Sans: reading. Yellowtail: a handwritten moment, never anything important. */
+@font-face { font-family: "Momo Trust Display"; src: url("/fonts/momo-trust-display.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Google Sans"; src: url("/fonts/google-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "Yellowtail"; src: url("/fonts/yellowtail.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
-/* Metric-matched stand-ins, so text does not jump when the web font lands. */
-@font-face { font-family: "Paytone Fallback"; src: local("Arial Black"), local("Arial Bold"), local("Arial"); size-adjust: 95%; ascent-override: 113%; descent-override: 40%; line-gap-override: 0%; }
-@font-face { font-family: "Outfit Fallback"; src: local("Arial"); size-adjust: 99%; ascent-override: 101%; descent-override: 26%; line-gap-override: 0%; }
-
 @theme {
-  /* Pastel orange is the signature. The others are accents, one or two at a time. */
-  --color-orange: #ffcfb1; --color-orange-line: #fdba96; --color-peach: #ffe6d6; --color-tang: #ff9a68; --color-rust: #9c3f10;
-  --color-cream: #fffbf3; --color-beige: #f6eddc; --color-ink: #211d16;
+  --color-violet: #8e70f9; --color-orange: #dcd2ff; --color-peach: #eee9ff; --color-tang: #8e70f9; --color-rust: #5933b9;
+  --color-cream: #fffcf8; --color-beige: #f6eddc; --color-ink: #211933;
   --color-butter: #ffe7a0; --color-butter-soft: #fff3cc; --color-sky: #c5d6ff; --color-mint: #d2f0cb; --color-pink: #ffd6e0; --color-lavender: #e2d8fc;
   --color-blush: #ffe1da; --color-brick: #b3261e; --color-leaf: #1f6b37;
-  --color-text: #2e291f; --color-muted: #665d4e; --color-line: #e8dfcd;
-  --font-display: "Paytone One", "Paytone Fallback", system-ui, sans-serif;
-  --font-sans: "Outfit", "Outfit Fallback", system-ui, sans-serif;
+  --color-text: #30293f; --color-muted: #645e70; --color-line: #e5dff0;
+  --font-display: "Momo Trust Display", system-ui, sans-serif;
+  --font-sans: "Google Sans", system-ui, sans-serif;
   --font-hand: "Yellowtail", "Segoe Script", cursive;
   --shadow-small: 0 3px 0 var(--color-ink); --shadow-medium: 0 5px 0 var(--color-ink); --shadow-large: 0 8px 0 var(--color-ink);
   --radius-card: 1.25rem; --radius-panel: 1.75rem;
@@ -26,14 +21,13 @@
 :root {
   --border: 2.5px solid var(--color-ink); --border-heavy: 3px solid var(--color-ink);
   /* Hand-drawn line and wavy paper edge. Drawn once here, reused everywhere. */
-  --scribble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6.500C22 2.500 60 2 118 4.500 80 4.500 48 6 34 8.500' fill='none' stroke='%23ff9a68' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --scribble-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6C30 2.500 70 2 118 3.500' fill='none' stroke='%23211d16' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
   --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 18'%3E%3Cpath d='M0 9Q18-7 36 9T72 9V18H0Z' fill='%23fffbf3'/%3E%3C/svg%3E");
 }
 
 @layer base {
   fieldset { min-width: 0; }
-  html { scroll-padding-top: 7rem; -webkit-text-size-adjust: 100%; font-synthesis: none; background: var(--color-cream); }
+  html { overflow-x: clip; scroll-padding-top: 7rem; -webkit-text-size-adjust: 100%; font-synthesis: none; background: var(--color-cream); }
   body { @apply bg-cream font-sans text-text antialiased; font-size: 1.0313rem; line-height: 1.55; }
   h1, h2, h3, h4 { @apply font-display text-ink; font-weight: 800; letter-spacing: -.025em; line-height: 1.04; text-wrap: balance; }
   a, button, summary, label, input, select { -webkit-tap-highlight-color: transparent; }
@@ -84,8 +78,21 @@
   .view-all svg { transition: translate .22s var(--ease-spring); }
   .view-all:hover svg { translate: 5px 0; }
   /* A line that draws itself under the word on hover, and stays on the page you are on. */
-  .scribble { background: var(--scribble) left 0 bottom .1em / 0 .5em no-repeat; transition: background-size .28s var(--ease-paper); }
-  :is(a, button):is(:hover, :focus-visible, [aria-current], [aria-expanded="true"], .here) > .scribble, .scribble-on { background-size: 100% .5em; }
+  .scribble { position: relative; }
+  .scribble svg { position: absolute; bottom: 0; left: -3%; width: 106%; height: .66em; overflow: visible; pointer-events: none; }
+  .scribble path { fill: none; stroke: var(--color-violet); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  :is(a, button):is(:hover, :focus-visible, [aria-current], [aria-expanded="true"], .here) > .scribble path {
+    animation: pen-stroke .48s linear both;
+  }
+  @keyframes pen-stroke {
+    0% { stroke-dashoffset: 1; stroke-width: 1; }
+    12% { stroke-dashoffset: .91; stroke-width: 4; }
+    39% { stroke-dashoffset: .59; }
+    46% { stroke-dashoffset: .57; stroke-width: 3; }
+    72% { stroke-dashoffset: .28; }
+    78% { stroke-dashoffset: .26; }
+    100% { stroke-dashoffset: 0; stroke-width: 3.6; }
+  }
 
   .field { display: block; width: 100%; min-height: 3rem; padding: .5625rem .9375rem; border: 2.5px solid var(--color-ink); border-radius: .875rem; background: #fff; color: var(--color-text); font-size: 1rem; transition: box-shadow .16s; }
   .field:hover { box-shadow: 0 0 0 3px var(--color-orange); }
@@ -101,7 +108,35 @@
   .pixel-list > li:not([data-emoji]) { position: relative; padding-inline-start: 1.625rem; }
   .pixel-list > li:not([data-emoji])::before { content: "✨" / ""; position: absolute; inset-inline-start: 0; }
 
-  .grid-paper { --cell: clamp(4.5rem, 9vw, 8rem); background-color: var(--color-orange); background-image: linear-gradient(var(--color-orange-line) 3px, transparent 3px), linear-gradient(90deg, var(--color-orange-line) 3px, transparent 3px); background-size: var(--cell) var(--cell); background-position: center -1.5rem; }
+  .grid-paper {
+    --cell: clamp(4.5rem, 8vw, 7rem);
+    background-color: var(--color-violet);
+    background-image: linear-gradient(#ffffff12 1.5px, transparent 1.5px), linear-gradient(90deg, #ffffff12 1.5px, transparent 1.5px), linear-gradient(120deg, #5a38bc, #7351da 40%, #8e70f9 68%, #6741cb);
+    background-size: var(--cell) var(--cell), var(--cell) var(--cell), cover;
+    background-position: center;
+  }
+  footer .grid-paper { background-color: #c6beff; background-blend-mode: normal, normal, multiply; }
+  .grid-paper :is(h1, h2, p, nav[aria-label="Breadcrumb"] *, label) { color: white; }
+  .grid-paper :is(.panel, form) :is(h1, h2, p, label, a:not(.btn)) { color: var(--color-ink); }
+  footer .grid-paper form :is(label, #nl-note) { color: white; }
+  footer .grid-paper .btn-primary { background: var(--color-butter); }
+  .grid-paper .t-hero { line-height: 1.05; }
+
+  @media (max-width: 64rem) { .grid-paper { background-image: linear-gradient(160deg, #5a38bc, #7452de 45%, #8e70f9 75%, #6741cb); background-size: cover; } }
+  .pick-stage { width: 100%; max-width: 34rem; margin-inline: auto; padding-block: 3rem 2.5rem; }
+  .pick-stack { width: 71%; max-width: 23rem; position: relative; margin-inline: auto; isolation: isolate; touch-action: pan-y pinch-zoom; }
+  .pick-paper { padding: .75rem; background: white; border-radius: 1.25rem; box-shadow: 0 9px 24px #28156133; transition: transform .45s var(--ease-paper); }
+  .pick-paper[data-order="0"] { position: relative; z-index: 3; }
+  .pick-paper:not([data-order="0"]) { position: absolute; inset: 0; overflow: hidden; }
+  .pick-paper[data-order="1"] { transform: translate(11%, 1%) rotate(9deg) scale(.94); background: #fff2c3; }
+  .pick-paper[data-order="2"] { transform: translate(-11%, 1%) rotate(-9deg) scale(.94); background: #e2d8fc; }
+  .pick-stack::after { content: ""; position: absolute; z-index: 4; top: -.75rem; left: 34%; width: 32%; height: 1.75rem; background: repeating-linear-gradient(45deg, #ffe7a0ed 0 7px, #ffda79ec 7px 10px); rotate: -4deg; pointer-events: none; }
+  .pick-arrow { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: var(--color-ink); background: var(--color-cream); transition: background .2s; }
+  .pick-arrow:hover { background: var(--color-butter); }
+  @media (max-width: 26rem) {
+    .pick-stack { width: 78%; }
+    .pick-paper { padding: .5rem; }
+  }
   /* Wavy paper edges. The color is the page itself, so a section looks torn off rather than boxed in. */
   .wave-t, .wave-b { position: relative; }
   .wave-t::before, .wave-b::after { content: ""; position: absolute; inset-inline: 0; z-index: 5; height: 18px; background: var(--wave-color, var(--color-cream)); mask: var(--wave) center / 72px 18px repeat-x; pointer-events: none; }

@@ -2,13 +2,13 @@ import Link from "next/link";
 import type { NavGroup } from "./header";
 import type { StoreSettings } from "@/server/catalog";
 import { Sticker } from "@/components/ui/sticker";
-import { Logo } from "@/components/ui/logo";
+
 import { CurrencyPicker, type CurrencyChoice } from "./currency-picker";
 import { NewsletterForm } from "./newsletter";
 
 const HELP = [["Questions", "/faq"], ["Contact", "/contact"], ["Printing guides", "/guides"], ["Licensing", "/licensing"], ["Refund policy", "/refunds"]];
 const YOU = [["Your account", "/account"], ["My downloads", "/account/downloads"], ["Orders", "/account/orders"], ["Wishlist", "/wishlist"], ["About the studio", "/about"]];
-const Col = ({ title, links }: { title: string; links: string[][] }) => <div><h2 className="text-lg tracking-tight text-ink">{title}</h2><ul className="mt-2">{links.map(([l, h]) => <li key={h}><Link href={h} className="inline-flex min-h-9 items-center font-medium text-ink decoration-ink decoration-2 underline-offset-4 hover:underline">{l}</Link></li>)}</ul></div>;
+const Col = ({ title, links }: { title: string; links: string[][] }) => <div><h2 className="text-lg tracking-tight text-white">{title}</h2><ul className="mt-2">{links.map(([l, h]) => <li key={h}><Link href={h} className="inline-flex min-h-9 items-center font-medium text-white decoration-white decoration-2 underline-offset-4 hover:underline">{l}</Link></li>)}</ul></div>;
 const MARKS: Record<string, React.ReactNode> = {
   Instagram: <><rect x="3" y="3" width="18" height="18" rx="5.500" /><circle cx="12" cy="12" r="4.200" /><path d="M17 7h.01" /></>,
   Facebook: <><rect x="3" y="3" width="18" height="18" rx="5.500" /><path d="M13 21v-9.500c0-2 1-3 3-3M10 13h5.500" /></>,
@@ -34,7 +34,7 @@ export function Footer({ groups, store, turnstileKey, currency }: { groups: NavG
       </div></div>
       <div className="wrap pb-[max(2rem,env(safe-area-inset-bottom))]">
         <div className="relative flex pt-12 lg:pt-16 items-end justify-between gap-6">
-          <Link href="/" aria-label="Suzie Pixel Studio, home" className="block w-full max-w-[64rem]"><Logo className="h-auto w-full" /></Link>
+          <Link href="/" aria-label="Suzie Pixel Studio, home" className="block w-full max-w-[64rem]"><img src="/brand/wordmark.svg" alt="Suzie Pixel Studio" width={1505} height={383} className="h-auto w-full" /></Link>
           <Sticker name="pixel" size={200} tilt={4} className="-mb-2 hidden h-auto w-[clamp(7rem,14vw,14rem)] md:block" />
           <Sticker name="pencil" size={120} tilt={-14} className="absolute -top-12 right-2 z-10 w-20 sm:right-[8%] md:-top-16 md:w-28" />
         </div>

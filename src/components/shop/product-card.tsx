@@ -17,7 +17,7 @@ export function ProductCard({ p, sizes = GRID_SIZES, priority, feature, heading:
       <WishButton info={info} className="absolute right-1.5 top-1.5 z-10 h-9 w-9 border-2 border-ink bg-cream after:absolute after:-inset-1 after:content-[''] sm:right-2 sm:top-2 lg:h-11 lg:w-11" />
       <div className="mt-3 flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <H className={cx("font-sans font-semibold tracking-normal text-ink [font-stretch:100%]", feature ? "text-lg leading-snug sm:text-xl" : "line-clamp-2 text-[.9375rem] leading-snug sm:text-base")} title={p.name}>
+          <H className={cx("font-display tracking-normal text-ink [font-stretch:100%]", feature ? "text-lg leading-snug sm:text-xl" : "line-clamp-2 text-[.9375rem] leading-snug sm:text-base")} title={p.name}>
             <Link href={href} className="after:absolute after:inset-0 after:content-[''] decoration-tang decoration-[3px] underline-offset-4 group-hover/card:underline">{p.name}</Link>
           </H>
           <p className="mt-1 text-[.9375rem] sm:text-base"><Price price={p.price} was={p.was} currency={p.currency} /></p>

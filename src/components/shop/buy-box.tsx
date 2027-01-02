@@ -13,7 +13,7 @@ import { useShop } from "./shop-provider";
 
 const WHO: Record<string, string> = { personal: "For your home or your own students", extended: "For every classroom at one school" };
 export function BuyBox({ product, variants, path }: { product: { id: string; name: string; category: string | null }; variants: VariantDTO[]; path: string }) {
-  const { add, cart, owned, busy, ready, setBagOpen } = useShop(), router = useRouter();
+  const { add, cart, owned, plus, busy, ready, setBagOpen } = useShop(), router = useRouter();
   const [pick, setPick] = useState(variants[0]?.id), v = variants.find((x) => x.id === pick) ?? variants[0];
   const [state, act] = useActionState(claim, null), main = useRef<HTMLDivElement>(null), [away, setAway] = useState(false);
   useEffect(() => {
@@ -43,6 +43,8 @@ export function BuyBox({ product, variants, path }: { product: { id: string; nam
         {!has && !free && <button type="button" className="btn btn-outline w-full" disabled={busy || !ready} onClick={async () => { if (inBag || (await add(v.id, info, false))) router.push("/checkout"); }}>Buy it now</button>}
         {state?.error && <p role="alert" className="font-semibold text-brick">{state.error}</p>}
       </div>
+      {!has && v.licenseType === "personal" && plus.includes(product.id) && <Link href="/account/downloads" className="mt-4 flex items-center gap-2 rounded-xl bg-lavender px-4 py-3 font-semibold hover:underline"><Icon name="download" size={18} />Download with Suzie+</Link>}
+      {!has && !free && !plus.includes(product.id) && v.licenseType === "personal" && <Link href="/suzie-plus" className="mt-4 flex items-center gap-2 rounded-xl bg-lavender px-4 py-3 font-semibold text-ink hover:underline"><Icon name="star" size={18} />Explore Suzie+ membership <Icon name="arrow" size={18} /></Link>}
       <WishButton info={info} withLabel className="mt-3 inline-flex! w-auto! gap-2 px-3 text-[.9375rem] font-semibold" />
       <div className={cx("fixed inset-x-0 bottom-0 z-30 border-t-[3px] border-ink bg-cream px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 transition-transform duration-200 lg:hidden", away ? "translate-y-0" : "invisible translate-y-full")} aria-hidden={!away}>
         <div className="flex items-center gap-4"><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-ink">{product.name}</p><Price price={v.price} was={v.was} currency={v.currency} /></div>{primary(false)}</div>

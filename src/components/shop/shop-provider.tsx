@@ -3,13 +3,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { CartDTO } from "@/server/cart";
 import { items, track } from "@/lib/client-analytics";
 
-export interface Me { user: { firstName: string; email: string } | null; cart: CartDTO; wishlist: string[]; owned: Record<string, string[]> }
+export interface Me { plus: string[]; user: { firstName: string; email: string } | null; cart: CartDTO; wishlist: string[]; owned: Record<string, string[]> }
 interface AddInfo { id: string; name: string; price: number; category?: string | null }
 interface Ctx extends Me {
   ready: boolean; busy: boolean; bagOpen: boolean; setBagOpen(v: boolean): void; message: string; pulse: number;
   add(variantId: string, info: AddInfo, open?: boolean): Promise<boolean>; remove(variantId: string, info: AddInfo): Promise<void>; applyCode(code: string | null): Promise<void>; toggleWish(info: AddInfo): Promise<void>; say(m: string): void; refresh(): Promise<void>;
 }
-const EMPTY: Me = { user: null, wishlist: [], owned: {}, cart: { lines: [], count: 0, subtotal: 0, discount: 0, total: 0, currency: "USD", code: null, codeMessage: null, appliedLabel: null, notices: [], hint: null } };
+const EMPTY: Me = { plus: [], user: null, wishlist: [], owned: {}, cart: { lines: [], count: 0, subtotal: 0, discount: 0, total: 0, currency: "USD", code: null, codeMessage: null, appliedLabel: null, notices: [], hint: null } };
 const C = createContext<Ctx | null>(null);
 export const useShop = () => useContext(C)!;
 const LOCAL_WISH = "sps_wishlist";

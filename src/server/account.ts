@@ -1,4 +1,5 @@
 import "server-only";
+import { plusLibrary } from "./plus";
 import { asUser, query, type Row } from "./db";
 
 export interface LibraryFile { id: string; label: string; kind: string; type: string; size: number | null; version: number; instructions: string; ready: boolean }
@@ -11,6 +12,8 @@ const TYPES: Record<string, string> = { "application/pdf": "PDF", "application/z
 export async function getLibrary(userId: string): Promise<LibraryItem[]> {
   const owned = await asUser(userId, (q) => q(`select distinct on (e.product_id) e.product_id, e.license_type, e.source, e.granted_at, o.number, o.id as order_id from entitlements e left join orders o on o.id = e.order_id
      where e.status = 'active' order by e.product_id, (e.license_type = 'extended') desc, e.granted_at`));
+  const purchased = new Set(owned.map(row => row.product_id));
+  owned.push(...(await plusLibrary(userId)).filter(item => !purchased.has(item.product_id)));
   if (!owned.length) return [];
   const products = await query(`select p.id, p.slug, p.kind, p.name, p.format, p.status, p.image_background, p.how_to_use, p.printing_instructions,
       (select x ->> 'url' from product_images i, jsonb_array_elements(i.variants) x where i.product_id = p.id and x ->> 'fmt' = 'webp' order by i.position, (x ->> 'w')::int limit 1) as image,

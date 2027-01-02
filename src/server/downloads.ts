@@ -1,4 +1,5 @@
 import "server-only";
+import { plusLibrary } from "./plus";
 import { asUser, one, query } from "./db";
 import { allow, ipHash } from "./security";
 import { getSettings } from "./catalog";
@@ -16,7 +17,7 @@ export async function deliver(userId: string, fileId: string): Promise<Result> {
 
   // Ownership is asked as the customer, so Row Level Security answers.
   const owns = f && (await asUser(userId, (q) => q("select 1 from entitlements where product_id = $1 and status = 'active' limit 1", [f.product_id]))).length > 0;
-  if (!owns) { await log("denied"); return { ok: false, problem: "not-yours" }; }
+  if (!owns && (!f || !(await plusLibrary(userId)).some(item => item.product_id === f.product_id))) { await log("denied"); return { ok: false, problem: "not-yours" }; }
 
   const limits = (await getSettings()).downloads;
   const within = (await allow(`dl:${userId}`, limits.perHour, 3600)) && (await allow(`dl:${userId}:${f.id}`, limits.perFilePerDay, 86400));

@@ -14,7 +14,7 @@ export function LibraryCard({ i, compact }: { i: LibraryItem; compact?: boolean 
       <div className="self-start overflow-hidden rounded-(--radius-card)" style={{ background: i.background ?? "var(--color-beige)" }}>{i.image && <img src={i.image} alt="" width={240} height={192} className="aspect-[5/4] w-full object-contain" loading="lazy" />}</div>
       <div className="min-w-0">
         <h2 className="t-h3">{i.live ? <Link className="hover:text-rust" href={`/${i.kind === "bundle" ? "bundles" : "products"}/${i.slug}`}>{i.name}</Link> : i.name}</h2>
-        <p className="mt-1 text-sm text-muted">{i.source === "free" ? "Free printable, claimed" : i.source === "admin" ? "Added by the studio" : "Bought"} {formatDate(i.since)}{i.orderId && <>, order <Link className="underline underline-offset-2 hover:text-rust" href={`/account/orders/${i.orderId}`}>{i.orderNumber}</Link></>}{i.license === "extended" && ", school-wide license"}</p>
+        <p className="mt-1 text-sm text-muted">{i.source === "plus" ? "Suzie+ member access" : i.source === "free" ? "Free printable, claimed" : i.source === "admin" ? "Added by the studio" : "Bought"} {formatDate(i.since)}{i.orderId && <>, order <Link className="underline underline-offset-2 hover:text-rust" href={`/account/orders/${i.orderId}`}>{i.orderNumber}</Link></>}{i.license === "extended" && ", school-wide license"}</p>
         {i.updatedSince && <p className="mt-2 inline-block rounded bg-butter px-2 py-0.5 text-sm font-semibold text-ink">Updated since your last download</p>}
         <ul className="mt-3 grid gap-2">
           {i.files.map((f) => (

@@ -7,7 +7,7 @@ import { CurrencyPicker, type CurrencyChoice } from "./currency-picker";
 import { NewsletterForm } from "./newsletter";
 
 const HELP = [["Questions", "/faq"], ["Contact", "/contact"], ["Printing guides", "/guides"], ["Licensing", "/licensing"], ["Refund policy", "/refunds"]];
-const YOU = [["Your account", "/account"], ["My downloads", "/account/downloads"], ["Orders", "/account/orders"], ["Wishlist", "/wishlist"], ["About the studio", "/about"]];
+const YOU = [["Suzie+ membership", "/suzie-plus"], ["Your account", "/account"], ["My downloads", "/account/downloads"], ["Orders", "/account/orders"], ["Wishlist", "/wishlist"], ["About the studio", "/about"]];
 const Col = ({ title, links }: { title: string; links: string[][] }) => <div><h2 className="text-lg tracking-tight text-white">{title}</h2><ul className="mt-2">{links.map(([l, h]) => <li key={h}><Link href={h} className="inline-flex min-h-9 items-center font-medium text-white decoration-white decoration-2 underline-offset-4 hover:underline">{l}</Link></li>)}</ul></div>;
 const MARKS: Record<string, React.ReactNode> = {
   Instagram: <><rect x="3" y="3" width="18" height="18" rx="5.500" /><circle cx="12" cy="12" r="4.200" /><path d="M17 7h.01" /></>,

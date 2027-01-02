@@ -45,6 +45,8 @@ Make the single printables first, then **Bundles** and tick what goes in. The sh
 
 Someone says they paid and can't download? Open the order and press **Check with Stripe**. If the payment is real, it unlocks on the spot.
 
+Every download needs a registered license: the customer types a project name in My downloads. You see the projects and license numbers on the customer's page.
+
 Email got lost? **Send confirmation again.**
 
 ## Refunds

@@ -85,7 +85,7 @@ export async function ProductView({ slug, kind, preview }: { slug: string; kind:
                 {p.faqs.length ? p.faqs.map(({ q, a }) => (
                   <div key={q}><dt className="font-semibold">{q}</dt><dd className="mt-1 text-muted">{a}</dd></div>
                 )) : <>
-                  <div><dt className="font-semibold">Where do I get my files?</dt><dd className="mt-1 text-muted">Open <Link className="link" href="/account/downloads">My downloads</Link> after your payment is confirmed or after you claim a free printable.</dd></div>
+                  <div><dt className="font-semibold">Where do I get my files?</dt><dd className="mt-1 text-muted">Open <Link className="link" href="/account/downloads">My downloads</Link> after your payment is confirmed or after you claim a free printable. Name the project you will use it for, and the download opens.</dd></div>
                   <div><dt className="font-semibold">Can I print at home?</dt><dd className="mt-1 text-muted">Yes. You can also use a school printer or a copy shop. See our <Link className="link" href="/guides">printing guides</Link> for help choosing settings.</dd></div>
                 </>}
               </dl>

@@ -8,3 +8,7 @@ export function safePath(p: unknown, fallback = "/") {
   return typeof p === "string" && /^\/(?![/\\])[\w\-./?=&%#+,~:@]*$/.test(p) ? p : fallback;
 }
 export const productPath = (p: { kind: string; slug: string }) => `/${p.kind === "bundle" ? "bundles" : "products"}/${p.slug}`;
+/** Printables per bulk ZIP. Keeps one download from running for an hour. */
+export const BULK_MAX = 25;
+/** Projects already used, newest first, offered as suggestions. */
+export const projectNames = (items: { licenses: { project: string; since: string }[] }[]) => [...new Set(items.flatMap((i) => i.licenses).sort((a, b) => b.since.localeCompare(a.since)).map((l) => l.project))].slice(0, 20);

@@ -37,6 +37,8 @@ Set a sale price with an optional start and end. The old price shows crossed out
 
 Make the single printables first, then **Bundles** and tick what goes in. The shop works out what people save. Someone who bought a bundle keeps what was in it that day, even if you change it later.
 
+The covers of the first 16 live in `public/covers` and were drawn from the listing pictures with `scripts/build-bundle-covers.mjs`. The Everything Bundle does not grow by itself: new printables have to be ticked.
+
 ## Orders
 
 - **Paid**: done, nothing for you to do. Downloads unlock by themselves.

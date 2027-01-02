@@ -130,6 +130,22 @@
   .pick-paper:not([data-order="0"]) { position: absolute; inset: 0; overflow: hidden; }
   .pick-paper[data-order="1"] { transform: translate(11%, 1%) rotate(9deg) scale(.94); background: #fff2c3; }
   .pick-paper[data-order="2"] { transform: translate(-11%, 1%) rotate(-9deg) scale(.94); background: #e2d8fc; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pick-paper[data-flip] {
+      --flip-side: -1;
+      animation: flip-paper .78s ease-in-out both;
+      transition: none;
+      pointer-events: none;
+    }
+    .pick-paper[data-flip][data-order="1"] { --flip-side: 1; }
+    @keyframes flip-paper {
+      0% { z-index: 5; transform: none; background: white; }
+      23% { z-index: 5; transform: perspective(950px) translateY(-4%) rotateX(9deg) rotateY(calc(var(--flip-side) * 19deg)); box-shadow: 0 24px 38px #28156155; }
+      49% { z-index: 5; transform: perspective(950px) translate(calc(var(--flip-side) * 51%), -6%) rotateY(calc(var(--flip-side) * 88deg)) rotateZ(calc(var(--flip-side) * 9deg)); }
+      50% { z-index: 0; transform: perspective(950px) translate(calc(var(--flip-side) * 51%), -6%) rotateY(calc(var(--flip-side) * 88deg)) rotateZ(calc(var(--flip-side) * 9deg)); }
+      100% { z-index: 0; transform: translate(calc(var(--flip-side) * 11%), 1%) rotate(calc(var(--flip-side) * 9deg)) scale(.94); }
+    }
+  }
   .pick-stack::after { content: ""; position: absolute; z-index: 4; top: -.75rem; left: 34%; width: 32%; height: 1.75rem; background: repeating-linear-gradient(45deg, #ffe7a0ed 0 7px, #ffda79ec 7px 10px); rotate: -4deg; pointer-events: none; }
   .pick-arrow { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: var(--color-ink); background: var(--color-cream); transition: background .2s; }
   .pick-arrow:hover { background: var(--color-butter); }

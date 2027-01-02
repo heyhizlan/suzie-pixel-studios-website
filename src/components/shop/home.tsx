@@ -89,6 +89,7 @@ export function Favorites({ heading, items }: { heading: string; items: CardDTO[
 /** The receipt is real arithmetic: every line is what the printable costs on its own today. */
 export function BundlePromo({ c, bundle, items }: { c: C; bundle: ProductDTO; items: CardDTO[] }) {
   const each = items.reduce((s, i) => s + i.price, 0), save = each - bundle.price, m = (n: number) => formatMoney(n, bundle.currency), im = bundle.images[0];
+  const lines = items.length > 8 ? items.slice(0, 7) : items, others = items.slice(lines.length);
   return (
     <section className="wave-t wave-b mt-20 bg-butter lg:mt-28">
       <div className="wrap grid items-center gap-x-16 gap-y-10 py-16 lg:grid-cols-[1.25fr_1fr] lg:py-24">
@@ -101,7 +102,7 @@ export function BundlePromo({ c, bundle, items }: { c: C; bundle: ProductDTO; it
           <div className="receipt px-6 pb-9 pt-7 sm:px-8">
             <h3 className="t-h3">{bundle.name}</h3>
             <p className="mt-1 text-muted">{items.length} printables, one download page</p>
-            <dl className="mt-5 border-y-2 border-dashed border-line py-3">{items.map((i) => <div key={i.id} className="flex justify-between gap-4 py-1.5"><dt className="min-w-0">{i.name}</dt><dd className="shrink-0 tabular-nums">{m(i.price)}</dd></div>)}</dl>
+            <dl className="mt-5 border-y-2 border-dashed border-line py-3">{lines.map((i) => <div key={i.id} className="flex justify-between gap-4 py-1.5"><dt className="min-w-0">{i.name}</dt><dd className="shrink-0 tabular-nums">{m(i.price)}</dd></div>)}{others.length > 0 && <div className="flex justify-between gap-4 py-1.5"><dt>{others.length} more printables</dt><dd className="shrink-0 tabular-nums">{m(others.reduce((s, i) => s + i.price, 0))}</dd></div>}</dl>
             <dl className="mt-3 tabular-nums">
               {save > 0 && <div className="flex justify-between gap-4 text-muted"><dt>Bought one by one</dt><dd><s>{m(each)}</s></dd></div>}
               <div className="flex items-baseline justify-between gap-4 font-display text-2xl font-extrabold text-ink"><dt>Bundle</dt><dd>{m(bundle.price)}</dd></div>

@@ -117,7 +117,14 @@
   :root { --nav-h: 4rem; --nav-gap: calc(.75rem + env(safe-area-inset-top)); --nav: calc(var(--nav-h) + var(--nav-gap)); }
   @media (min-width: 64rem) { :root { --nav-h: 4.5rem; --nav-gap: calc(1rem + env(safe-area-inset-top)); } }
   .nav-float { position: sticky; top: var(--nav-gap); z-index: 40; height: var(--nav-h); margin-top: var(--nav-gap); margin-bottom: calc(-1 * var(--nav)); pointer-events: none; }
-  .nav-pill { position: relative; height: var(--nav-h); border: var(--border-heavy); border-radius: 999px; background: var(--color-cream); box-shadow: var(--shadow-medium); pointer-events: auto; }
+  .nav-pill { display: flex; align-items: center; border: var(--border-heavy); border-radius: calc(var(--nav-h) / 2); background: var(--color-cream); box-shadow: var(--shadow-medium); pointer-events: auto; }
+  /* Keep the first row still while the menu grows to its natural height inside the same outline. */
+  .nav-home { display: flex; align-items: center; min-width: 0; height: calc(var(--nav-h) - 6px); }
+  .nav-mega { order: 1; flex-basis: 100%; min-width: 0; display: grid; grid-template-rows: 1fr; transition: grid-template-rows .32s var(--ease-paper); }
+  .nav-mega[inert] { grid-template-rows: 0fr; }
+  .nav-mega-body { min-height: 0; overflow: clip; opacity: 1; transition: opacity .2s ease-out; }
+  .nav-mega[inert] .nav-mega-body { opacity: 0; }
+  .nav-mega-scroll { max-height: calc(100dvh - var(--nav) - 1.25rem); overflow-y: auto; overscroll-behavior: contain; }
   .under-nav { margin-top: calc(-1 * var(--nav)); padding-top: var(--nav); }
   .panel { border: var(--border-heavy); border-radius: var(--radius-panel); }
   .thumb { border: var(--border); border-radius: var(--radius-card); transition: translate .24s var(--ease-spring), box-shadow .24s var(--ease-spring); }

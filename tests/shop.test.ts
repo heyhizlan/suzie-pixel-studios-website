@@ -1,9 +1,15 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import type Stripe from "stripe";
 import { asUser, one, query, tx } from "@/server/db";
 import { createOrder, fulfilOrder, handlePaymentEvent, refundOrder, claimFree, CheckoutError } from "@/server/orders";
 import { loadLines, mergeCarts, summarise, addToCart } from "@/server/cart";
-import { deliver } from "@/server/downloads";
+import { deliver, deliverMany } from "@/server/downloads";
+import { registerLicenses } from "@/server/licenses";
+import { env } from "@/server/env";
 import { getLibrary, getOrder, getOrders, getOwned, setWish, getWishlistIds } from "@/server/account";
 import { listProducts, suggest, getBestsellers, getFacets } from "@/server/catalog";
 import { sha256 } from "@/server/security";
@@ -144,6 +150,8 @@ describe("the shop", () => {
     const u = await newUser(); await claimFree(u.id, await pid("kindness-bingo")); await claimFree(u.id, await pid("kindness-bingo"));
     expect(await active(u)).toEqual(["kindness-bingo"]);
     const f = (await one("select id from product_files where product_id = $1", [await pid("kindness-bingo")]))!.id;
+    expect(await deliver(u.id, f)).toEqual({ ok: false, problem: "no-license" });
+    expect(await registerLicenses(u.id, [await pid("kindness-bingo")], "Room 12")).toBe(true);
     const ok = await deliver(u.id, f);
     expect(ok.ok && ok.response.headers.get("content-disposition")).toContain("kindness-bingo.pdf");
     expect(ok.ok && (await ok.response.text()).startsWith("%PDF")).toBe(true);
@@ -153,6 +161,50 @@ describe("the shop", () => {
     let last; for (let i = 0; i < 15; i++) last = await deliver(u.id, f);
     expect(last).toEqual({ ok: false, problem: "too-many" });
     await expect(claimFree(u.id, await pid("bake-sale-flyer"))).rejects.toThrow(CheckoutError);
+  });
+
+  it("keeps one license per project, and gives a new project its own number", async () => {
+    const u = await newUser(), other = await newUser(), id = await pid("kindness-bingo"); await claimFree(u.id, id);
+    for (const p of ["Room 12", "room 12", "Summer fair"]) expect(await registerLicenses(u.id, [id], p)).toBe(true);
+    const mine = (await getLibrary(u.id))[0].licenses;
+    expect(mine.map((l) => l.project).sort()).toEqual(["Room 12", "Summer fair"]);
+    expect(new Set(mine.map((l) => l.number)).size).toBe(2); expect(mine[0].number).toMatch(/^SPL(-[2-9A-Z]{4}){3}$/);
+    expect(await registerLicenses(other.id, [id], "Not mine")).toBe(false);
+    expect(await registerLicenses(u.id, [id, await pid("bake-sale-flyer")], "Half mine")).toBe(false);
+    expect(await asUser(other.id, (q) => q("select * from licenses"))).toHaveLength(0);
+    await expect(asUser(u.id, (q) => q("insert into licenses (number, user_id, product_id, project, license_type) values ('x',$1,$2,'x','personal')", [u.id, id]))).rejects.toThrow(/permission denied/);
+  });
+
+  it("checks for bots on free files only", async () => {
+    const u = await newUser(), o = await place(u, ["bake-sale-flyer"]); await o.send("checkout.session.completed"); await claimFree(u.id, await pid("kindness-bingo"));
+    const file = async (slug: string) => (await one("select id from product_files where product_id = $1", [await pid(slug)]))!.id as string;
+    await registerLicenses(u.id, [await pid("bake-sale-flyer"), await pid("kindness-bingo")], "Fair");
+    const keys = vi.spyOn(env, "turnstile").mockReturnValue({ siteKey: "k", secret: "s" }), net = vi.spyOn(globalThis, "fetch").mockImplementation(async (_, init) => Response.json({ success: JSON.parse(String(init!.body)).response === "good" }));
+    try {
+      await query("update product_file_versions v set storage_ref = 'kindness-bingo/0' from product_files f where f.id = v.product_file_id and f.product_id = $1", [await pid("kindness-bingo")]);
+      for (const t of [null, "bad"]) expect(await deliver(u.id, await file("kindness-bingo"), t)).toEqual({ ok: false, problem: "bot-check" });
+      expect((await deliver(u.id, await file("kindness-bingo"), "good")).ok).toBe(true);
+      net.mockClear(); expect((await deliver(u.id, await file("bake-sale-flyer"))).ok).toBe(true); expect(net).not.toHaveBeenCalled();
+    } finally { keys.mockRestore(); net.mockRestore(); }
+  });
+
+  it("puts paid printables in one readable ZIP, names what is missing, and leaves free claims out", async () => {
+    const u = await newUser(), o = await place(u, ["bake-sale-flyer", "tooth-fairy-letter", "family-meal-planner"]); await o.send("checkout.session.completed"); await claimFree(u.id, await pid("kindness-bingo"));
+    const ids = await Promise.all(["bake-sale-flyer", "tooth-fairy-letter", "family-meal-planner"].map(pid));
+    expect(await deliverMany(u.id, ids)).toEqual({ ok: false, problem: "no-license" });
+    await registerLicenses(u.id, [...ids, await pid("kindness-bingo")], "Autumn fair");
+    expect(await deliverMany(u.id, [...ids, await pid("kindness-bingo")])).toEqual({ ok: false, problem: "not-yours" });
+    expect(await deliverMany((await newUser()).id, ids)).toEqual({ ok: false, problem: "not-yours" });
+    const [was] = await query("select v.id, v.storage_ref from product_file_versions v join product_files f on f.id = v.product_file_id where f.product_id = $1 and v.is_current", [ids[2]]);
+    await query("update product_file_versions set storage_ref = 'missing/0' where id = $1", [was.id]);
+    try {
+      const r = await deliverMany(u.id, ids); if (!r.ok) throw new Error(r.problem);
+      const dir = mkdtempSync(join(tmpdir(), "zip-")), zip = join(dir, "a.zip"); writeFileSync(zip, new Uint8Array(await r.response.arrayBuffer()));
+      // Python checks every checksum and unpacks it, so this is a second opinion on the format.
+      const names = JSON.parse(execFileSync("python3", ["-I", "-c", "import sys,zipfile,json; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; z.extractall(sys.argv[2]); print(json.dumps(z.namelist()))", zip, dir], { encoding: "utf8" })) as string[];
+      expect(names.filter((n) => n.endsWith(".pdf")).length).toBeGreaterThanOrEqual(2); expect(names).toContain("Not included.txt");
+      expect(readFileSync(join(dir, names.find((n) => n.endsWith(".pdf"))!), "utf8").startsWith("%PDF")).toBe(true);
+    } finally { await query("update product_file_versions set storage_ref = $2, status = 'ok' where id = $1", [was.id, was.storage_ref]); }
   });
 
   it("never shows one customer another customer's purchases", async () => {

@@ -1,6 +1,25 @@
 "use client";
 import { useEffect, useRef } from "react";
 declare global { interface Window { turnstile?: { render(el: HTMLElement, o: object): string; remove(id: string): void } } }
+function load() {
+  let s = document.querySelector<HTMLScriptElement>("script[data-turnstile]");
+  if (!s) { s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.dataset.turnstile = ""; document.head.append(s); }
+  return s;
+}
+/** Runs one check in `box` and hands back its token. Usually invisible; Cloudflare draws a checkbox there when it has doubts. */
+export function solveTurnstile(box: HTMLElement, siteKey: string) {
+  return new Promise<string>((resolve, reject) => {
+    const draw = () => {
+      if (!window.turnstile) return reject(new Error("Turnstile did not load"));
+      const done = () => queueMicrotask(() => window.turnstile?.remove(id));
+      const id = window.turnstile.render(box, { sitekey: siteKey, appearance: "interaction-only", callback: (t: string) => { done(); resolve(t); }, "error-callback": () => { done(); reject(new Error("Turnstile failed")); return true; }, "timeout-callback": () => { done(); reject(new Error("Turnstile timed out")); } });
+    };
+    if (window.turnstile) return draw();
+    const s = load();
+    s.addEventListener("load", draw, { once: true });
+    s.addEventListener("error", () => { s.remove(); reject(new Error("Turnstile did not load")); }, { once: true });
+  });
+}
 /** Renders nothing until Turnstile keys are configured. Adds cf-turnstile-response to the surrounding form. */
 export function Turnstile({ siteKey }: { siteKey: string | null }) {
   const el = useRef<HTMLDivElement>(null);
@@ -13,9 +32,7 @@ export function Turnstile({ siteKey }: { siteKey: string | null }) {
     const start = () => {
       form.removeEventListener("focusin", start); form.removeEventListener("pointerover", start);
       if (window.turnstile) return draw();
-      let s = document.querySelector<HTMLScriptElement>("script[data-turnstile]");
-      if (!s) { s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.dataset.turnstile = ""; document.head.append(s); }
-      s.addEventListener("load", draw);
+      load().addEventListener("load", draw);
     };
     if (form.contains(document.activeElement)) start();
     else { form.addEventListener("focusin", start); form.addEventListener("pointerover", start); }

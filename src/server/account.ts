@@ -1,23 +1,23 @@
 import "server-only";
-import { plusLibrary } from "./plus";
+import { ownedBy } from "./licenses";
 import { asUser, query, type Row } from "./db";
 
 export interface LibraryFile { id: string; label: string; kind: string; type: string; size: number | null; version: number; instructions: string; ready: boolean }
 export interface LibraryItem {
   productId: string; slug: string; kind: string; name: string; image: string | null; background: string | null; format: string; license: string; source: string; since: string; orderNumber: string | null; orderId: string | null; live: boolean;
   files: LibraryFile[]; howTo: string; printing: string; lastDownloaded: string | null; updatedSince: boolean;
+  /** Bought, a gift from the studio, or Suzie+: no bot check, and can be downloaded in bulk. */
+  paid: boolean; licenses: { number: string; project: string; since: string }[];
 }
 const TYPES: Record<string, string> = { "application/pdf": "PDF", "application/zip": "ZIP", "image/png": "PNG", "image/jpeg": "JPG" };
 
 export async function getLibrary(userId: string): Promise<LibraryItem[]> {
-  const owned = await asUser(userId, (q) => q(`select distinct on (e.product_id) e.product_id, e.license_type, e.source, e.granted_at, o.number, o.id as order_id from entitlements e left join orders o on o.id = e.order_id
-     where e.status = 'active' order by e.product_id, (e.license_type = 'extended') desc, e.granted_at`));
-  const purchased = new Set(owned.map(row => row.product_id));
-  owned.push(...(await plusLibrary(userId)).filter(item => !purchased.has(item.product_id)));
+  const owned = await ownedBy(userId);
   if (!owned.length) return [];
   const products = await query(`select p.id, p.slug, p.kind, p.name, p.format, p.status, p.image_background, p.how_to_use, p.printing_instructions,
       (select x ->> 'url' from product_images i, jsonb_array_elements(i.variants) x where i.product_id = p.id and x ->> 'fmt' = 'webp' order by i.position, (x ->> 'w')::int limit 1) as image,
       (select max(created_at) from download_logs d where d.user_id = $2 and d.product_id = p.id and d.outcome = 'started') as last_download,
+      coalesce((select jsonb_agg(jsonb_build_object('number', l.number, 'project', l.project, 'since', l.created_at) order by l.created_at desc, l.number) from licenses l where l.user_id = $2 and l.product_id = p.id), '[]') as licenses,
       coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'label', f.label, 'kind', f.kind, 'instructions', f.instructions, 'type', v.mime_type, 'provider', v.provider, 'size', v.size_bytes, 'version', v.version, 'status', v.status, 'created', v.created_at) order by f.position)
         from product_files f left join product_file_versions v on v.product_file_id = f.id and v.is_current where f.product_id = p.id), '[]') as files
     from products p where p.id = any($1::uuid[])`, [owned.map((o) => o.product_id), userId]);
@@ -28,6 +28,7 @@ export async function getLibrary(userId: string): Promise<LibraryItem[]> {
       productId: p.id, slug: p.slug, kind: p.kind, name: p.name, image: p.image, background: p.image_background, format: p.format, license: o.license_type, source: o.source, since: new Date(o.granted_at).toISOString(), orderNumber: o.number, orderId: o.order_id, live: p.status === "published",
       howTo: p.how_to_use, printing: p.printing_instructions, lastDownloaded: p.last_download ? new Date(p.last_download).toISOString() : null,
       updatedSince: !!p.last_download && p.files.some((f: Row) => f.version > 1 && new Date(f.created) > new Date(p.last_download)),
+      paid: o.paid, licenses: p.licenses,
       files: p.files.map((f: Row): LibraryFile => ({ id: f.id, label: f.label, kind: f.kind, type: f.provider === "external_link" ? "Link" : TYPES[f.type] ?? "File", size: f.size, version: f.version ?? 0, instructions: f.instructions, ready: !!f.version && f.status !== "missing" })),
     };
   }).sort((a, b) => b.since.localeCompare(a.since));

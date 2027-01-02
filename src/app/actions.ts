@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -9,10 +10,11 @@ import { one, query } from "@/server/db";
 import { env, MissingConfigError } from "@/server/env";
 import { flushOutbox, queueEmail } from "@/server/email";
 import { accountNotice, contactMessage } from "@/server/email/templates";
+import { cleanProject, registerLicenses } from "@/server/licenses";
 import { CheckoutError, claimFree, startCheckout } from "@/server/orders";
 import { allow, ipHash, randomToken, verifyTurnstile } from "@/server/security";
 import { track } from "@/server/analytics";
-import { safePath } from "@/lib/util";
+import { BULK_MAX, safePath } from "@/lib/util";
 
 export type FormState = { ok: boolean; error?: string; step?: "code"; email?: string; note?: string } | null;
 const Email = z.string().trim().toLowerCase().pipe(z.email().max(254));
@@ -97,6 +99,17 @@ export async function claim(_: FormState, f: FormData): Promise<FormState> {
   if (!(await allow(`claim:${user.id}`, 40, 3600))) return { ok: false, error: SLOW };
   try { await claimFree(user.id, id); } catch (e) { return { ok: false, error: e instanceof CheckoutError ? e.message : "That did not work. Try again in a moment." }; }
   redirect("/account/downloads?added=1");
+}
+
+// ── licenses ────────────────────────────────────────────────────────────────
+export async function registerLicense(_: FormState, f: FormData): Promise<FormState> {
+  const u = await requireUser("/account/downloads"), project = cleanProject(f.get("project")), ids = z.array(z.uuid()).min(1).max(BULK_MAX).safeParse(f.getAll("productId"));
+  if (!project || project.length > 80) return { ok: false, error: "Give your project a short name, up to 80 letters." };
+  if (!ids.success) return { ok: false, error: `Pick between 1 and ${BULK_MAX} printables.` };
+  if (!(await allow(`license:${u.id}`, 60, 3600))) return { ok: false, error: SLOW };
+  if (!(await registerLicenses(u.id, ids.data, project))) return { ok: false, error: "Part of this is no longer in your library. Reload the page and try again." };
+  revalidatePath("/account", "layout");
+  return { ok: true, note: `Registered for ${project}.` };
 }
 
 // ── account ─────────────────────────────────────────────────────────────────

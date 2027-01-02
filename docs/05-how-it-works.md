@@ -33,7 +33,9 @@ tests/             rules that must never break
 2. An order is saved as pending, then the customer goes to Stripe's page.
 3. Stripe calls `/api/webhooks/stripe`. The signature is checked, the message ID is stored once, the amount and currency are compared with the order. Only then is the order paid and the library unlocked, all in one database transaction.
 4. The thank-you page never unlocks anything. It only looks.
-5. A download asks the database, *as that customer*, whether they own the file. If yes, it streams through the shop. The Drive link never leaves the server.
+5. Before downloading, the customer names their project in My downloads. That registers a license with its own number, one per printable and project. A new project is a new registration, free of charge (`src/server/licenses.ts` is the one place to change that).
+6. A download asks the database, *as that customer*, whether they own the file, then whether a license is registered. Free claims also pass a Turnstile check on every download. Paid files, gifts from the studio and Suzie+ skip it. If all is well the file streams through the shop. The Drive link never leaves the server.
+7. Paid printables can also be taken in bulk: up to 25 in one ZIP, with one project name, 10 ZIPs an hour. A file that cannot be fetched is listed in a note inside the ZIP.
 
 If a webhook goes missing, the 15-minute job asks Stripe directly and catches up.
 
